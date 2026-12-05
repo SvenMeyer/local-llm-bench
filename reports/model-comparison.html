@@ -105,7 +105,8 @@ error and matches what JSX text is. That changes two existing expected-output fi
 the files on purpose, got a fully green suite and said so in their answers, but PatchEval discards edits to test files, so the change
 counts as breaking existing tests. Upstream's fix passes all 1,496 snippet and example tests, so a fix that changes nothing else existed:
 the task rewards the minimal fix and cannot accept a disclosed behaviour change. It stays a fail here (every model fails it, so the
-ranking does not change); on a stricter dataset it would be dropped or given a test that only checks for no <code>Error</code> token.</p>
+ranking does not change); on a stricter dataset it would be dropped or given a test that only checks for no <code>Error</code> token.
+Reported upstream as <a href="https://github.com/DogukanUrker/BenchKit/issues/93">BenchKit issue #93</a>.</p>
 <p><b>sqlit-260</b> is hard but fair: the issue asks to drop the trailing <code>;</code> that breaks Oracle's <code>ALTER SESSION</code>; the
 hidden tests also keep <code>;</code> where PL/SQL needs it (<code>BEGIN … END;</code>, <code>CREATE PROCEDURE</code>). Stripping it everywhere
 would break real code; the issue just does not say so.</p>

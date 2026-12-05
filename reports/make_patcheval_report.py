@@ -215,7 +215,7 @@ FAILURES = [
      "regenerated the golden files on purpose and said so, but PatchEval discards test-file edits. Upstream's fix "
      "(pygments PR #3214) is a 2-line fallback that keeps the old tokens (`'I' Name.Other, \"'\" Text, 'm' Name.Other`), "
      "and the hidden test is that exact output: the task accepts only the minimal fix, not a disclosed behaviour change. "
-     "Kept as a fail (every model fails it)."),
+     "Kept as a fail (every model fails it). Reported upstream: https://github.com/DogukanUrker/BenchKit/issues/93."),
     ("sqlit-260 (3 of 9 passed: IQ3_XXS, UD-IQ4_XS, mcode+MiniMax)",
      "Not random. The issue asks to drop the trailing `;` that breaks `ALTER SESSION`. The hidden tests "
      "also require keeping `;` where PL/SQL needs it (`BEGIN … END;`, `DECLARE`, `CREATE … PROCEDURE`, "
