@@ -1,0 +1,11 @@
+[01:22:23] ## stage fit-arm
+FAILED: no llama-server process after 31s
+[01:23:30] server failed
+0.01.030.905 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 23290.70 MiB on device 0: cudaMalloc failed: out of memory
+0.01.030.909 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 24422066816
+0.01.057.738 E llama_model_load: error loading model: unable to allocate CUDA0 buffer
+0.01.057.744 E llama_model_load_from_file_impl: failed to load model
+0.01.057.749 E cmn  common_init_: failed to load model '/home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.01.057.754 E srv    load_model: failed to load model, '/home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.01.057.770 I srv    operator(): operator(): cleaning up before exit...
+0.01.058.804 E srv  server_run_i: exiting due to model loading error

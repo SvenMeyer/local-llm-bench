@@ -328,10 +328,72 @@ index 0b73391..ff9a565 100644
                  "repair_attempts_used": record.repair_attempts_used,
                  "repair_feedback": record.repair_feedback,
 diff --git a/src/benchkit/sandbox.py b/src/benchkit/sandbox.py
-index a818e0d..ee42bd2 100644
+index a818e0d..bf88696 100644
 --- a/src/benchkit/sandbox.py
 +++ b/src/benchkit/sandbox.py
-@@ -1049,6 +1049,15 @@ class DockerTaskEnvironment:
+@@ -76,6 +76,11 @@ class SandboxError(RuntimeError):
+     """The Docker-backed agent environment could not be prepared or used."""
+ 
+ 
++def _is_podman(docker: str) -> bool:
++    """Podman (BENCHKIT_DOCKER=podman) has no Buildx builders: images build with its own buildah."""
++    return Path(docker).name.startswith("podman")
++
++
+ def _docker_binary() -> str:
+     requested = os.environ.get("BENCHKIT_DOCKER", "docker")
+     resolved = shutil.which(requested)
+@@ -123,7 +128,9 @@ def _docker_upstream(url: str) -> str:
+     host = parsed.hostname or ""
+     if host not in {"localhost", "127.0.0.1", "::1"}:
+         return urlunsplit(parsed)
+-    replacement = "host.docker.internal"
++    # BENCHKIT_UPSTREAM_HOST: the name or IP the proxy container uses for the host. Rootless podman: its host-gateway
++    # address (169.254.1.2) as a literal, because servers with a DNS-rebinding guard (Strata) refuse Host: host.docker.internal.
++    replacement = os.environ.get("BENCHKIT_UPSTREAM_HOST", "host.docker.internal")
+     if parsed.port:
+         replacement += f":{parsed.port}"
+     return urlunsplit((parsed.scheme, replacement, parsed.path, parsed.query, ""))
+@@ -368,6 +375,9 @@ def _run_builder(docker: str) -> str:
+     what keeps a run's build cache separable from the host's own cache without
+     ever running a global prune.
+     """
++    if _is_podman(docker):
++        # podman build (buildah) keeps layers and cache mounts in the local store; there is no builder to create
++        return ""
+     with _BUILD_LOCK:
+         if not _BUILD_STATE["builder"]:
+             _BUILD_STATE["driver_was_present"] = bool(
+@@ -424,7 +434,8 @@ def _build_with_run_builder(
+         timeout=60,
+         check=False,
+     )
+-    build = [docker, "buildx", "build", "--builder", builder]
++    podman = _is_podman(docker)
++    build = [docker, "build"] if podman else [docker, "buildx", "build", "--builder", builder]
+     if fresh:
+         # Recipe and harness tags are pinned, so one pull per run is enough.
+         build.append("--pull")
+@@ -434,7 +445,7 @@ def _build_with_run_builder(
+             MANAGED_LABEL,
+             "--label",
+             RUN_LABEL,
+-            "--load",
++            *([] if podman else ["--load"]),
+             "--tag",
+             image,
+             str(context),
+@@ -1007,7 +1018,8 @@ class DockerTaskEnvironment:
+                 [self.image.image, "python3", "/opt/benchkit/inference_proxy.py"]
+             )
+             _run(proxy_args)
+-            _run([self.docker, "network", "connect", "bridge", self.proxy_name])
++            default_net = "podman" if _is_podman(self.docker) else "bridge"
++            _run([self.docker, "network", "connect", default_net, self.proxy_name])
+ 
+             memory = os.environ.get("BENCHKIT_SANDBOX_MEMORY", "2g")
+             cpus = os.environ.get("BENCHKIT_SANDBOX_CPUS", "2")
+@@ -1049,6 +1061,15 @@ class DockerTaskEnvironment:
          model: dict[str, object] = {"id": self.model, "name": self.model}
          if isinstance(context_length, int) and context_length > 0:
              model["contextWindow"] = context_length
@@ -347,7 +409,7 @@ index a818e0d..ee42bd2 100644
  
          provider: dict[str, object] = {
              "baseUrl": "http://inference:8080/v1",
-@@ -1093,6 +1102,10 @@ class DockerTaskEnvironment:
+@@ -1093,6 +1114,10 @@ class DockerTaskEnvironment:
              "--model",
              self.model,
          ]
@@ -358,7 +420,7 @@ index a818e0d..ee42bd2 100644
          if self.image.answer_key_guard:
              command.extend(["--extension", "/opt/benchkit/answer_key_guard.ts"])
          return subprocess.Popen(
-@@ -1125,6 +1138,28 @@ class DockerTaskEnvironment:
+@@ -1125,6 +1150,28 @@ class DockerTaskEnvironment:
              return {}
          return payload if isinstance(payload, dict) else {}
  

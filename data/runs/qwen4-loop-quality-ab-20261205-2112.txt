@@ -1,0 +1,49 @@
+=== base 21:12:32
+  cpu 65 C 21:12:38
+  ready (PID 878145, log strata-serve-qwen4-35b-official-20261205-2112.log), VRAM 7624 MiB, smoke: 391 16
+  [base] p1  OK   got=4001 want=4001 tokens=935   14.5s 64.4 t/s finish=stop
+  [base] p2  OK   got=954 want=954 tokens=1577   24.1s 65.5 t/s finish=stop
+  [base] p3  OK   got=8502 want=8502 tokens=1010   17.1s 59.1 t/s finish=stop
+  [base] p4  OK   got=38 want=38 tokens=893   14.3s 62.2 t/s finish=stop
+  [base] p5  OK   got=174195 want=174195 tokens=1277   21.6s 59.2 t/s finish=stop
+  [base] p6  OK   got=8120 want=8120 tokens=1533   57.7s 26.6 t/s finish=stop
+  [base] p7  OK   got=68 want=68 tokens=727   28.5s 25.5 t/s finish=stop
+  [base] p8  OK   got=756 want=756 tokens=19047  434.6s 43.8 t/s finish=stop
+  [base] p9  OK   got=115 want=115 tokens=6933  193.0s 35.9 t/s finish=stop
+  [base] p10 OK   got=802 want=802 tokens=664   11.4s 58.2 t/s finish=stop
+  [base] TOTAL 10/10 correct, 34596 tokens, 13.6 min
+  cpu 64 C 21:26:51
+  qwen4-loopab-base t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    724      15s  tg 60.75  draft 341/388
+  qwen4-loopab-base t2-slugify         s1 PASS  turns  9  calls  9 bad 0  tok   2039      38s  tg 62.02  draft 1095/1305
+  qwen4-loopab-base t3-refactor        s1 PASS  turns  6  calls 12 bad 0  tok    730      15s  tg 66.65  draft 490/704
+  qwen4-loopab-base t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    702      75s  tg 21.9  draft 380/551
+  qwen4-loopab-base t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    384       9s  tg 61.66  draft 181/198
+  qwen4-loopab-base t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1830      35s  tg 57.32  draft 842/1013
+  qwen4-loopab-base t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   4287     155s  tg 34.19  draft 2028/2711
+  qwen4-loopab-base t8-scheduler       s1 PASS  turns 10  calls 13 bad 0  tok   8454     220s  tg 40.68  draft 4500/5676
+=== loop2 21:36:12
+  cpu 64 C 21:36:24
+  ready (PID 966914, log strata-serve-qwen4-35b-official-loop2-20261205-2136.log), VRAM 7688 MiB, smoke: 391 16
+  [loop2] p1  OK   got=4001 want=4001 tokens=827   17.6s 46.9 t/s finish=stop
+  [loop2] p2  OK   got=954 want=954 tokens=2185   49.9s 43.8 t/s finish=stop
+  [loop2] p3  OK   got=8502 want=8502 tokens=2244  102.7s 21.8 t/s finish=stop
+  [loop2] p4  OK   got=38 want=38 tokens=1155   31.2s 37.0 t/s finish=stop
+  [loop2] p5  OK   got=174195 want=174195 tokens=1048   25.8s 40.5 t/s finish=stop
+  [loop2] p6  OK   got=8120 want=8120 tokens=1120   42.5s 26.4 t/s finish=stop
+  [loop2] p7  OK   got=68 want=68 tokens=1720   82.4s 20.9 t/s finish=stop
+  [loop2] p8  OK   got=756 want=756 tokens=19148  645.2s 29.7 t/s finish=stop
+  [loop2] p9  OK   got=115 want=115 tokens=1050   49.5s 21.2 t/s finish=stop
+  [loop2] p10 OK   got=802 want=802 tokens=712   16.3s 43.6 t/s finish=stop
+  [loop2] TOTAL 10/10 correct, 31209 tokens, 17.7 min
+  cpu 65 C 21:54:41
+  qwen4-loopab-loop2 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    656      18s  tg 44.49  draft 312/345
+  qwen4-loopab-loop2 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1298      36s  tg 41.81  draft 603/694
+  qwen4-loopab-loop2 t3-refactor        s1 PASS  turns  6  calls 12 bad 0  tok    749      43s  tg 23.55  draft 399/455
+  qwen4-loopab-loop2 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    654      66s  tg 38.28  draft 313/364
+  qwen4-loopab-loop2 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    301      11s  tg 43.71  draft 143/153
+  qwen4-loopab-loop2 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1773      83s  tg 24.5  draft 922/1146
+  qwen4-loopab-loop2 t7-calc            s1 PASS  turns  6  calls  6 bad 0  tok   5142     185s  tg 30.77  draft 2965/3495
+  qwen4-loopab-loop2 t8-scheduler       s1 PASS  turns  5  calls  8 bad 0  tok   5010     181s  tg 28.55  draft 2255/2984
+=== restore base 22:05:06
+ready (PID 1071835, log strata-serve-qwen4-35b-official-20261205-2205.log), VRAM 7624 MiB, smoke: 391 17
+DONE

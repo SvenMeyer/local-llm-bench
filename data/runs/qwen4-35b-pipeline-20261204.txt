@@ -1,0 +1,49 @@
+# qwen4-35b pipeline STAGES=dl wait A A2 B START=2026-12-05 01:30 RATE=3900K SEEDS=1 begin 2026-12-04T21:54:48+11:00
+## stage dl 21:54:48
+#   Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf try 1 curl exit 0 at 24719106144/24719106144 23:49:44
+#   Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf sha256 OK
+#   Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf try 1 curl exit 0 at 11520258240/11520258240 00:41:33
+#   Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf sha256 OK
+#   disk: /dev/mapper/luks-REDACTED  1.9T  1.8T   98G  95% /home
+## stage wait 00:41:51
+#   sleeping 48 min until 2026-12-05 01:30 Sydney
+Terminated                 sleep $(( t - now ))
+#   go Sat 05 Dec 2026 00:43:10 AEDT
+## stage A 00:43:10
+#   start cpu=60C
+READY port 8099 after 21s, VRAM 4052 MiB
+## stage A2 00:43:31
+#   start cpu=61C
+READY port 8099 after 23s, VRAM 4638 MiB
+#   0.21.218.431 I common_speculative_init_result: creating MTP draft context against the target model '/home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+#   smoke: '391' tg=11.6 draft=8/21
+# n_ctx 65536 n_predict 128 fit_budget 65408
+     577 |    296.2 |   23.63 |      1.9s |     7.4s | draft 76/150
+   16060 |    548.2 |   26.42 |     29.3s |    34.1s | draft 82/132
+# trim CHARS 224000 -> 220332 (~65408 tok, leave 128 gen in 65536)
+   65408 |    515.9 |   16.34 |    126.8s |   134.6s | draft 65/182
+#   mean GPU W 33.3  mean CPU 80C max 100C  (35 samples)
+## stage B 00:46:58
+#   start cpu=64C
+READY port 8099 after 22s, VRAM 4638 MiB
+#   0.20.084.733 I common_speculative_init_result: creating MTP draft context against the target model '/home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+#   agent suite MTP=1 seeds=1
+qwen4-35b-udq4kxl t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    583      32s  tg 23.74  draft 373/615
+qwen4-35b-udq4kxl t2-slugify         s1 PASS  turns  7  calls  8 bad 0  tok   2118     111s  tg 20.61  draft 1249/2589
+qwen4-35b-udq4kxl t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    795      43s  tg 21.87  draft 506/852
+qwen4-35b-udq4kxl t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    766      72s  tg 20.48  draft 456/915
+qwen4-35b-udq4kxl t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    314      19s  tg 22.8  draft 192/351
+qwen4-35b-udq4kxl t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1669      99s  tg 18.13  draft 997/2001
+qwen4-35b-udq4kxl t7-calc            s1 PASS  turns 14  calls 14 bad 0  tok   8195     460s  tg 18.78  draft 5149/9096
+qwen4-35b-udq4kxl t8-scheduler       s1 PASS  turns  6  calls  8 bad 0  tok   7573     446s  tg 17.29  draft 4263/9912
+#   mean GPU W 17.7  mean CPU 79C max 99C  (244 samples)
+| t1-bugfix-stats | 1/1 · 0.5 | 3/3 · 1.8 | 1/1 · 1.0 | 1/1 · 1.1 |
+| t2-slugify | 1/1 · 1.9 | 3/3 · 5.5 | 1/1 · 2.3 | 1/1 · 9.1 |
+| t3-refactor | 1/1 · 0.7 | 3/3 · 1.8 | 1/1 · 1.2 | 1/1 · 1.5 |
+| t4-logparse | 1/1 · 1.2 | 3/3 · 4.9 | 1/1 · 5.2 | 1/1 · 1.7 |
+| t5-config | 1/1 · 0.3 | 3/3 · 1.1 | — | 1/1 · 0.3 |
+| t6-lru | 1/1 · 1.6 | 3/3 · 6.1 | — | 0/1 · 37.5 |
+| t7-calc | 1/1 · 7.7 | 3/3 · 10.4 | — | 0/1 · 48.4 |
+| t8-scheduler | 1/1 · 7.4 | 3/3 · 14.9 | — | 0/1 · 36.6 |
+#   CUDA errors: 0
+# qwen4-35b pipeline done 2026-12-05T01:09:19+11:00

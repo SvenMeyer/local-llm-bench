@@ -124,6 +124,35 @@ perplexity pass time 26.8 s vs Q2_0 12.7 s) · GSQ IQ2_XS ~14.8 (iq1_m assumed 1
 | — | Qwen3.6-MTP | — | `--spec-type draft-mtp`, alloc 131072 | — | — | 25.1 | — | ref |
 | — | Qwen3.5 UD-Q4_K_XL | — | `-ot exps=CPU`, alloc 131072, q8_0 KV | — | 274 | 23.9 | — | ref |
 
+<!-- qwen4-35b:begin (2026-12-05 run; see qwen4-35b-results.md) -->
+## Qwen4-35B-A3B (MoE, 3 B active, arch qwen4exp) — 2026-12-05
+
+UD-Q4_K_XL (36.2 GB). llama.cpp = Unsloth `b12966-mix` via `llama-serve-qwen4-35b.sh` (`--cpu-moe`, q8_0 KV, 64k);
+Strata = PR #7790 local build (`q4_35b` geometry, engine 0.1.73), int8 KV, 64k. Stock balanced power, seed 1.
+Write-up: [2026-12-05_benchmark_qwen4-35b-a3b.md](2026-12-05_benchmark_qwen4-35b-a3b.md).
+
+| engine / arm | test | result |
+|---|---|---|
+| llama.cpp b12966-mix, MTP n3 | occupied probe (64k alloc) | 0.6k: PP 296 / TG **23.63** (draft 76/150) · 16.1k: PP 548 / TG **26.42** (draft 82/132) · 65.4k: PP 516 / TG **16.34** (draft 65/182) |
+| llama.cpp b12966-mix, no MTP | occupied probe (64k alloc) | 0.6k: PP 329 / TG **22.45** · 16.1k: PP 581 / TG **21.89** · 65.4k: PP 554 / TG **18.59** |
+| llama.cpp b12966-mix, MTP n3 | agent suite seed 1 | 8/8 done of 8 · 22013 tok · TG 18.6 t/s · 21 min (2.7/task) · ✓t1 ✓t2 ✓t3 ✓t4 ✓t5 ✓t6 ✓t7 ✓t8 |
+| Strata PR #7790 | agent suite seed 1 | 8/8 done of 8 · 16107 tok · TG 35.6 t/s · 8 min (1.0/task) · ✓t1 ✓t2 ✓t3 ✓t4 ✓t5 ✓t6 ✓t7 ✓t8 |
+| 20261204-2257-llamacpp-mtp1 | 3-prompt trace, t/s | code 14.1 / prose 17.3 / agent 16.4 · R1 17.1 · R1–R3 15.6 t/s (9 req) |
+| 20261205-0134-strata-pr7790-mtp1 | 3-prompt trace, t/s | code 49.0 / prose 52.9 / agent 47.2 · R1 54.4 · R1–R3 46.0 t/s (9 req) |
+| 20261205-0137-strata-pr7790-t1-res160 | 3-prompt trace, t/s | code 44.2 / prose 41.3 / agent 45.8 · R1 55.1 · R1–R3 37.3 t/s (9 req) |
+| 20261205-0141-strata-pr7790-t2-res160-kvres20k | 3-prompt trace, t/s | code 42.2 / prose 42.6 / agent 42.2 · R1 55.8 · R1–R3 36.8 t/s (9 req) |
+| 20261205-0145-strata-pr7790-t3-learned | 3-prompt trace, t/s | code 49.2 / prose 41.8 / agent 47.3 · R1 53.7 · R1–R3 39.9 t/s (9 req) |
+| 20261205-0148-strata-pr7790-t4-spec3 | 3-prompt trace, t/s | code 38.6 / prose 39.3 / agent 41.3 · R1 49.9 · R1–R3 33.6 t/s (9 req) |
+| 20261205-0153-strata-pr7790-t5-p5 | 3-prompt trace, t/s | code 55.1 / prose 50.9 / agent 48.0 · R1 56.0 · R1–R3 47.9 t/s (9 req) |
+| **Strata PR #7790, tuned (T5 + learned profile)** | **PatchEval (pi, 20 tasks, podman)** | **17/20 · 4 h 41 m wall · 243 min agent · 37.9 t/s** (Qwen3.8 IQ3_S/IQ3_XXS 15/20 ~9 h; DeepSeek V4.1 Flash 17/20) |
+| **baselines (earlier runs)** | | |
+| Qwen3.8 GSQ IQ3_S · Strata 0.2.20 (Nov 24, clean boot, stock power) | 3-prompt trace, t/s | code 25.7 / prose 23.0 / agent 32.3 · R1 30.5 · R1–R3 24.1 t/s (9 req) |
+| Qwen3.8 GSQ IQ3_XXS · llama.cpp mix-pr220 (Oct 27) | agent suite seed 1 | 8/8 · 24300 tok · TG 9.9 t/s · 45 min (5.6/task) |
+| Qwen3.8 GSQ IQ3_S · Strata 0.2.11 (Nov 7) | agent suite seed 1 | 8/8 · 31781 tok · TG 24.7 t/s · 24 min (3.0/task) |
+| Qwen3.8 GSQ IQ3_XXS · Strata 0.1.5x (Oct 30) | agent suite seed 1 | 8/8 · 30384 tok · TG 27.3 t/s · 21 min (2.7/task) |
+| Qwen3.6-35B-A3B UD-Q4_K_XL · llama.cpp b11007-mix (Sep 17) | occupied probe, `--cpu-moe` | occ 16k: PP 286 / TG 24.53 · occ 65k: PP 230 / TG 20.20 |
+<!-- qwen4-35b:end -->
+
 ## Small / dense models
 
 | date | model / quant | engine | key params | ctx | PP | TG | VRAM | src |

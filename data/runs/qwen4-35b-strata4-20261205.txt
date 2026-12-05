@@ -1,0 +1,24 @@
+[01:34:06] # qwen4-35b strata STAGES=Str LPID= SEEDS=1 TRACE_ROUNDS=3
+[01:34:06] ## stage Str
+[01:34:06]   start cpu=64C
+[01:34:16]   ready after 12 s, VRAM 7308 MiB
+    strata serve: 632 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 744 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (632 MiB of VRAM free)
+    strata verify: capturing the 2-token window (620 MiB of VRAM free)
+    strata verify: capturing the 3-token window (608 MiB of VRAM free)
+    strata verify: capturing the 4-token window (596 MiB of VRAM free)
+    strata verify: capturing the 12-token window (582 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[01:34:17]   smoke: '391' usage=16
+  [strata-pr7790-mtp1] r1 code   49.8 t/s  14.0s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r1 prose  54.5 t/s  12.8s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r1 agent  58.9 t/s  11.9s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r2 code   47.5 t/s  14.7s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r2 prose  53.4 t/s  13.1s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r2 agent  59.8 t/s  11.7s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r3 code   49.7 t/s  14.1s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r3 prose  50.8 t/s  13.8s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r3 agent  22.7 t/s  30.7s  CPU at 400 MHz  24s
+  overall 46.01 t/s over 9 requests (6297 tok, 137 s decode)
+[01:37:06] # qwen4-35b strata done

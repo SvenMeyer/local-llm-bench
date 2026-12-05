@@ -1,0 +1,28 @@
+[15:50:01] # speed sweep  order: base cap6 cap8 p5 aux aux p5 cap8 cap6 base  engine: 0.1.66  max_tokens 700  table: strata-speed-sweep-20261123-1550.tsv
+[15:50:02] === start 1: base [] (CPU 63C)
+[15:50:40]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 2623355
+[15:51:10]     code	110	700	26.7	84.3	262/321	27.5	1.55	99	34.5	35	1420
+[15:51:39]     prose	89	700	25.6	75.6	253/316	28.6	1.75	100	34.0	35	1445
+[15:52:16]     agent8k	5333	700	27.2	489.5	317/396	36.7	1.58	95	34.4	35	1399
+[15:53:32] === start 2: cap6 [--set draft-cap=6] (CPU 64C)
+[15:54:11]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 2653254
+[15:54:43]     code	110	700	25.0	79.6	229/276	29.4	1.90	100	34.5	35	1381
+[15:55:12]     prose	89	700	24.7	72.2	266/344	29.6	2.15	100	34.7	35	1423
+[15:57:32]     agent8k	5333	700	5.5	481.7	307/406	139.2	8.58	100	23.8	35	1781
+[15:58:16] === start 3: cap8 [--set draft-cap=8] (CPU 62C)
+[15:58:53]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 2693194
+[15:59:23]     code	110	700	27.3	86.3	293/366	26.9	1.27	90	35.0	35	1390
+[15:59:49]     prose	89	700	28.5	73.2	351/432	25.8	1.15	95	33.2	35	1472
+[16:01:04]     agent8k	5333	700	10.9	487.9	368/445	75.2	4.27	91	27.9	35	1615
+[16:01:29] === start 4: p5 [--set pool-affinity=p-cores --set pool-workers=5] (CPU 64C)
+[16:02:12]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 2721608
+[16:02:39]     code	110	700	29.8	95.5	290/352	24.7	1.06	97	34.5	35	1415
+[16:03:01]     prose	89	700	32.6	81.3	384/455	22.6	1.08	100	34.2	35	1419
+[16:04:46]     agent8k	5333	700	7.5	478.7	364/498	105.1	4.75	98	24.9	35	1773
+[16:05:12] === start 5: aux [--set aux-cpus=auto] (CPU 62C)
+[16:05:48]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 2752574
+[16:06:19]     code	110	700	26.4	86.0	265/343	27.8	0.93	91	33.0	35	1407
+[16:06:45]     prose	89	700	28.2	78.2	327/380	26.0	1.39	96	34.5	35	1490
+[16:08:21]     agent8k	5333	700	8.2	491.5	346/448	95.9	6.68	94	25.9	35	1746
+[16:08:46] === start 6: aux [--set aux-cpus=auto] (CPU 64C)
+[16:09:27]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 2788998

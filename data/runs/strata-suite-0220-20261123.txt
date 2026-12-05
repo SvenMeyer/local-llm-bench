@@ -1,0 +1,21 @@
+[18:09:08] launching strata0220-iq3s-noskip-prior15-nospill (CPU 51C), engine 0.1.66
+[18:09:47] suite started
+Terminated                 LABEL=$LABEL PORT=$PORT SEEDS=1,2,3 MAX_TOKENS=21846 python3 -I llama-agent-eval.py < /dev/null >> llama-agent-eval-$LABEL.log 2>&1
+[18:19:28] eval exit 143
+| model | pass | tool calls (bad) | errors | length stops | avg turns | avg tokens | avg min/task | total h | agent TG t/s | MTP accept |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| strata0211-iq3s-noskip-prior15 | 24/24 | 187 (1) | 0 | 0 | 6.5 | 3958 | 3.2 | 1.3 | 23.26 | 84% |
+| strata0220-iq3s-noskip-prior15-nospill | 4/4 | 31 (0) | 0 | 0 | 5.5 | 1640 | 2.4 | 0.2 | 24.12 | 84% |
+
+| task | strata0211-iq3s-noskip-prior15 pass · min | strata0220-iq3s-noskip-prior15-nospill pass · min |
+|---|---:|---:|
+| t1-bugfix-stats | 3/3 · 0.7 | 1/1 · 1.0 |
+| t2-slugify | 3/3 · 2.2 | 1/1 · 2.3 |
+| t3-refactor | 3/3 · 1.0 | 1/1 · 1.2 |
+| t4-logparse | 3/3 · 2.6 | 1/1 · 5.2 |
+| t5-config | 3/3 · 0.5 | — |
+| t6-lru | 3/3 · 3.0 | — |
+| t7-calc | 3/3 · 7.9 | — |
+| t8-scheduler | 3/3 · 7.8 | — |
+GPU-busy samples 282, throttled (P-cores <=600 MHz) 20 = 7%
+[18:19:32] # suite done

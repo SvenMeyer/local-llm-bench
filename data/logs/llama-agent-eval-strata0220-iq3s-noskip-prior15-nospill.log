@@ -1,0 +1,4 @@
+strata0220-iq3s-noskip-prior15-nospill t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    947      58s  tg 25.53  draft 630/747
+strata0220-iq3s-noskip-prior15-nospill t2-slugify         s1 PASS  turns  5  calls  5 bad 0  tok   1992     136s  tg 22.24  draft 1206/1437
+strata0220-iq3s-noskip-prior15-nospill t3-refactor        s1 PASS  turns  6  calls 14 bad 0  tok   1070      75s  tg 26.33  draft 757/895
+strata0220-iq3s-noskip-prior15-nospill t4-logparse        s1 PASS  turns  6  calls  7 bad 0  tok   2553     311s  tg 24.38  draft 1517/1827

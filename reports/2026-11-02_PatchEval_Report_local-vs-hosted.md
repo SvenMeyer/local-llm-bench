@@ -61,12 +61,13 @@ Decode t/s = completion tokens / generation seconds over the whole suite. TwIL r
 | # | Harness | Model | Think level | Output cap | Runs on | Score | Total wall | Median task | Avg stream tok/s | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | pi 0.84.2 | DeepSeek V4.1 Flash (1017) | max (OpenRouter reasoning.effort=max) | 64k | hosted: OpenRouter | 17/20 (85%, orig. 16) | 1.5 h | 2.5 min | 264 | $0.97 measured, OpenRouter (≈ $0.05/task) |
-| 2 | pi 0.84.2 | Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.7, 64k ctx | 15/20 (75%, orig. 14) | 9.1 h | 30.0 min | 24 | no API cost; ~9-10 h of the laptop at full load |
-| 3 | pi 0.84.2 | Qwen3.8-Flash-Next GSQ-RCO IQ3_S | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.7, 64k ctx | 15/20 (75%, orig. 14) | 8.8 h | 30.0 min | 18 | no API cost; ~9-10 h of the laptop at full load |
-| 4 | pi 0.84.2 | Qwen3.8-Flash-Next Unsloth UD-IQ4_XS | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.7 (unsloth family), 64k ctx | 14/20 (70%, orig. 13) | 9.5 h | 30.0 min | 17 | no API cost; ~9-10 h of the laptop at full load |
-| 5 | pi 0.84.2 | Qwen3.8-Flash-Next Unsloth Dynamic v3.1 UD-IQ4_XS | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.11 (engine 0.1.57, DFlash2), 64k ctx | 12/20 (60%) | 9.0 h | 30.0 min | 15 | no API cost; ~9-10 h of the laptop at full load |
-| 6 | pi 0.84.2 | Ornith-1.5-122B UD-Q4_K_XL | server default: thinking on (chat template) | 16k | local: llama.cpp b11170 (Unsloth), 32k ctx | 10/20 (50%, orig. 9) | 8.9 h | 30.0 min | 7 | no API cost; ~9-10 h of the laptop at full load |
-| 7 | pi 0.84.2 | Bonsai 2 27B (Ada runtime) | medium, 20k thinking budget (runtime default) | 16k | local: Prism llama.cpp Ada build, 262k ctx | 10/20 (50%, orig. 9) | 9.7 h | 30.0 min | 25 | no API cost; ~9-10 h of the laptop at full load |
+| 2 | pi 0.84.2 | Qwen4-35B-A3B UD-Q4_K_XL (Unsloth) | server default: Strata (Qwen4 template high) | 16k | local: Strata PR #7790 build (engine 0.1.73, q4_35b), 64k ctx, podman sandbox | 17/20 (85%) | 4.7 h | 10.2 min | 41 | no API cost; ~9-10 h of the laptop at full load |
+| 3 | pi 0.84.2 | Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.7, 64k ctx | 15/20 (75%, orig. 14) | 9.1 h | 30.0 min | 24 | no API cost; ~9-10 h of the laptop at full load |
+| 4 | pi 0.84.2 | Qwen3.8-Flash-Next GSQ-RCO IQ3_S | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.7, 64k ctx | 15/20 (75%, orig. 14) | 8.8 h | 30.0 min | 18 | no API cost; ~9-10 h of the laptop at full load |
+| 5 | pi 0.84.2 | Qwen3.8-Flash-Next Unsloth UD-IQ4_XS | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.7 (unsloth family), 64k ctx | 14/20 (70%, orig. 13) | 9.5 h | 30.0 min | 17 | no API cost; ~9-10 h of the laptop at full load |
+| 6 | pi 0.84.2 | Qwen3.8-Flash-Next Unsloth Dynamic v3.1 UD-IQ4_XS | server default: Strata high (template xhigh) | 16k | local: Strata 0.2.11 (engine 0.1.57, DFlash2), 64k ctx | 12/20 (60%) | 9.0 h | 30.0 min | 15 | no API cost; ~9-10 h of the laptop at full load |
+| 7 | pi 0.84.2 | Ornith-1.5-122B UD-Q4_K_XL | server default: thinking on (chat template) | 16k | local: llama.cpp b11170 (Unsloth), 32k ctx | 10/20 (50%, orig. 9) | 8.9 h | 30.0 min | 7 | no API cost; ~9-10 h of the laptop at full load |
+| 8 | pi 0.84.2 | Bonsai 2 27B (Ada runtime) | medium, 20k thinking budget (runtime default) | 16k | local: Prism llama.cpp Ada build, 262k ctx | 10/20 (50%, orig. 9) | 9.7 h | 30.0 min | 25 | no API cost; ~9-10 h of the laptop at full load |
 | – | pi 0.84.2 | MiniMax M3.1 Flash | max (thinkingLevelMap max) | 64k | hosted: Vercel AI Gateway | 3/6 (50%) * | 3.0 h (6 tasks) | 30.0 min | 182 | ≈ $0.33/task (measured $5.00 over ~15 MiniMax task runs) |
 | – | mcode 0.7.2 (fork) | MiniMax M3.1 Flash | max (--effort max) | 64k | hosted: Vercel AI Gateway | 3/6 (50%) * | 2.9 h (6 tasks) | 30.0 min | 145 | ≈ $0.33/task (same $5.00 pool) |
 
@@ -77,6 +78,7 @@ Decode t/s = completion tokens / generation seconds over the whole suite. TwIL r
 | Harness | Model | Think level | Tasks 1-6 |
 |---|---|---|---|
 | pi 0.84.2 | DeepSeek V4.1 Flash (1017) | max (OpenRouter reasoning.effort=max) | 5/6 |
+| pi 0.84.2 | Qwen4-35B-A3B UD-Q4_K_XL (Unsloth) | server default: Strata (Qwen4 template high) | 5/6 |
 | pi 0.84.2 | Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS | server default: Strata high (template xhigh) | 3/6 |
 | pi 0.84.2 | Qwen3.8-Flash-Next GSQ-RCO IQ3_S | server default: Strata high (template xhigh) | 2/6 |
 | pi 0.84.2 | Qwen3.8-Flash-Next Unsloth UD-IQ4_XS | server default: Strata high (template xhigh) | 3/6 |
@@ -111,29 +113,29 @@ Decode t/s = completion tokens / generation seconds over the whole suite. TwIL r
 
 ✓ pass · ✗ fail · ⏱ timeout (30 min) · L reply hit the output cap · — not run. Number = minutes. * re-graded with the fixed `pygments-2828` test (see *Why some tasks fail*).
 
-| Task | DeepSeek V4.1 Flash (pi) | Qwen3.8 IQ3_XXS (pi) | Qwen3.8 IQ3_S (pi) | Qwen3.8 UD-IQ4_XS (pi) | Qwen3.8 UD-IQ4_XS v3.1 (pi) | Ornith-1.5 122B (pi) | Bonsai 2 27B (pi) | MiniMax M3.1 Flash (pi) | MiniMax M3.1 Flash (mcode) |
-|---|---|---|---|---|---|---|---|---|---|
-| sqlit-246 | ✓ 2m | ✓ 30m | ✓ 17m | ✓ 30m | ✓ 21m | ✓ 17m | ✓ 16m | ✓ 30m | ✓ 30m |
-| sqlit-260 | ✗ 3m | ✓ 30m | ✗ 24m | ✓ 30m | ⏱ 30m | ✗ 16m | ✗ 22m | ⏱ 30m | ✓ 30m |
-| narwhals-3864 | ✓ 5m | ⏱ 30m | L 30m | ⏱ 30m | ⏱ 30m | L 30m | ⏱ 30m | ⏱ 30m | ⏱ 30m |
-| city2graph-121 | ✓ 3m | ✗ 1m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | ✓ 30m | ✗ 17m |
-| json-repair-207 | ✓ 5m | L 30m | L 30m | ⏱ 30m | ⏱ 30m | L 30m | ⏱ 30m | ✓ 30m | ✓ 30m |
-| json-repair-191 | ✓ 4m | ✓ 30m | ⏱ 30m | ⏱ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | ✗ 7m | ✗ 8m |
-| json-repair-205 | ✓ 2m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | ✓ 30m | ✓ 30m | — | — |
-| click-3572 | ✓ 2m | ✓ 30m | ✓ 19m | ✓ 19m | ✓ 30m | ✓ 30m | ✓ 30m | — | — |
-| click-3360 | ✓ 1m | ✓ 5m | ✓ 5m | ✓ 6m | ✓ 6m | ✓ 9m | ✓ 19m | — | — |
-| click-2790 | ✓ 1m | ✓ 10m | ✓ 8m | ✓ 15m | ✓ 11m | ✓ 8m | ✓ 23m | — | — |
-| pypdf-3982 | ✓ 6m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | — | — |
-| pypdf-3878 | ✓ 2m | ⏱ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | L 30m | ✓ 30m | — | — |
-| pypdf-3587 | ✓ 2m | ✓ 24m | ✓ 23m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 30m | — | — |
-| attrs-1575 | ✓ 2m | ✓ 30m | ✓ 23m | ✓ 23m | ✓ 23m | ✓ 30m | ⏱ 30m | — | — |
-| typeguard-499 | ✗ 3m | ✓ 30m | ✓ 30m | ⏱ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | — | — |
-| structlog-710 | ✓ 5m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | L 30m | ✓ 30m | — | — |
-| pygments-2816 | ✗ 4m | L 30m | ⏱ 30m | ⏱ 30m | ⏱ 30m | L 30m | ⏱ 30m | — | — |
-| pygments-2828 | ✓* 2m | ✓* 22m | ✓* 18m | ✓* 19m | ✓ 19m | ✓* 12m | ✓* 19m | — | — |
-| tomlkit-440 | ✓ 3m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 27m | ⏱ 30m | ⏱ 30m | — | — |
-| tomlkit-542 | ✓ 1m | ✓ 30m | ✓ 21m | ✓ 30m | ✗ 4m | ✓ 19m | ✓ 26m | — | — |
-| **passed** | **17/20** | **15/20** | **15/20** | **14/20** | **12/20** | **10/20** | **10/20** | **3/6** | **3/6** |
+| Task | DeepSeek V4.1 Flash (pi) | Qwen4-35B UD-Q4_K_XL (pi) | Qwen3.8 IQ3_XXS (pi) | Qwen3.8 IQ3_S (pi) | Qwen3.8 UD-IQ4_XS (pi) | Qwen3.8 UD-IQ4_XS v3.1 (pi) | Ornith-1.5 122B (pi) | Bonsai 2 27B (pi) | MiniMax M3.1 Flash (pi) | MiniMax M3.1 Flash (mcode) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| sqlit-246 | ✓ 2m | ✓ 4m | ✓ 30m | ✓ 17m | ✓ 30m | ✓ 21m | ✓ 17m | ✓ 16m | ✓ 30m | ✓ 30m |
+| sqlit-260 | ✗ 3m | ✓ 8m | ✓ 30m | ✗ 24m | ✓ 30m | ⏱ 30m | ✗ 16m | ✗ 22m | ⏱ 30m | ✓ 30m |
+| narwhals-3864 | ✓ 5m | ⏱ 30m | ⏱ 30m | L 30m | ⏱ 30m | ⏱ 30m | L 30m | ⏱ 30m | ⏱ 30m | ⏱ 30m |
+| city2graph-121 | ✓ 3m | ✓ 8m | ✗ 1m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | ✓ 30m | ✗ 17m |
+| json-repair-207 | ✓ 5m | ✓ 27m | L 30m | L 30m | ⏱ 30m | ⏱ 30m | L 30m | ⏱ 30m | ✓ 30m | ✓ 30m |
+| json-repair-191 | ✓ 4m | ✓ 10m | ✓ 30m | ⏱ 30m | ⏱ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | ✗ 7m | ✗ 8m |
+| json-repair-205 | ✓ 2m | ✓ 17m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | ✓ 30m | ✓ 30m | — | — |
+| click-3572 | ✓ 2m | ✓ 4m | ✓ 30m | ✓ 19m | ✓ 19m | ✓ 30m | ✓ 30m | ✓ 30m | — | — |
+| click-3360 | ✓ 1m | ✓ 2m | ✓ 5m | ✓ 5m | ✓ 6m | ✓ 6m | ✓ 9m | ✓ 19m | — | — |
+| click-2790 | ✓ 1m | ✓ 4m | ✓ 10m | ✓ 8m | ✓ 15m | ✓ 11m | ✓ 8m | ✓ 23m | — | — |
+| pypdf-3982 | ✓ 6m | ✓ 22m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | — | — |
+| pypdf-3878 | ✓ 2m | ✓ 19m | ⏱ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | L 30m | ✓ 30m | — | — |
+| pypdf-3587 | ✓ 2m | ✓ 21m | ✓ 24m | ✓ 23m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 30m | — | — |
+| attrs-1575 | ✓ 2m | ✓ 4m | ✓ 30m | ✓ 23m | ✓ 23m | ✓ 23m | ✓ 30m | ⏱ 30m | — | — |
+| typeguard-499 | ✗ 3m | ✗ 11m | ✓ 30m | ✓ 30m | ⏱ 30m | ✓ 30m | ⏱ 30m | ⏱ 30m | — | — |
+| structlog-710 | ✓ 5m | ✓ 11m | ✓ 30m | ✓ 30m | ✓ 30m | ⏱ 30m | L 30m | ✓ 30m | — | — |
+| pygments-2816 | ✗ 4m | ✗ 19m | L 30m | ⏱ 30m | ⏱ 30m | ⏱ 30m | L 30m | ⏱ 30m | — | — |
+| pygments-2828 | ✓* 2m | ✓ 4m | ✓* 22m | ✓* 18m | ✓* 19m | ✓ 19m | ✓* 12m | ✓* 19m | — | — |
+| tomlkit-440 | ✓ 3m | ✓ 16m | ✓ 30m | ✓ 30m | ✓ 30m | ✓ 27m | ⏱ 30m | ⏱ 30m | — | — |
+| tomlkit-542 | ✓ 1m | ✓ 4m | ✓ 30m | ✓ 21m | ✓ 30m | ✗ 4m | ✓ 19m | ✓ 26m | — | — |
+| **passed** | **17/20** | **17/20** | **15/20** | **15/20** | **14/20** | **12/20** | **10/20** | **10/20** | **3/6** | **3/6** |
 
 ### pi + DeepSeek V4.1 Flash (1017) · think max
 
@@ -156,6 +158,33 @@ Decode t/s = completion tokens / generation seconds over the whole suite. TwIL r
 | Replies cut by the output cap | 0 |
 | Cost | $0.97 measured, OpenRouter (≈ $0.05/task) |
 | Raw results | results/2026-11-01_16-54-55 |
+
+### pi + Qwen4-35B-A3B UD-Q4_K_XL (Unsloth) · think server
+
+|  |  |
+|---|---|
+| Harness | pi 0.84.2 |
+| Model | Qwen4-35B-A3B UD-Q4_K_XL (Unsloth) |
+| Think level | server default: Strata (Qwen4 template high) |
+| Output cap per reply | 16k tokens |
+| Runs on | local: Strata PR #7790 build (engine 0.1.73, q4_35b), 64k ctx, podman sandbox |
+| Score | 17/20 (85%) |
+| Outcomes | 17 pass, 2 fail, 1 timeout |
+| Passes reached at the 30-min deadline | 0 |
+| Total wall clock | 4.69 h for 20 tasks |
+| Per task (median / mean) | 10.2 / 12.2 min |
+| Avg stream tok/s | 41 |
+| Output tokens | 0.45 M total, 22,384 per task |
+| Input tokens (incl. cache) | 24.5 M total, 1.23 M per task |
+| Assistant replies | 897 (largest per-task average 994 tokens/reply) |
+| Replies cut by the output cap | 0 |
+| Cost | no API cost; ~9-10 h of the laptop at full load |
+| Largest single reply | 10,017 output tokens (0 replies over 16k; 20 tasks with per-reply data) |
+| Score if capped at 16k per reply | 17/20 (a pass with any reply over 16,384 tokens counts as fail) |
+| Upstream providers (requests) | ? 907 |
+| Measured API cost (from the gateway) | $0.000 over 907 requests (20 tasks) |
+| Median time to first token / decode speed | 0.8 s / 54 tok/s |
+| Raw results | results/2026-12-05_06-52-40 |
 
 ### pi + Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS · think server
 

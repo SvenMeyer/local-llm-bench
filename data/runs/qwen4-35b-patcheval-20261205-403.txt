@@ -1,0 +1,26 @@
+[01:56:47] Strata settings: --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5, profile learned-snap, spec 2
+[01:56:47] # qwen4-35b strata STAGES=Start LPID= SEEDS=1 TRACE_ROUNDS=3
+[01:56:47] ## stage Start
+[01:57:03]   start cpu=62C
+[01:57:13]   ready after 12 s, VRAM 7630 MiB
+    strata serve: 310 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 422 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (310 MiB of VRAM free)
+    strata verify: capturing the 2-token window (298 MiB of VRAM free)
+    strata verify: capturing the 3-token window (286 MiB of VRAM free)
+    strata verify: capturing the 4-token window (274 MiB of VRAM free)
+    strata verify: capturing the 12-token window (260 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[01:57:14]   smoke: '391' usage=16
+[01:57:14]   server left running for the caller (PID 1307122)
+[01:57:15] PatchEval start: qwen4-35b-strata-pr7790-smoke, model qwen4-35b-a3b-udq4kxl-strata-pr7790, patcheval:1, timeout 1800s, maxTokens 16384, bridge 192.168.178.103:8099
+[02:02:17] benchkit exit 0
+[02:02:17]  ✗ 1/1  FAIL       sqlit-246  29.1s · 0 stream tok/s
+[02:02:17] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata-pr7790 · Pi agent    0.0%  PASS 0  FAIL 1  ERR 0  LOOP 0  1 task · 0.0 tok/s · 0 killed · 5m 1s
+Saved: results/2026-12-05_02-02-17
+    mean GPU W 7.3  mean CPU 75C max 94C
+[02:02:17] smoke test clean - full run
+[02:02:18] PatchEval start: qwen4-35b-strata-pr7790, model qwen4-35b-a3b-udq4kxl-strata-pr7790, patcheval, timeout 1800s, maxTokens 16384, bridge 192.168.178.103:8099
+[02:04:03] benchkit exit 1
+    mean GPU W 6.7  mean CPU 61C max 68C
+[02:04:03] # patcheval done

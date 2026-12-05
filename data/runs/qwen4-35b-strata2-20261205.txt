@@ -1,0 +1,38 @@
+[01:19:29] # qwen4-35b strata STAGES=waitL Str Sag LPID=944768 SEEDS=1 TRACE_ROUNDS=3
+[01:19:29] ## stage waitL
+[01:23:59]   llama.cpp pipeline finished
+[01:23:59] ## stage Str
+[01:23:59]   start cpu=63C
+[01:24:12]   ready after 14 s, VRAM 7308 MiB
+    strata serve: 632 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 744 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (632 MiB of VRAM free)
+    strata verify: capturing the 2-token window (620 MiB of VRAM free)
+    strata verify: capturing the 3-token window (608 MiB of VRAM free)
+    strata verify: capturing the 4-token window (596 MiB of VRAM free)
+    strata verify: capturing the 12-token window (582 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[01:24:12]   smoke: '391' usage=16
+./qwen4-35b-strata.sh: line 50: $2: unbound variable
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'qwen4-35b-trace-20261205-0119-strata-pr7790-mtp1.jsonl'
+[01:24:14] ## stage Sag
+  qwen4-35b-udq4kxl-strata-pr7790 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    573      13s  tg 59.18  draft 310/397
+  qwen4-35b-udq4kxl-strata-pr7790 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1397      26s  tg 63.78  draft 853/1071
+  qwen4-35b-udq4kxl-strata-pr7790 t3-refactor        s1 PASS  turns  5  calls 13 bad 0  tok    816      16s  tg 65.63  draft 529/662
+  qwen4-35b-udq4kxl-strata-pr7790 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    641      28s  tg 54.47  draft 344/514
+  qwen4-35b-udq4kxl-strata-pr7790 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    423      11s  tg 55.19  draft 227/319
+  qwen4-35b-udq4kxl-strata-pr7790 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1606      31s  tg 59.8  draft 916/1152
+  qwen4-35b-udq4kxl-strata-pr7790 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   3282     137s  tg 25.35  draft 1637/2084
+  qwen4-35b-udq4kxl-strata-pr7790 t8-scheduler       s1 PASS  turns  5  calls  8 bad 0  tok   7369     237s  tg 31.73  draft 3197/4346
+  mean GPU W 31.2  mean CPU 77C max 100C  (89 samples)
+| t1-bugfix-stats | 1/1 · 0.5 | 1/1 · 0.2 | 3/3 · 1.8 | 1/1 · 1.0 |
+| t2-slugify | 1/1 · 1.9 | 1/1 · 0.4 | 3/3 · 5.5 | 1/1 · 2.3 |
+| t3-refactor | 1/1 · 0.7 | 1/1 · 0.3 | 3/3 · 1.8 | 1/1 · 1.2 |
+| t4-logparse | 1/1 · 1.2 | 1/1 · 0.5 | 3/3 · 4.9 | 1/1 · 5.2 |
+| t5-config | 1/1 · 0.3 | 1/1 · 0.2 | 3/3 · 1.1 | — |
+| t6-lru | 1/1 · 1.6 | 1/1 · 0.5 | 3/3 · 6.1 | — |
+| t7-calc | 1/1 · 7.7 | 1/1 · 2.3 | 3/3 · 10.4 | — |
+| t8-scheduler | 1/1 · 7.4 | 1/1 · 3.9 | 3/3 · 14.9 | — |
+[01:32:33] # qwen4-35b strata done

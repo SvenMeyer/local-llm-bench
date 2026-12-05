@@ -1,0 +1,23 @@
+11:29:20
+64 tensors
+192 tensors
+256 tensors
+384 tensors
+448 tensors
+512 tensors
+576 tensors
+640 tensors
+704 tensors
+768 tensors
+896 tensors
+960 tensors
+wrote /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-official/trunk40.gguf: 1021 tensors, trunk 40 (+1 MTP left out), 320 splits
+11:29:51
+tokenizer/: vocab 248320, merges 247587, pre qwen4, specials {'tokenizer.ggml.eos_token_id': 248046, 'tokenizer.ggml.padding_token_id': 248044}
+index.txt: 901 tensors, 252 served natively, 0 in extra.bin, arena 0.75 GiB
+conversions.json: 382 tensors converted to the engine's form (80 exact, 302 rounded; max |err| 0.00781)
+compat-bf16: 302 tensors, 0.65 GiB; expert and PLE table bytes unchanged
+11:30:01
+782M	/home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-official/pack
+23G	/home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-official/trunk40.gguf
+/dev/mapper/luks-REDACTED  1.9T  1.8T   70G  97% /home

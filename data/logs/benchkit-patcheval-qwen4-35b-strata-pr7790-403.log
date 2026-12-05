@@ -1,0 +1,6 @@
+BenchKit http://localhost:8099/v1
+1 job · 1 model · 1 benchmark · 20 tasks
+[02:02:19] job 1/1 patcheval on qwen4-35b-a3b-udq4kxl-strata-pr7790 via Pi agent · 20 tasks · 1 concurrent · all tasks
+Interrupted, cancelling active requests…
+Aborted.
+No results.

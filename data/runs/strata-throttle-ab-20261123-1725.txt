@@ -1,0 +1,66 @@
+[17:25:33] # throttle A/B  order: base p5 p4 p4 p5 base  engine: 0.1.66  table: strata-throttle-ab-20261123-1725.tsv
+[17:25:33] === start 1: base [] (CPU 54C)
+    r1 code   26.8 t/s   26.1s  throttled   0s  clean 26.7 t/s  max 83C
+    r1 prose  27.3 t/s   24.7s  throttled   0s  clean 27.2 t/s  max 89C
+    r1 agent  27.9 t/s   25.0s  throttled   0s  clean 27.6 t/s  max 90C
+    r2 code   27.3 t/s   25.6s  throttled   0s  clean 27.4 t/s  max 93C
+    r2 prose  10.2 t/s   60.5s  throttled  50s  clean 27.1 t/s  max 94C
+    r2 agent  24.9 t/s   28.1s  throttled   8s  clean 32.0 t/s  max 87C
+    r3 code   27.3 t/s   25.7s  throttled   0s  clean 27.4 t/s  max 97C
+    r3 prose  10.7 t/s   65.6s  throttled  55s  clean 26.6 t/s  max 90C
+    r3 agent  28.8 t/s   24.2s  throttled   0s  clean 28.8 t/s  max 89C
+[17:31:57] === start 2: p5 [--set pool-affinity=p-cores --set pool-workers=5] (CPU 64C)
+    r1 code   28.8 t/s   24.3s  throttled   0s  clean 28.5 t/s  max 100C
+    r1 prose  28.8 t/s   22.1s  throttled   0s  clean 28.6 t/s  max 100C
+    r1 agent  12.9 t/s   54.4s  throttled  44s  clean 37.8 t/s  max 97C
+    r2 code   20.9 t/s   33.6s  throttled  13s  clean 28.9 t/s  max 100C
+    r2 prose  30.3 t/s   20.6s  throttled   0s  clean 30.4 t/s  max 100C
+    r2 agent  10.5 t/s   66.6s  throttled  57s  clean 27.9 t/s  max 100C
+    r3 code   26.8 t/s   26.1s  throttled   0s  clean 26.9 t/s  max 98C
+    r3 prose  10.1 t/s   64.8s  throttled  53s  clean 27.8 t/s  max 100C
+    r3 agent  34.4 t/s   20.4s  throttled   0s  clean 34.6 t/s  max 100C
+[17:38:48] === start 3: p4 [--set pool-affinity=p-cores --set pool-workers=4] (CPU 64C)
+    r1 code   26.6 t/s   26.3s  throttled   0s  clean 26.5 t/s  max 100C
+    r1 prose  28.2 t/s   21.9s  throttled   0s  clean 27.9 t/s  max 100C
+    r1 agent  15.3 t/s   45.4s  throttled  30s  clean 32.3 t/s  max 100C
+    r2 code   14.6 t/s   47.9s  throttled  28s  clean 25.5 t/s  max 91C
+    r2 prose  26.5 t/s   26.4s  throttled   0s  clean 26.5 t/s  max 98C
+    r2 agent  10.2 t/s   68.8s  throttled  60s  clean 34.0 t/s  max 100C
+    r3 code   28.3 t/s   24.7s  throttled   0s  clean 27.3 t/s  max 100C
+    r3 prose  26.9 t/s   25.3s  throttled   0s  clean 26.6 t/s  max 100C
+    r3 agent  11.4 t/s   61.2s  throttled  48s  clean 27.9 t/s  max 98C
+[17:45:55] === start 4: p4 [--set pool-affinity=p-cores --set pool-workers=4] (CPU 61C)
+    r1 code   27.5 t/s   25.3s  throttled   0s  clean 26.8 t/s  max 100C
+    r1 prose  29.6 t/s   21.4s  throttled   0s  clean 29.4 t/s  max 100C
+    r1 agent  31.8 t/s   22.0s  throttled   0s  clean 32.0 t/s  max 100C
+    r2 code   10.9 t/s   64.1s  throttled  52s  clean 29.1 t/s  max 100C
+    r2 prose  20.3 t/s   32.2s  throttled  11s  clean 27.8 t/s  max 100C
+    r2 agent  32.3 t/s   21.6s  throttled   0s  clean 32.5 t/s  max 100C
+    r3 code   10.6 t/s   64.7s  throttled  55s  clean 29.3 t/s  max 100C
+    r3 prose  27.6 t/s   25.4s  throttled   0s  clean 26.8 t/s  max 100C
+    r3 agent  31.6 t/s   22.1s  throttled   0s  clean 31.5 t/s  max 100C
+[17:52:13] === start 5: p5 [--set pool-affinity=p-cores --set pool-workers=5] (CPU 64C)
+    r1 code   23.5 t/s   29.7s  throttled   0s  clean 23.2 t/s  max 95C
+    r1 prose  23.6 t/s   27.9s  throttled   0s  clean 23.6 t/s  max 100C
+    r1 agent  19.5 t/s   35.9s  throttled  15s  clean 30.1 t/s  max 93C
+    r2 code   25.4 t/s   27.5s  throttled   0s  clean 25.3 t/s  max 97C
+    r2 prose  11.6 t/s   60.3s  throttled  44s  clean 25.7 t/s  max 93C
+    r2 agent  27.5 t/s   25.5s  throttled   0s  clean 27.6 t/s  max 97C
+    r3 code   10.8 t/s   64.8s  throttled  49s  clean 23.5 t/s  max 98C
+    r3 prose  23.0 t/s   30.4s  throttled   0s  clean 22.7 t/s  max 96C
+    r3 agent  14.5 t/s   48.2s  throttled  30s  clean 29.1 t/s  max 100C
+[17:59:58] === start 6: base [] (CPU 62C)
+    r1 code   21.9 t/s   32.0s  throttled   0s  clean 21.7 t/s  max 89C
+    r1 prose  21.2 t/s   32.9s  throttled   0s  clean 21.2 t/s  max 90C
+    r1 agent  15.3 t/s   45.7s  throttled  21s  clean 23.0 t/s  max 87C
+    r2 code   21.3 t/s   32.8s  throttled   0s  clean 21.4 t/s  max 89C
+    r2 prose  10.7 t/s   58.6s  throttled  41s  clean 23.2 t/s  max 87C
+    r2 agent  24.3 t/s   28.8s  throttled   0s  clean 24.4 t/s  max 90C
+    r3 code   10.6 t/s   65.8s  throttled  48s  clean 21.3 t/s  max 90C
+    r3 prose  21.4 t/s   31.7s  throttled   0s  clean 21.4 t/s  max 90C
+    r3 agent  10.9 t/s   64.4s  throttled  52s  clean 31.6 t/s  max 91C
+[18:08:04] # done; table: strata-throttle-ab-20261123-1725.tsv
+arm     n   overall t/s   clean t/s   throttled share   clean t/s by prompt (code, prose, agent)
+base    18         17.7        25.0               39%   24.2, 23.6, 27.4
+p5      18         18.1        27.3               45%   26.1, 26.0, 30.7
+p4      18         19.1        28.5               44%   27.0, 27.4, 31.7

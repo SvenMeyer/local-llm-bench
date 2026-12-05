@@ -1,0 +1,8 @@
+qwen4-35b-udq4kxl-strata-pr7790 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    573      13s  tg 59.18  draft 310/397
+qwen4-35b-udq4kxl-strata-pr7790 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1397      26s  tg 63.78  draft 853/1071
+qwen4-35b-udq4kxl-strata-pr7790 t3-refactor        s1 PASS  turns  5  calls 13 bad 0  tok    816      16s  tg 65.63  draft 529/662
+qwen4-35b-udq4kxl-strata-pr7790 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    641      28s  tg 54.47  draft 344/514
+qwen4-35b-udq4kxl-strata-pr7790 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    423      11s  tg 55.19  draft 227/319
+qwen4-35b-udq4kxl-strata-pr7790 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1606      31s  tg 59.8  draft 916/1152
+qwen4-35b-udq4kxl-strata-pr7790 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   3282     137s  tg 25.35  draft 1637/2084
+qwen4-35b-udq4kxl-strata-pr7790 t8-scheduler       s1 PASS  turns  5  calls  8 bad 0  tok   7369     237s  tg 31.73  draft 3197/4346

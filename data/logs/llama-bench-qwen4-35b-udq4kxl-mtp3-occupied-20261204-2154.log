@@ -1,0 +1,7 @@
+corpus: 67 files, 2499241 chars available
+# n_ctx 65536 n_predict 128 fit_budget 65408
+ ctx_tok |   PP t/s |  TG t/s |   prefill |     wall
+     577 |    296.2 |   23.63 |      1.9s |     7.4s | draft 76/150
+   16060 |    548.2 |   26.42 |     29.3s |    34.1s | draft 82/132
+# trim CHARS 224000 -> 220332 (~65408 tok, leave 128 gen in 65536)
+   65408 |    515.9 |   16.34 |    126.8s |   134.6s | draft 65/182

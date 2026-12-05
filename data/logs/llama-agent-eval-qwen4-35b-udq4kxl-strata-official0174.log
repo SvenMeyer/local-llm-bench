@@ -1,0 +1,7 @@
+qwen4-35b-udq4kxl-strata-official0174 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    660      14s  tg 61.57  draft 354/444
+qwen4-35b-udq4kxl-strata-official0174 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1349      26s  tg 62.44  draft 819/1030
+qwen4-35b-udq4kxl-strata-official0174 t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    720      55s  tg 21.97  draft 489/619
+qwen4-35b-udq4kxl-strata-official0174 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    628      85s  tg 37.72  draft 324/375
+qwen4-35b-udq4kxl-strata-official0174 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    326      10s  tg 50.94  draft 150/181
+qwen4-35b-udq4kxl-strata-official0174 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1716      61s  tg 32.59  draft 914/1139
+qwen4-35b-udq4kxl-strata-official0174 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   2837     148s  tg 22.57  draft 1477/1797

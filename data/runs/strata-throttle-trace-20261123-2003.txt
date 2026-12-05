@@ -1,0 +1,9 @@
+[20:03:12] # trace 20261123-2003  arms: balanced performance balanced  engine: 0.1.66
+[20:03:13] === arm 1: balanced, profile balanced, CPU 54C
+Traceback (most recent call last):
+  File "/home/sum/Downloads/AI-Runtime/strata-throttle-trace.py", line 5, in <module>
+    arm,pid,out=sys.argv[1],int(sys.argv[2]),sys.argv[3]
+                            ~~~^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: 'strata-throttle-trace-20261123-2003-1-balanced.jsonl'
+[20:03:45] arm 1: trace failed
+[20:03:48] cleaned up; profile balanced

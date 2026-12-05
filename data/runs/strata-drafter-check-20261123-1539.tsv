@@ -1,0 +1,7 @@
+start	drafter	slots	free_mib	prompt	prompt_tok	gen_tok	decode_tps	prompt_tps	drafts_acc	wall_s
+1	dflash2	474	693	code	110	700	25.9	77.8	243/312	28.4
+1	dflash2	474	693	prose	89	700	27.7	72.1	320/387	26.5
+1	dflash2	474	693	agent8k	5333	700	28.0	479.2	340/417	36.1
+2	dflash2	474	693	code	110	700	26.8	84.5	298/397	27.4
+2	dflash2	474	693	prose	89	700	24.4	71.3	228/276	30.0
+2	dflash2	474	693	agent8k	5333	700	10.7	481.4	418/478	76.3

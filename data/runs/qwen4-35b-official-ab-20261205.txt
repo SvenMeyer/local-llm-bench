@@ -1,0 +1,108 @@
+=== arm A: official 0.1.74, spec 2 11:25:05
+[11:25:05] # qwen4-35b strata STAGES=Str LPID= SEEDS=1 TRACE_ROUNDS=3
+[11:25:05] ## stage Str
+[11:25:05]   start cpu=60C
+[11:25:09]   strata server died:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/sum/Downloads/AI-Runtime/strata-src/terminal/serve/server.py", line 1058, in __init__
+        raise EngineDied(why + (f" (see {log})" if log else "") + note +
+    serve.server_parts.engines.EngineDied: the engine exited before it was ready (see /home/sum/Downloads/AI-Runtime/strata-serve-qwen4-35b-udq4kxl-20261205-1125.log.engine)
+    the engine process ended: exit code 1
+    the engine log's last lines:
+      [strata] 2026-12-05 11:25:06 engine started: /home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.74/strata --serve --pack /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl --native /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --ple-gguf /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf --ple-io ram --expert-cache auto --prefill auto --max-context 65536 --kv int8 --pool-workers 9 --expert-profile /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned-snap.bin --expert-profile-save /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned.bin --spec 2 --mtp /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-mtp-rt --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5 --conversation-cache-mib 23552
+      strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+      strata generate: NVIDIA (7.7 GiB): --prefill auto stays at 8192 so prompt loans do not cannibalize hot expert slots (#5199; STRATA_NV_CHUNK=16 or 1 raises it)
+      strata generate: memory guard: limit 125.5 GiB (source: meminfo), current 38.4 GiB, reclaimable cache credited 0.0 GiB; available 87.0 GiB (MemAvailable 87.0 GiB), floor 2560 MiB
+      strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+      strata generate: PCIe probe: 12.6 GB/s host->device (best of 2.1 12.6 12.6 12.6) -> pcie_frac 0.35 (default 0.55)
+      strata generate: CPU expert kernels: AVX-2
+      strata generate: native pack: /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl experts (largest blob 2.30 MB), token embedding IQ4_NL in mapped host memory (273 MiB, 0.2 s)
+      strata generate: blk.0.attn_qkv.weight: this pack holds the tensor only in its GGUF form (run with --native SHARD1)
+[11:25:09]   MTP start/smoke failed - retrying without MTP
+[11:25:14]   strata server died:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/sum/Downloads/AI-Runtime/strata-src/terminal/serve/server.py", line 1058, in __init__
+        raise EngineDied(why + (f" (see {log})" if log else "") + note +
+    serve.server_parts.engines.EngineDied: the engine exited before it was ready (see /home/sum/Downloads/AI-Runtime/strata-serve-qwen4-35b-udq4kxl-nomtp-20261205-1125.log.engine)
+    the engine process ended: exit code 1
+    the engine log's last lines:
+      [strata] 2026-12-05 11:25:11 engine started: /home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.74/strata --serve --pack /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl --native /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --ple-gguf /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf --ple-io ram --expert-cache auto --prefill auto --max-context 65536 --kv int8 --pool-workers 9 --expert-profile /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned-snap.bin --expert-profile-save /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned.bin --spec 2 --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5 --conversation-cache-mib 23552
+      strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+      strata generate: NVIDIA (7.7 GiB): --prefill auto stays at 8192 so prompt loans do not cannibalize hot expert slots (#5199; STRATA_NV_CHUNK=16 or 1 raises it)
+      strata generate: memory guard: limit 125.5 GiB (source: meminfo), current 38.5 GiB, reclaimable cache credited 0.0 GiB; available 87.0 GiB (MemAvailable 87.0 GiB), floor 2560 MiB
+      strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+      strata generate: PCIe probe: 12.6 GB/s host->device (best of 3.4 6.3 12.6 12.6) -> pcie_frac 0.35 (default 0.55)
+      strata generate: CPU expert kernels: AVX-2
+      strata generate: native pack: /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl experts (largest blob 2.30 MB), token embedding IQ4_NL in mapped host memory (273 MiB, 0.1 s)
+      strata generate: blk.0.attn_qkv.weight: this pack holds the tensor only in its GGUF form (run with --native SHARD1)
+[11:25:14]   Strata without MTP failed too
+[11:25:14] # qwen4-35b strata done
+=== arm B: PR #7790 build, spec 2 11:25:14
+[11:25:14] # qwen4-35b strata STAGES=Str LPID= SEEDS=1 TRACE_ROUNDS=3
+[11:25:14] ## stage Str
+[11:25:14]   start cpu=60C
+[11:25:24]   ready after 12 s, VRAM 7630 MiB
+    strata serve: 310 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 422 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (310 MiB of VRAM free)
+    strata verify: capturing the 2-token window (298 MiB of VRAM free)
+    strata verify: capturing the 3-token window (286 MiB of VRAM free)
+    strata verify: capturing the 4-token window (274 MiB of VRAM free)
+    strata verify: capturing the 12-token window (260 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[11:25:25]   smoke: '391' usage=17
+  [strata-pr7790-pr7790-t5-rerun] r1 code   59.8 t/s  11.7s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r1 prose  60.8 t/s  11.5s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r1 agent  69.6 t/s  10.0s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r2 code   55.5 t/s  12.5s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r2 prose  50.6 t/s  13.8s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r2 agent  56.6 t/s  12.3s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r3 code   49.1 t/s  14.2s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r3 prose  54.4 t/s  12.9s  CPU at 400 MHz   0s
+  [strata-pr7790-pr7790-t5-rerun] r3 agent  58.8 t/s  11.9s  CPU at 400 MHz   0s
+  overall 56.71 t/s over 9 requests (6289 tok, 111 s decode)
+    strata serve: decode expert cache hit rate: 67.4% (179941 hits / 266801 lookups); 3919 more read by the GPU over PCIe or from another GPU (1.4% of all 270720 routed)
+    strata serve: decode expert cache hit rate: 67.4% (193414 hits / 286836 lookups); 2764 more read by the GPU over PCIe or from another GPU (1.0% of all 289600 routed)
+    strata serve: decode expert cache hit rate: 66.0% (173451 hits / 262660 lookups); 1980 more read by the GPU over PCIe or from another GPU (0.7% of all 264640 routed)
+    strata serve: decode expert cache hit rate: 67.2% (172155 hits / 256074 lookups); 4406 more read by the GPU over PCIe or from another GPU (1.7% of all 260480 routed)
+[11:27:36] # qwen4-35b strata done
+=== arm C: official 0.1.74, spec 3 + spec-min-p 0.5 (official default) 11:27:36
+[11:27:36] # qwen4-35b strata STAGES=Str LPID= SEEDS=1 TRACE_ROUNDS=3
+[11:27:36] ## stage Str
+[11:28:38]   start cpu=64C
+[11:28:42]   strata server died:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/sum/Downloads/AI-Runtime/strata-src/terminal/serve/server.py", line 1058, in __init__
+        raise EngineDied(why + (f" (see {log})" if log else "") + note +
+    serve.server_parts.engines.EngineDied: the engine exited before it was ready (see /home/sum/Downloads/AI-Runtime/strata-serve-qwen4-35b-udq4kxl-20261205-1127.log.engine)
+    the engine process ended: exit code 1
+    the engine log's last lines:
+      [strata] 2026-12-05 11:28:39 engine started: /home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.74/strata --serve --pack /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl --native /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --ple-gguf /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf --ple-io ram --expert-cache auto --prefill auto --max-context 65536 --kv int8 --pool-workers 9 --expert-profile /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned-snap.bin --expert-profile-save /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned.bin --spec 3 --mtp /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-mtp-rt --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5 --spec-min-p 0.5 --conversation-cache-mib 23296
+      strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+      strata generate: NVIDIA (7.7 GiB): --prefill auto stays at 8192 so prompt loans do not cannibalize hot expert slots (#5199; STRATA_NV_CHUNK=16 or 1 raises it)
+      strata generate: memory guard: limit 125.5 GiB (source: meminfo), current 38.9 GiB, reclaimable cache credited 0.0 GiB; available 86.6 GiB (MemAvailable 86.6 GiB), floor 2560 MiB
+      strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+      strata generate: PCIe probe: 12.7 GB/s host->device (best of 2.4 12.7 12.7 12.6) -> pcie_frac 0.35 (default 0.55)
+      strata generate: CPU expert kernels: AVX-2
+      strata generate: native pack: /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl experts (largest blob 2.30 MB), token embedding IQ4_NL in mapped host memory (273 MiB, 0.1 s)
+      strata generate: blk.0.attn_qkv.weight: this pack holds the tensor only in its GGUF form (run with --native SHARD1)
+[11:28:42]   MTP start/smoke failed - retrying without MTP
+[11:28:46]   strata server died:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/sum/Downloads/AI-Runtime/strata-src/terminal/serve/server.py", line 1058, in __init__
+        raise EngineDied(why + (f" (see {log})" if log else "") + note +
+    serve.server_parts.engines.EngineDied: the engine exited before it was ready (see /home/sum/Downloads/AI-Runtime/strata-serve-qwen4-35b-udq4kxl-nomtp-20261205-1127.log.engine)
+    the engine process ended: exit code 1
+    the engine log's last lines:
+      [strata] 2026-12-05 11:28:43 engine started: /home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.74/strata --serve --pack /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl --native /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --ple-gguf /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf --ple-io ram --expert-cache auto --prefill auto --max-context 65536 --kv int8 --pool-workers 9 --expert-profile /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned-snap.bin --expert-profile-save /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl/expert-profile-learned.bin --spec 3 --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5 --spec-min-p 0.5 --conversation-cache-mib 23296
+      strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+      strata generate: NVIDIA (7.7 GiB): --prefill auto stays at 8192 so prompt loans do not cannibalize hot expert slots (#5199; STRATA_NV_CHUNK=16 or 1 raises it)
+      strata generate: memory guard: limit 125.5 GiB (source: meminfo), current 39.0 GiB, reclaimable cache credited 0.0 GiB; available 86.4 GiB (MemAvailable 86.4 GiB), floor 2560 MiB
+      strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+      strata generate: PCIe probe: 12.7 GB/s host->device (best of 1.8 12.7 12.6 12.6) -> pcie_frac 0.35 (default 0.55)
+      strata generate: CPU expert kernels: AVX-2
+      strata generate: native pack: /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl experts (largest blob 2.30 MB), token embedding IQ4_NL in mapped host memory (273 MiB, 0.1 s)
+      strata generate: blk.0.attn_qkv.weight: this pack holds the tensor only in its GGUF form (run with --native SHARD1)
+[11:28:46]   Strata without MTP failed too
+[11:28:46] # qwen4-35b strata done
+=== A/B done 11:28:46

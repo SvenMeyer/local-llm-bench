@@ -1,0 +1,27 @@
+nextn blk.40: experts.bin 226492416 B (256 experts), dense.bin 67713024 B, 26 tensors -> /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-mtp-rt
+  fc_embedding.weight q8_0 2048 2048 0 4456448
+  fc_hidden.weight q8_0 2048 2048 4456448 4456448
+  pre_fc_norm_embedding.weight f32 1 2048 8912896 8192
+  pre_fc_norm_hidden.weight f32 1 8192 8921088 32768
+  self_attn.q_proj.weight q8_0 2048 8192 8953856 17825792
+  self_attn.k_proj.weight q8_0 2048 512 26779648 1114112
+  self_attn.v_proj.weight q8_0 2048 512 27893760 1114112
+  self_attn.o_proj.weight q8_0 4096 2048 29007872 8912896
+  self_attn.q_norm.weight f32 1 256 37920768 1024
+  self_attn.k_norm.weight f32 1 256 37921792 1024
+  attn_hyper_connection.input_mix_weight_down.weight bf16 8192 256 37922816 4194304
+  attn_hyper_connection.block_inject_weight.weight bf16 8192 4 42117120 65536
+  attn_hyper_connection.input_mix_weight_up.weight bf16 256 8192 42182656 4194304
+  attn_hyper_connection.hc_norm.weight f32 1 8192 46376960 32768
+  mlp_hyper_connection.input_mix_weight_down.weight bf16 8192 256 46409728 4194304
+  mlp_hyper_connection.block_inject_weight.weight bf16 8192 4 50604032 65536
+  mlp_hyper_connection.input_mix_weight_up.weight bf16 256 8192 50669568 4194304
+  mlp_hyper_connection.hc_norm.weight f32 1 8192 54863872 32768
+  hyper_connection_mixer.input_mix_weight_down.weight bf16 8192 256 54896640 4194304
+  hyper_connection_mixer.input_mix_weight_up.weight bf16 256 8192 59090944 4194304
+  hyper_connection_mixer.hc_norm.weight f32 1 8192 63285248 32768
+  mlp.gate.weight bf16 2048 256 63318016 1048576
+  mlp.shared_expert_gate.weight bf16 2048 1 64366592 4096
+  mlp.shared_expert.gate_proj.weight q8_0 2048 512 64370688 1114112
+  mlp.shared_expert.up_proj.weight q8_0 2048 512 65484800 1114112
+  mlp.shared_expert.down_proj.weight q8_0 512 2048 66598912 1114112

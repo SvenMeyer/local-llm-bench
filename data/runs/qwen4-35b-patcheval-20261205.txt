@@ -1,0 +1,49 @@
+[02:04:11] Strata settings: --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5, profile learned-snap, spec 2
+[02:04:11] # qwen4-35b strata STAGES=Start LPID= SEEDS=1 TRACE_ROUNDS=3
+[02:04:11] ## stage Start
+[02:04:12]   start cpu=57C
+[02:04:22]   ready after 12 s, VRAM 7630 MiB
+    strata serve: 310 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 422 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (310 MiB of VRAM free)
+    strata verify: capturing the 2-token window (298 MiB of VRAM free)
+    strata verify: capturing the 3-token window (286 MiB of VRAM free)
+    strata verify: capturing the 4-token window (274 MiB of VRAM free)
+    strata verify: capturing the 12-token window (260 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[02:04:23]   smoke: '391' usage=16
+[02:04:23]   server left running for the caller (PID 1396156)
+[02:04:24] PatchEval start: qwen4-35b-strata-pr7790-smoke, model qwen4-35b-a3b-udq4kxl-strata-pr7790, patcheval:1, timeout 1800s, maxTokens 16384, bridge 192.168.178.103:8099
+[02:11:16] benchkit exit 0
+[02:11:16]  ✓ 1/1  PASS       sqlit-246  142.5s · 52 stream tok/s
+[02:11:16] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata-pr7790 · Pi agent  100.0%  PASS 1  FAIL 0  ERR 0  LOOP 0  1 task · 52.4 tok/s · 0 killed · 6m 51s
+Saved: results/2026-12-05_02-11-16
+    mean GPU W 14.0  mean CPU 73C max 100C
+[02:11:16] smoke: output tokens / upstream statuses: 5479 200 200 200 200 200
+[02:11:16] smoke test clean - full run
+[02:11:17] PatchEval start: qwen4-35b-strata-pr7790, model qwen4-35b-a3b-udq4kxl-strata-pr7790, patcheval, timeout 1800s, maxTokens 16384, bridge 192.168.178.103:8099
+[06:52:40] benchkit exit 0
+[02:19:36]  ✓  1/20  PASS       sqlit-246  229.2s · 53 stream tok/s
+[02:31:29]  ✓  2/20  PASS       sqlit-260  457.1s · 46 stream tok/s
+[03:04:09]  !  3/20  TIMEOUT    narwhals-3864  1822.5s · 34 stream tok/s
+[03:17:33]  ✓  4/20  PASS       city2graph-121  504.3s · 47 stream tok/s
+[03:45:50]  ✓  5/20  PASS       json-repair-207  1616.6s · 37 stream tok/s
+[03:56:38]  ✓  6/20  PASS       json-repair-191  575.9s · 37 stream tok/s
+[04:15:02]  ✓  7/20  PASS       json-repair-205  1012.1s · 39 stream tok/s
+[04:20:20]  ✓  8/20  PASS       click-3572  247.9s · 39 stream tok/s
+[04:23:06]  ✓  9/20  PASS       click-3360  96.8s · 48 stream tok/s
+[04:28:26]  ✓ 10/20  PASS       click-2790  246.8s · 45 stream tok/s
+[04:52:01]  ✓ 11/20  PASS       pypdf-3982  1297.1s · 37 stream tok/s
+[05:12:26]  ✓ 12/20  PASS       pypdf-3878  1136.4s · 38 stream tok/s
+[05:34:57]  ✓ 13/20  PASS       pypdf-3587  1267.4s · 40 stream tok/s
+[05:40:33]  ✓ 14/20  PASS       attrs-1575  255.6s · 46 stream tok/s
+[05:52:37]  ✗ 15/20  FAIL       typeguard-499  646.0s · 37 stream tok/s
+[06:04:50]  ✓ 16/20  PASS       structlog-710  654.1s · 38 stream tok/s
+[06:25:45]  ✗ 17/20  FAIL       pygments-2816  1151.0s · 34 stream tok/s
+[06:30:56]  ✓ 18/20  PASS       pygments-2828  211.5s · 46 stream tok/s
+[06:47:46]  ✓ 19/20  PASS       tomlkit-440  932.5s · 37 stream tok/s
+[06:52:40]  ✓ 20/20  PASS       tomlkit-542  225.3s · 42 stream tok/s
+[06:52:40] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata-pr7790 · Pi agent   85.0%  PASS 17  FAIL 3  ERR 0  LOOP 0  20 tasks · 37.9 tok/s · 0 killed · 4h 41m
+Saved: results/2026-12-05_06-52-40
+    mean GPU W 25.5  mean CPU 79C max 100C
+[06:52:40] # patcheval done

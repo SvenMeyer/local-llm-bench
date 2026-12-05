@@ -1,0 +1,68 @@
+[16:22:27] # speed sweep  order: base cap6 cap8 p5 aux p5aux p5aux aux p5 cap8 cap6 base  engine: 0.1.66  max_tokens 700  table: strata-speed-sweep-20261123-1622.tsv
+[16:22:28] === start 1: base [] (CPU 54C)
+[16:23:04]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 11296
+[16:23:30]     code	110	700	31.1	83.5	316/379	23.8	0.43	87	43.5	45	1711
+[16:23:56]     prose	89	700	28.8	75.8	258/323	25.5	0.40	100	44.0	43	1594
+[16:24:29]     agent8k	5333	700	28.8	611.8	314/400	33.1	0.28	91	39.7	35	1492
+[16:24:52] === start 2: cap6 [--set draft-cap=6] (CPU 61C)
+[16:25:28]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 18530
+[16:25:57]     code	110	700	27.9	85.8	280/335	26.4	0.26	90	34.5	35	1344
+[16:26:25]     prose	89	700	25.8	77.6	233/285	28.3	0.25	94	34.9	35	1422
+[16:26:55]     agent8k	5333	700	37.4	481.0	494/537	29.8	0.22	90	36.7	35	1482
+[16:27:18] === start 3: cap8 [--set draft-cap=8] (CPU 62C)
+[16:27:54]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 25644
+[16:28:24]     code	110	700	26.2	84.9	242/312	28.1	0.31	88	34.7	35	1358
+[16:28:51]     prose	89	700	27.3	75.9	280/354	26.8	0.27	96	34.5	35	1363
+[16:29:50]     agent8k	5333	700	14.7	471.8	350/472	59.0	1.03	94	30.4	35	1640
+[16:30:09] === start 4: p5 [--set pool-affinity=p-cores --set pool-workers=5] (CPU 64C)
+[16:30:45]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 34139
+[16:31:12]     code	110	700	29.9	96.0	286/337	24.6	0.25	100	34.5	35	1313
+[16:31:37]     prose	89	700	29.4	84.4	291/342	24.9	0.28	100	34.1	35	1332
+[16:32:55]     agent8k	5333	700	10.4	489.7	345/422	78.5	1.10	98	26.0	35	1695
+[16:33:08] === start 5: aux [--set aux-cpus=auto] (CPU 64C)
+[16:33:41]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 42728
+[16:34:11]     code	110	700	27.1	85.4	277/341	27.1	0.28	89	34.7	35	1493
+[16:34:39]     prose	89	700	26.3	74.7	244/297	27.8	0.30	100	34.5	35	1398
+[16:35:42]     agent8k	5333	700	13.4	492.0	327/415	62.9	0.99	91	29.6	35	1637
+[16:36:01] === start 6: p5aux [--set pool-affinity=p-cores --set pool-workers=5 --set aux-cpus=auto] (CPU 64C)
+[16:36:37]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 51324
+[16:37:03]     code	110	700	30.3	97.7	296/364	24.3	0.25	100	34.6	35	1379
+[16:37:29]     prose	89	700	28.7	88.3	270/316	25.4	0.26	100	33.9	35	1382
+[16:38:32]     agent8k	5333	700	13.3	495.5	421/472	63.3	1.03	98	27.1	35	1651
+[16:39:01] === start 7: p5aux [--set pool-affinity=p-cores --set pool-workers=5 --set aux-cpus=auto] (CPU 59C)
+[16:39:36]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 59952
+[16:40:03]     code	110	700	29.7	94.5	269/312	24.8	0.26	100	34.7	35	1425
+[16:40:29]     prose	89	700	27.9	83.8	248/307	26.1	0.29	98	34.5	35	1286
+[16:41:17]     agent8k	5333	700	18.7	492.6	392/512	48.3	0.76	100	31.6	35	1535
+[16:41:37] === start 8: aux [--set aux-cpus=auto] (CPU 64C)
+[16:42:18]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 67965
+[16:42:48]     code	110	700	26.6	85.1	255/302	27.6	0.31	88	34.0	35	1438
+[16:43:15]     prose	89	700	26.3	74.2	257/292	27.8	0.28	94	35.3	35	1449
+[16:44:48]     agent8k	5333	700	8.6	478.0	326/413	92.8	1.21	90	26.6	35	1759
+[16:45:20] === start 9: p5 [--set pool-affinity=p-cores --set pool-workers=5] (CPU 61C)
+[16:45:56]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 78464
+[16:46:21]     code	110	700	32.0	96.2	321/388	23.0	0.27	100	34.2	35	1320
+[16:46:42]     prose	89	700	33.7	87.6	393/478	21.8	0.27	98	34.7	35	1462
+[16:47:16]     agent8k	5333	700	30.3	493.0	324/409	33.9	0.22	98	34.0	35	1290
+[16:47:40] === start 10: cap8 [--set draft-cap=8] (CPU 63C)
+[16:48:15]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 85273
+[16:48:44]     code	110	700	28.5	84.0	297/354	25.9	0.27	97	34.7	35	1349
+[16:49:25]     prose	89	700	17.6	75.0	197/272	40.9	0.68	91	31.7	35	1534
+[16:50:32]     agent8k	5333	700	30.7	122.6	367/453	66.4	0.79	87	26.6	35	1688
+[16:50:55] === start 11: cap6 [--set draft-cap=6] (CPU 61C)
+[16:51:30]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 94728
+[16:51:58]     code	110	700	28.9	84.3	305/354	25.6	0.28	87	34.2	35	1481
+[16:52:26]     prose	89	700	26.6	76.7	257/322	27.5	0.28	94	33.4	35	1348
+[16:53:44]     agent8k	5333	700	10.5	472.6	347/478	77.7	1.21	91	28.7	35	1734
+[16:53:58] === start 12: base [] (CPU 64C)
+[16:54:31]     slots 474, free 693 MiB, SSD conversation tier lines: 0, engine pid 103558
+[16:55:02]     code	110	700	26.2	85.8	250/317	28.0	0.28	87	34.0	35	1332
+[16:55:28]     prose	89	700	28.1	77.1	301/354	26.1	0.29	93	33.4	35	1461
+[16:56:37]     agent8k	5333	700	12.1	488.5	324/435	68.9	1.00	90	29.4	35	1680
+[16:56:56] # done; table: strata-speed-sweep-20261123-1622.tsv
+base   decode 23.3 t/s +0.0%   n=6  median: code 28.6, prose 28.5, agent8k 20.4  bg cores 0.45  cpu max 100C  gpu limit min 35W
+cap6   decode 22.3 t/s -4.0%   n=6  median: code 28.4, prose 26.2, agent8k 23.9  bg cores 0.42  cpu max 94C  gpu limit min 35W
+cap8   decode 22.4 t/s -3.5%   n=6  median: code 27.4, prose 22.5, agent8k 22.7  bg cores 0.56  cpu max 97C  gpu limit min 35W
+p5     decode 23.3 t/s +0.2%   n=6  median: code 30.9, prose 31.6, agent8k 20.4  bg cores 0.40  cpu max 100C  gpu limit min 35W
+aux    decode 17.6 t/s -24.4%  n=6  median: code 26.9, prose 26.3, agent8k 11.0  bg cores 0.56  cpu max 100C  gpu limit min 35W
+p5aux  decode 22.6 t/s -3.0%   n=6  median: code 30.0, prose 28.3, agent8k 16.0  bg cores 0.47  cpu max 100C  gpu limit min 35W

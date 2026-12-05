@@ -1,0 +1,67 @@
+[19:02:17] # engine A/B  order: 0.1.66 0.1.57 0.1.57 0.1.66 0.1.66 0.1.57  table: strata-version-ab-20261123-1902.tsv
+[19:02:21] === start 1: engine 0.1.66 (CPU 55C)
+    r1 code   29.8 t/s   23.5s  ttft  1.3s  throttled   0s  stuck   0s  clean 29.3 t/s  max 84C
+    r1 prose  28.9 t/s   22.1s  ttft  1.2s  throttled   0s  stuck   0s  clean 28.6 t/s  max 93C
+    r1 agent  35.5 t/s   19.7s  ttft 11.4s  throttled   0s  stuck   0s  clean 35.6 t/s  max 91C
+    r2 code   27.6 t/s   25.4s  ttft  0.2s  throttled   0s  stuck   0s  clean 27.5 t/s  max 91C
+    r2 prose  25.7 t/s   27.2s  ttft  0.2s  throttled   0s  stuck   0s  clean 25.5 t/s  max 98C
+    r2 agent  36.3 t/s   19.3s  ttft  0.3s  throttled   0s  stuck   0s  clean 36.6 t/s  max 94C
+    r3 code   13.4 t/s   51.6s  ttft  0.2s  throttled  36s  stuck   0s  clean 26.1 t/s  max 96C
+    r3 prose  16.1 t/s   40.4s  ttft  1.2s  throttled  23s  stuck   0s  clean 27.1 t/s  max 89C
+    r3 agent  28.6 t/s   24.3s  ttft  0.2s  throttled   0s  stuck   0s  clean 28.5 t/s  max 90C
+[19:08:13] === start 2: engine 0.1.57 (CPU 75C)
+    r1 code   28.3 t/s   24.8s  ttft  1.4s  throttled   0s  stuck   0s  clean 28.4 t/s  max 97C
+    r1 prose  27.9 t/s   25.1s  ttft  1.2s  throttled   0s  stuck   0s  clean 27.9 t/s  max 97C
+    r1 agent  26.2 t/s   26.6s  ttft 11.7s  throttled   5s  stuck   0s  clean 30.3 t/s  max 95C
+    r2 code   11.4 t/s   61.5s  ttft  1.9s  throttled  52s  stuck   0s  clean 25.9 t/s  max 87C
+    r2 prose  27.7 t/s   25.3s  ttft  0.3s  throttled   0s  stuck   0s  clean 27.6 t/s  max 100C
+    r2 agent  15.4 t/s   45.5s  ttft  0.3s  throttled  36s  stuck   0s  clean 39.2 t/s  max 91C
+    r3 code   17.5 t/s   40.0s  ttft  1.7s  throttled  22s  stuck   0s  clean 28.1 t/s  max 90C
+    r3 prose  27.0 t/s   25.7s  ttft  0.3s  throttled   0s  stuck   3s  clean 27.3 t/s  max 93C
+    r3 agent  10.5 t/s   66.3s  ttft  0.3s  throttled  60s  stuck   0s  clean 26.0 t/s  max 93C
+[19:15:16] === start 3: engine 0.1.57 (CPU 66C)
+    r1 code   28.7 t/s   24.3s  ttft  1.4s  throttled   0s  stuck   0s  clean 28.0 t/s  max 97C
+    r1 prose  26.7 t/s   25.4s  ttft  1.3s  throttled   0s  stuck   0s  clean 26.5 t/s  max 94C
+    r1 agent  38.7 t/s   18.1s  ttft 11.7s  throttled   0s  stuck   1s  clean 40.1 t/s  max 93C
+    r2 code   10.3 t/s   68.1s  ttft  0.3s  throttled  61s  stuck   0s  clean 27.2 t/s  max 93C
+    r2 prose  24.3 t/s   25.8s  ttft  1.9s  throttled   7s  stuck   0s  clean 30.5 t/s  max 95C
+    r2 agent  30.7 t/s   22.8s  ttft  0.3s  throttled   0s  stuck   0s  clean 30.4 t/s  max 97C
+    r3 code    9.7 t/s   72.0s  ttft  0.2s  throttled  68s  stuck   0s  clean 33.0 t/s  max 89C
+    r3 prose  27.4 t/s   25.6s  ttft  0.3s  throttled   0s  stuck   0s  clean 27.3 t/s  max 95C
+    r3 agent  27.7 t/s   25.2s  ttft  0.3s  throttled   5s  stuck   1s  clean 33.0 t/s  max 93C
+[19:22:03] === start 4: engine 0.1.66 (CPU 64C)
+    r1 code   26.8 t/s   25.9s  ttft  1.4s  throttled   0s  stuck   0s  clean 26.5 t/s  max 87C
+    r1 prose  26.1 t/s   26.8s  ttft  1.2s  throttled   0s  stuck   0s  clean 26.2 t/s  max 89C
+    r1 agent  25.4 t/s   27.5s  ttft 11.4s  throttled   5s  stuck   0s  clean 29.5 t/s  max 89C
+    r2 code   10.1 t/s   68.9s  ttft  1.2s  throttled  61s  stuck   0s  clean 25.1 t/s  max 82C
+    r2 prose  26.4 t/s   26.5s  ttft  0.2s  throttled   0s  stuck   0s  clean 26.3 t/s  max 87C
+    r2 agent  24.9 t/s   28.1s  ttft  0.3s  throttled   8s  stuck   0s  clean 32.5 t/s  max 90C
+    r3 code   11.1 t/s   63.3s  ttft  1.2s  throttled  52s  stuck   0s  clean 23.9 t/s  max 81C
+    r3 prose  25.2 t/s   27.8s  ttft  0.2s  throttled   0s  stuck   0s  clean 25.0 t/s  max 88C
+    r3 agent  17.5 t/s   39.9s  ttft  0.2s  throttled  21s  stuck   0s  clean 29.4 t/s  max 91C
+[19:28:59] === start 5: engine 0.1.66 (CPU 64C)
+    r1 code   29.2 t/s   24.0s  ttft  1.3s  throttled   0s  stuck   0s  clean 29.0 t/s  max 89C
+    r1 prose  27.9 t/s   23.4s  ttft  1.2s  throttled   0s  stuck   0s  clean 27.8 t/s  max 90C
+    r1 agent  29.6 t/s   23.7s  ttft 11.5s  throttled   4s  stuck   0s  clean 34.2 t/s  max 91C
+    r2 code   10.1 t/s   69.5s  ttft  1.2s  throttled  60s  stuck   0s  clean 23.9 t/s  max 79C
+    r2 prose  26.2 t/s   26.7s  ttft  0.2s  throttled   0s  stuck   0s  clean 26.0 t/s  max 88C
+    r2 agent  19.9 t/s   35.1s  ttft  0.2s  throttled  16s  stuck   0s  clean 30.6 t/s  max 90C
+    r3 code   12.2 t/s   57.4s  ttft  1.2s  throttled  44s  stuck   0s  clean 25.6 t/s  max 81C
+    r3 prose  27.0 t/s   25.9s  ttft  0.2s  throttled   0s  stuck   0s  clean 26.9 t/s  max 89C
+    r3 agent  19.4 t/s   36.0s  ttft  0.2s  throttled  21s  stuck   0s  clean 36.1 t/s  max 90C
+[19:35:51] === start 6: engine 0.1.57 (CPU 64C)
+    r1 code   27.9 t/s   25.1s  ttft  1.4s  throttled   0s  stuck   0s  clean 28.0 t/s  max 94C
+    r1 prose  27.7 t/s   25.3s  ttft  1.2s  throttled   0s  stuck   1s  clean 27.5 t/s  max 97C
+    r1 agent  19.1 t/s   36.5s  ttft 11.6s  throttled  19s  stuck   0s  clean 31.6 t/s  max 94C
+    r2 code   12.7 t/s   55.0s  ttft  2.0s  throttled  44s  stuck   0s  clean 27.5 t/s  max 87C
+    r2 prose  27.4 t/s   24.9s  ttft  0.3s  throttled   0s  stuck   0s  clean 27.2 t/s  max 91C
+    r2 agent  13.6 t/s   51.1s  ttft  0.3s  throttled  40s  stuck   0s  clean 31.8 t/s  max 94C
+    r3 code   22.2 t/s   31.3s  ttft  2.0s  throttled  11s  stuck   0s  clean 28.6 t/s  max 90C
+    r3 prose  26.9 t/s   26.1s  ttft  0.3s  throttled   0s  stuck   2s  clean 27.0 t/s  max 94C
+    r3 agent  11.8 t/s   59.5s  ttft  0.3s  throttled  55s  stuck   0s  clean 30.3 t/s  max 87C
+[19:42:27] # done; table: strata-version-ab-20261123-1902.tsv
+engine   n   overall t/s   clean t/s   throttled   stuck   clean t/s (code, prose, agent)   fresh agent TTFT
+0.1.66   27         20.6        28.5         39%      0%   27.0, 26.5, 32.3   11.4s
+0.1.57   27         19.1        29.1         49%      1%   28.1, 27.6, 32.8   11.7s
+per start: 1:0.1.66=29.2  2:0.1.57=28.6  3:0.1.57=30.2  4:0.1.66=27.3  5:0.1.66=28.9  6:0.1.57=28.4
+[19:42:40] engine restored: 0.1.66

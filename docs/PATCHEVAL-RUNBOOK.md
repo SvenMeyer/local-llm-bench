@@ -33,6 +33,12 @@ comparison report. Written 2026-11-02 after the local and hosted runs; current r
 
 ## 3. Before a run (checklist)
 
+> **Since 2026-11-11 this box has rootless podman, not Docker.** Use the local BenchKit podman mode:
+> `BENCHKIT_DOCKER=podman` (podman build instead of a Buildx builder; proxy on podman's default network) and, for local
+> servers, `BENCHKIT_UPSTREAM_HOST=169.254.1.2` (pasta host-gateway as a literal; Strata answers 403 to `Host: host.docker.internal`)
+> plus a `socat` bridge on the LAN IP restricted to this host (`range=<IP>/32`). `patcheval-qwen4-35b.sh` does all of it; the
+> `docker info` line below and the `172.17.0.1` bridge in the older local templates apply to Docker only.
+
 ```bash
 cd ~/Downloads/AI-Runtime
 docker info >/dev/null && echo docker ok          # sudo systemctl start docker

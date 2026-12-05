@@ -1,0 +1,15 @@
+[15:39:28] # drafter check  order: dflash2 dflash2  engine: 0.1.66  max_tokens 700
+[15:39:29] === start 1: dflash2 (CPU 64C)
+  To keep these settings for next time, add --save-preset NAME.
+[15:40:06]     slots 474, free 693 MiB, drafter: DFlash2 drafter on
+[15:40:37]     code	110	700	25.9	77.8	243/312	28.4
+[15:41:04]     prose	89	700	27.7	72.1	320/387	26.5
+[15:41:40]     agent8k	5333	700	28.0	479.2	340/417	36.1
+[15:42:56] === start 2: dflash2 (CPU 64C)
+  To keep these settings for next time, add --save-preset NAME.
+[15:43:35]     slots 474, free 693 MiB, drafter: DFlash2 drafter on
+[15:44:05]     code	110	700	26.8	84.5	298/397	27.4
+[15:44:35]     prose	89	700	24.4	71.3	228/276	30.0
+[15:45:52]     agent8k	5333	700	10.7	481.4	418/478	76.3
+[15:46:16] # done; table: strata-drafter-check-20261123-1539.tsv
+dflash2  slots 474  free MiB 693  decode 21.3 t/s over 4200 tokens  per prompt: code 26.4, prose 26.0, agent8k 19.4

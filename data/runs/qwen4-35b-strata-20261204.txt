@@ -1,0 +1,62 @@
+[22:57:08] # qwen4-35b strata STAGES=prep waitL Ltr Str Sag LPID=3772356 SEEDS=1 TRACE_ROUNDS=3
+[22:57:08] ## stage prep
+[00:42:08]   shards present
+[00:42:17]   iq_pack exit 0: conversions.json: 382 tensors converted to the engine's form (80 exact, 302 rounded; max |err| 0.00781) compat-bf16: 302 tensors, 0.65 GiB; expert and PLE table bytes unchanged 
+[00:43:00]   mtp_rt_q4 exit 0:   mlp.shared_expert.up_proj.weight q8_0 2048 512 65484800 1114112   mlp.shared_expert.down_proj.weight q8_0 512 2048 66598912 1114112 
+  782M	/home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl
+  281M	/home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-mtp-rt
+[00:43:00] ## stage waitL
+[01:09:30]   llama.cpp pipeline finished
+[01:09:30] ## stage Ltr
+[01:09:46]   start cpu=64C
+READY port 8099 after 21s, VRAM 4638 MiB
+[01:10:12]   smoke: '391' usage=54
+  [llamacpp-mtp1] r1 code   17.8 t/s  38.8s  CPU at 400 MHz   0s
+  [llamacpp-mtp1] r1 prose  17.4 t/s  39.8s  CPU at 400 MHz   0s
+  [llamacpp-mtp1] r1 agent  16.1 t/s  41.8s  CPU at 400 MHz   0s
+  [llamacpp-mtp1] r2 code   12.8 t/s  54.0s  CPU at 400 MHz  14s
+  [llamacpp-mtp1] r2 prose  16.7 t/s  41.7s  CPU at 400 MHz   2s
+  [llamacpp-mtp1] r2 agent  16.5 t/s  40.7s  CPU at 400 MHz   0s
+  [llamacpp-mtp1] r3 code   11.6 t/s  59.8s  CPU at 400 MHz  23s
+  [llamacpp-mtp1] r3 prose  17.9 t/s  38.8s  CPU at 400 MHz   0s
+  [llamacpp-mtp1] r3 agent  16.5 t/s  40.9s  CPU at 400 MHz   0s
+  overall 15.59 t/s over 9 requests (6177 tok, 396 s decode)
+[01:17:28] ## stage Str
+[01:18:02]   start cpu=62C
+[01:18:27]   strata server died:
+      strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                       so a reply can differ slightly from a run without the cache (same quality:
+                       bench/results/2026-09-27-cache-parity).
+                       compulsory-miss (fills with whatever the run routes first).
+      strata generate: R4 hit path ON - resident experts are computed on the GPU
+      strata generate: 9 expert-pool workers + the host thread
+      strata generate: expert pool: static row slices on
+      strata generate: L3 prefetch on: the next layer's top 4 non-resident experts, 40 MiB of routers in RAM
+      strata generate: session is up (engine 0.1.73)
+      prefill: CPU share rule: the card's link reads 12.6 GB/s and 9624 of 10240 experts are not on it (22.2 GB, a stream floor of 1757 ms), 9 pool workers: chunks up to 5120 tokens take the share, experts of up to 32 tokens go to the CPU. STRATA_PREFILL_CPU_SHARE_AUTO=0 keeps 3,072 and 8; STRATA_PREFILL_CPU_SHARE_MAX / _NT set them by hand.
+      prefill: the CPU share is ON by default for prompt chunks up to 6144 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+      strata serve: the prompt path allocates its own buffers (too few cache slots to borrow)
+      strata: prompt kernels: every chunk runs 40 of 40 layers on the int8 kernels.
+      strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+      strata serve: verify: needs the profile-filled VRAM expert tier (--expert-profile and --expert-cache); with --expert-cache auto, no VRAM was left for it - the 'no VRAM is left for the expert cache' line above says how much is short and what makes room (a smaller --max-context, --kv q4_0, setup --draft-vocab en, images on the CPU)
+[01:18:27]   MTP start/smoke failed - retrying without MTP
+[01:18:31]   strata server died:
+        return StrataEngine(exe, engine_args(cfg, exe) + (effort_end or []), cwd=cfg.get("cwd"), log=cfg.get("log"), env=env, lazy=lazy,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/home/sum/Downloads/AI-Runtime/strata-src/terminal/serve/server.py", line 1058, in __init__
+        raise EngineDied(why + (f" (see {log})" if log else "") + note +
+    serve.server_parts.engines.EngineDied: the engine exited before it was ready (see strata-serve-qwen4-35b-udq4kxl-nomtp-20261204-2257.log.engine)
+    the engine process ended: exit code 2
+    the engine log's last lines:
+      [strata] 2026-12-05 01:18:28 engine started: /home/sum/Downloads/AI-Runtime/strata-src/build-q4/strata --serve --pack /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl --native /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --ple-gguf /home/sum/.cache/lm-studio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf --ple-io ram --expert-cache auto --prefill auto --max-context 65536 --kv int8 --pool-workers 9 --conversation-cache-mib 23040
+      strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+      strata generate: NVIDIA (7.7 GiB): --prefill auto stays at 8192 so prompt loans do not cannibalize hot expert slots (#5199; STRATA_NV_CHUNK=16 or 1 raises it)
+      strata generate: memory guard: limit 125.5 GiB (source: meminfo), current 39.5 GiB, reclaimable cache credited 0.0 GiB; available 86.0 GiB (MemAvailable 86.0 GiB), floor 2560 MiB
+      strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+      strata generate: PCIe probe: 12.7 GB/s host->device (best of 1.7 10.1 12.7 12.6) -> pcie_frac 0.35 (default 0.55)
+      strata generate: CPU expert kernels: AVX-2
+      strata generate: /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl is a native (IQ) pack: it needs --native SHARD1, --spec T (T >= 2) and --prefill CHUNK
+[01:18:31]   Strata without MTP failed too
+[01:18:31] ## stage Sag
+[01:18:31]   skipped: Strata not working
+[01:18:31] # qwen4-35b strata done

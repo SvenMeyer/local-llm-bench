@@ -28,7 +28,7 @@ OUT = HERE / "charts"
 # normal vision, light and dark); anything else shares the neutral "other" ink and relies on its label.
 FAMILY = {
     "deepseek": "deepseek", "iq3xxs": "gsq", "iq3s": "gsq", "udiq4xs": "unsloth", "ud31iq4xs": "unsloth",
-    "ornith": "unsloth", "bonsai": "other", "mm_pi": "minimax", "mm_mcode": "minimax",
+    "ornith": "unsloth", "bonsai": "other", "mm_pi": "minimax", "mm_mcode": "minimax", "q4strata": "unsloth",
 }  # fmt: skip
 FAMILIES = [  # legend order
     ("gsq", "GSQ-RCO quants (local)"),
@@ -47,6 +47,7 @@ LABEL = {
     "bonsai": "Bonsai 2 27B",
     "mm_pi": "MiniMax · pi",
     "mm_mcode": "MiniMax · mcode",
+    "q4strata": "Qwen4-35B UD-Q4_K_XL · Strata",
 }
 HOSTED = {k for k in R.ARMS if R.D[k]["runtime"].startswith("hosted")}
 PARTIAL = set(R.STATUS)
@@ -63,6 +64,7 @@ OFFSETS: dict[str, dict[str, tuple]] = {
         "ornith": ("at", 21, 44, "end"),
         "mm_pi": ("at", 21, 36, "end"),
         "bonsai": ("at", 21, 28, "end"),
+        "q4strata": ("px", 0, 24, "middle"),
     },
     "speed": {
         "deepseek": ("px", -12, -12, "end"),
@@ -74,6 +76,7 @@ OFFSETS: dict[str, dict[str, tuple]] = {
         "bonsai": ("px", 12, 18, "start"),
         "mm_pi": ("px", 12, 18, "start"),
         "mm_mcode": ("px", -12, 18, "end"),
+        "q4strata": ("px", -12, -12, "end"),
     },
 }
 

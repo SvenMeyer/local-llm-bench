@@ -1,0 +1,33 @@
+[22:22:13] # trace 20261123-2222  arms: balanced performance balanced  engine: 0.1.66
+[22:22:14] === arm 1: balanced, profile balanced, CPU 57C
+[balanced] r1 code   26.5 t/s  26.4s  CPU at 400 MHz   0s
+[balanced] r1 prose  27.2 t/s  25.8s  CPU at 400 MHz   0s
+[balanced] r1 agent  28.7 t/s  24.3s  CPU at 400 MHz   0s
+[balanced] r2 code   27.2 t/s  25.7s  CPU at 400 MHz   0s
+[balanced] r2 prose  29.2 t/s  21.5s  CPU at 400 MHz   0s
+[balanced] r2 agent  33.9 t/s  20.6s  CPU at 400 MHz   0s
+[balanced] r3 code   22.4 t/s  31.3s  CPU at 400 MHz   5s
+[balanced] r3 prose  11.1 t/s  55.4s  CPU at 400 MHz  39s
+[balanced] r3 agent  29.0 t/s  24.1s  CPU at 400 MHz   0s
+[22:28:01] === arm 2: performance, profile performance, CPU 62C
+[performance] r1 code   26.4 t/s  26.5s  CPU at 400 MHz   0s
+[performance] r1 prose  26.2 t/s  26.0s  CPU at 400 MHz   0s
+[performance] r1 agent   9.6 t/s  72.7s  CPU at 400 MHz  55s
+[performance] r2 code   16.7 t/s  42.0s  CPU at 400 MHz  18s
+[performance] r2 prose  12.3 t/s  56.8s  CPU at 400 MHz  36s
+[performance] r2 agent  14.8 t/s  47.2s  CPU at 400 MHz  29s
+[performance] r3 code   18.7 t/s  37.5s  CPU at 400 MHz  14s
+[performance] r3 prose  10.8 t/s  64.6s  CPU at 400 MHz  47s
+[performance] r3 agent  30.3 t/s  23.1s  CPU at 400 MHz   0s
+[22:36:05] === arm 3: balanced, profile balanced, CPU 64C
+[balanced] r1 code   30.5 t/s  22.6s  CPU at 400 MHz   0s
+[balanced] r1 prose  26.6 t/s  26.3s  CPU at 400 MHz   0s
+[balanced] r1 agent  19.8 t/s  35.4s  CPU at 400 MHz  14s
+[balanced] r2 code   12.1 t/s  58.0s  CPU at 400 MHz  37s
+[balanced] r2 prose  24.8 t/s  28.3s  CPU at 400 MHz   0s
+[balanced] r2 agent  11.5 t/s  60.6s  CPU at 400 MHz  44s
+[balanced] r3 code   19.2 t/s  36.5s  CPU at 400 MHz  10s
+[balanced] r3 prose  26.0 t/s  26.9s  CPU at 400 MHz   0s
+[balanced] r3 agent  10.6 t/s  66.2s  CPU at 400 MHz  49s
+[22:43:08] # trace done: strata-throttle-trace-20261123-2222-*.jsonl
+[22:43:11] cleaned up; profile balanced

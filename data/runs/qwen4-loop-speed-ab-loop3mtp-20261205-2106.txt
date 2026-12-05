@@ -1,0 +1,22 @@
+=== loop3 21:06:35
+  cpu 65 C
+  ready (PID 855998, log strata-serve-qwen4-35b-official-loop3-20261205-2106.log), VRAM 7716 MiB, smoke: 391 16
+  start rc=0 in 11s, VRAM 7716 MiB
+  log: [strata] 2026-12-05 21:06:43 engine started: /home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.74/strata --serve --pack /home/sum/.cache/lm-studio/packs/qwen4-35b-udq4kxl-official/pack --native /home/sum/.cache/lm-studio/packs/qwen4
+  log: strata generate: --loop-adapter: --lookup-max-t 12 is clamped to 8 (no batched GDN commit under the loop)
+  log: strata generate: loop adapter loaded (T=3 core=[12,28) coda=12 hooks=88 mode=dual_coda cd_omega=1.000 cd_thinking=1(-2,248069)) from /home/sum/.cache/lm-studio/packs/qwen4-loop/strata/Qwen4-35B-A3B-Loop.safetensors
+  log: strata verify: captured the 1-token window (upload no error, sync no error) in 10.7 ms
+  log: strata verify: captured the 2-token window (upload no error, sync no error) in 10.8 ms
+  log: strata verify: captured the 3-token window (upload no error, sync no error) in 46.4 ms
+  [loop3] r1 code   32.2 t/s  21.6s  CPU at 400 MHz   0s
+  [loop3] r1 prose  33.1 t/s  21.1s  CPU at 400 MHz   0s
+  [loop3] r1 agent  34.1 t/s  20.5s  CPU at 400 MHz   0s
+  [loop3] r2 code   20.3 t/s  34.5s  CPU at 400 MHz  16s
+  [loop3] r2 prose  12.9 t/s  54.4s  CPU at 400 MHz  46s
+  [loop3] r2 agent  14.5 t/s  48.1s  CPU at 400 MHz  41s
+  [loop3] r3 code   27.8 t/s  25.1s  CPU at 400 MHz   1s
+  [loop3] r3 prose  31.0 t/s  22.6s  CPU at 400 MHz   0s
+  [loop3] r3 agent  18.3 t/s  38.3s  CPU at 400 MHz  24s
+=== restore base 21:12:03
+ready (PID 876367, log strata-serve-qwen4-35b-official-20261205-2112.log), VRAM 7624 MiB, smoke: 391 16
+DONE

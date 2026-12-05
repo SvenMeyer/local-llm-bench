@@ -1,0 +1,59 @@
+=== arm A: official 0.1.74 + official pack, spec 2 11:30:21
+[11:30:21] # qwen4-35b strata STAGES=Str LPID= SEEDS=1 TRACE_ROUNDS=3
+[11:30:21] ## stage Str
+[11:30:37]   start cpu=61C
+[11:30:53]   ready after 18 s, VRAM 7622 MiB
+    strata serve: 310 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 422 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (310 MiB of VRAM free)
+    strata verify: capturing the 2-token window (298 MiB of VRAM free)
+    strata verify: capturing the 3-token window (286 MiB of VRAM free)
+    strata verify: capturing the 4-token window (274 MiB of VRAM free)
+    strata verify: capturing the 12-token window (262 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[11:30:54]   smoke: '391' usage=16
+  [strata-pr7790-off0174-t5] r1 code   55.3 t/s  12.6s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r1 prose  52.3 t/s  13.4s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r1 agent  59.9 t/s  11.7s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r2 code   50.6 t/s  13.3s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r2 prose  52.2 t/s  13.4s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r2 agent  61.4 t/s  11.4s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r3 code   52.6 t/s  13.3s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r3 prose  53.2 t/s  13.2s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5] r3 agent  62.1 t/s  11.3s  CPU at 400 MHz   0s
+  overall 55.22 t/s over 9 requests (6267 tok, 113 s decode)
+    strata serve: decode expert cache hit rate: 67.7% (176526 hits / 260775 lookups); 4185 more read by the GPU over PCIe or from another GPU (1.6% of all 264960 routed)
+    strata serve: decode expert cache hit rate: 65.6% (184105 hits / 280551 lookups); 3289 more read by the GPU over PCIe or from another GPU (1.2% of all 283840 routed)
+    strata serve: decode expert cache hit rate: 65.5% (175420 hits / 267670 lookups); 2410 more read by the GPU over PCIe or from another GPU (0.9% of all 270080 routed)
+    strata serve: decode expert cache hit rate: 68.4% (173807 hits / 253993 lookups); 3927 more read by the GPU over PCIe or from another GPU (1.5% of all 257920 routed)
+[11:33:10] # qwen4-35b strata done
+=== arm C: same, official MTP default spec 3 + spec-min-p 0.5 11:33:10
+[11:33:10] # qwen4-35b strata STAGES=Str LPID= SEEDS=1 TRACE_ROUNDS=3
+[11:33:10] ## stage Str
+[11:34:57]   start cpu=61C
+[11:35:12]   ready after 16 s, VRAM 7634 MiB
+    strata serve: after the expert cache was written 422 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (310 MiB of VRAM free)
+    strata verify: capturing the 2-token window (298 MiB of VRAM free)
+    strata verify: capturing the 3-token window (286 MiB of VRAM free)
+    strata verify: capturing the 4-token window (274 MiB of VRAM free)
+    strata verify: capturing the 5-token window (262 MiB of VRAM free)
+    strata verify: capturing the 12-token window (248 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[11:35:12]   smoke: '391' usage=16
+  [strata-pr7790-off0174-t5-spec3p05] r1 code   49.2 t/s  14.2s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5-spec3p05] r1 prose  51.9 t/s  13.5s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5-spec3p05] r1 agent  57.6 t/s  12.2s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5-spec3p05] r2 code   52.3 t/s  13.3s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5-spec3p05] r2 prose  51.7 t/s  13.5s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5-spec3p05] r2 agent  59.9 t/s  11.7s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5-spec3p05] r3 code   48.5 t/s  14.4s  CPU at 400 MHz   0s
+  [strata-pr7790-off0174-t5-spec3p05] r3 prose  39.8 t/s  17.6s  CPU at 400 MHz   6s
+  [strata-pr7790-off0174-t5-spec3p05] r3 agent  24.7 t/s  28.3s  CPU at 400 MHz  23s
+  overall 45.38 t/s over 9 requests (6292 tok, 139 s decode)
+    strata serve: decode expert cache hit rate: 66.9% (171115 hits / 255823 lookups); 4977 more read by the GPU over PCIe or from another GPU (1.9% of all 260800 routed)
+    strata serve: decode expert cache hit rate: 62.5% (168247 hits / 269189 lookups); 4411 more read by the GPU over PCIe or from another GPU (1.6% of all 273600 routed)
+    strata serve: decode expert cache hit rate: 64.8% (166937 hits / 257788 lookups); 3652 more read by the GPU over PCIe or from another GPU (1.4% of all 261440 routed)
+    strata serve: decode expert cache hit rate: 67.0% (163223 hits / 243537 lookups); 4463 more read by the GPU over PCIe or from another GPU (1.8% of all 248000 routed)
+[11:38:06] # qwen4-35b strata done
+=== A/B done 11:38:06

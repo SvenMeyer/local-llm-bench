@@ -1,0 +1,8 @@
+qwen4-35b-udq4kxl t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    583      32s  tg 23.74  draft 373/615
+qwen4-35b-udq4kxl t2-slugify         s1 PASS  turns  7  calls  8 bad 0  tok   2118     111s  tg 20.61  draft 1249/2589
+qwen4-35b-udq4kxl t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    795      43s  tg 21.87  draft 506/852
+qwen4-35b-udq4kxl t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    766      72s  tg 20.48  draft 456/915
+qwen4-35b-udq4kxl t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    314      19s  tg 22.8  draft 192/351
+qwen4-35b-udq4kxl t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1669      99s  tg 18.13  draft 997/2001
+qwen4-35b-udq4kxl t7-calc            s1 PASS  turns 14  calls 14 bad 0  tok   8195     460s  tg 18.78  draft 5149/9096
+qwen4-35b-udq4kxl t8-scheduler       s1 PASS  turns  6  calls  8 bad 0  tok   7573     446s  tg 17.29  draft 4263/9912

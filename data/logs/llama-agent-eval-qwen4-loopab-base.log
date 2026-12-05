@@ -1,0 +1,8 @@
+qwen4-loopab-base t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    724      15s  tg 60.75  draft 341/388
+qwen4-loopab-base t2-slugify         s1 PASS  turns  9  calls  9 bad 0  tok   2039      38s  tg 62.02  draft 1095/1305
+qwen4-loopab-base t3-refactor        s1 PASS  turns  6  calls 12 bad 0  tok    730      15s  tg 66.65  draft 490/704
+qwen4-loopab-base t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    702      75s  tg 21.9  draft 380/551
+qwen4-loopab-base t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    384       9s  tg 61.66  draft 181/198
+qwen4-loopab-base t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1830      35s  tg 57.32  draft 842/1013
+qwen4-loopab-base t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   4287     155s  tg 34.19  draft 2028/2711
+qwen4-loopab-base t8-scheduler       s1 PASS  turns 10  calls 13 bad 0  tok   8454     220s  tg 40.68  draft 4500/5676

@@ -1,0 +1,11 @@
+## stage A-nomtp 01:18:55
+ERROR: Can't get value of subfeature temp1_max_alarm: Can't read
+ERROR: Can't get value of subfeature temp1_max_alarm: Can't read
+READY port 8099 after 17s, VRAM 4052 MiB
+#   MTP lines in server log: 0 (want 0)
+# n_ctx 65536 n_predict 128 fit_budget 65408
+     577 |    329.4 |   22.45 |      1.8s |     7.4s
+   16060 |    580.5 |   21.89 |     27.7s |    33.5s
+# trim CHARS 224000 -> 220332 (~65408 tok, leave 128 gen in 65536)
+   65408 |    553.8 |   18.59 |    118.1s |   125.0s
+# A-nomtp done 01:22:04

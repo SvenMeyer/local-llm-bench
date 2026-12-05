@@ -1,0 +1,49 @@
+[01:31:06] # qwen4-35b strata STAGES=waitL Str LPID=1041570 SEEDS=1 TRACE_ROUNDS=3
+[01:31:06] ## stage waitL
+[01:32:36]   llama.cpp pipeline finished
+[01:32:36] ## stage Str
+[01:33:22]   start cpu=64C
+[01:33:34]   ready after 14 s, VRAM 7308 MiB
+    strata serve: 632 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 744 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (632 MiB of VRAM free)
+    strata verify: capturing the 2-token window (620 MiB of VRAM free)
+    strata verify: capturing the 3-token window (608 MiB of VRAM free)
+    strata verify: capturing the 4-token window (596 MiB of VRAM free)
+    strata verify: capturing the 12-token window (582 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[01:33:35]   smoke: '391' usage=16
+  Traceback (most recent call last):
+    File "/home/sum/Downloads/AI-Runtime/strata-throttle-trace.py", line 90, in <module>
+      ask("Say hi.",16)
+      ~~~^^^^^^^^^^^^^^
+    File "/home/sum/Downloads/AI-Runtime/strata-throttle-trace.py", line 82, in ask
+      with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8099/v1/chat/completions",body,{"Content-Type":"application/json"}),timeout=900) as r:
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+      return opener.open(url, data, timeout)
+             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+      response = meth(req, response)
+    File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+      response = self.parent.error(
+          'http', request, response, code, msg, hdrs)
+    File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+      return self._call_chain(*args)
+             ~~~~~~~~~~~~~~~~^^^^^^^
+    File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+      result = func(*args)
+    File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+      raise HTTPError(req.full_url, code, msg, hdrs, fp)
+  urllib.error.HTTPError: HTTP Error 404: Not Found
+  Traceback (most recent call last):
+    File "<string>", line 7, in <module>
+      print(int(time.time()),round(1/d,3),flush=True)
+      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  BrokenPipeError: [Errno 32] Broken pipe
+  Exception ignored while flushing sys.stdout:
+  BrokenPipeError: [Errno 32] Broken pipe
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'qwen4-35b-trace-20261205-0131-strata-pr7790-mtp1.jsonl'
+[01:33:44] # qwen4-35b strata done

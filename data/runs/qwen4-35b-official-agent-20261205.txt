@@ -1,0 +1,39 @@
+[11:38:25] # qwen4-35b strata STAGES=Str Sag LPID= SEEDS=1 TRACE_ROUNDS=1
+[11:38:25] ## stage Str
+[11:38:57]   start cpu=64C
+[11:39:11]   ready after 16 s, VRAM 7622 MiB
+    strata serve: 310 MiB of VRAM free with everything loaded
+    strata serve: after the expert cache was written 422 MiB were free; 112 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 105 MiB of it for the rest
+    strata verify: capturing the 1-token window (310 MiB of VRAM free)
+    strata verify: capturing the 2-token window (298 MiB of VRAM free)
+    strata verify: capturing the 3-token window (286 MiB of VRAM free)
+    strata verify: capturing the 4-token window (274 MiB of VRAM free)
+    strata verify: capturing the 12-token window (262 MiB of VRAM free)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[11:39:12]   smoke: '391' usage=16
+  [strata-pr7790-mtp1] r1 code   53.4 t/s  13.1s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r1 prose  54.3 t/s  12.9s  CPU at 400 MHz   0s
+  [strata-pr7790-mtp1] r1 agent  59.3 t/s  11.8s  CPU at 400 MHz   0s
+  overall 55.59 t/s over 3 requests (2100 tok, 38 s decode)
+    strata serve: decode expert cache hit rate: 59.3% (3373 hits / 5692 lookups); 388 more read by the GPU over PCIe or from another GPU (6.4% of all 6080 routed)
+    strata serve: decode expert cache hit rate: 68.7% (189142 hits / 275235 lookups); 3485 more read by the GPU over PCIe or from another GPU (1.3% of all 278720 routed)
+    strata serve: decode expert cache hit rate: 67.0% (174858 hits / 261017 lookups); 1703 more read by the GPU over PCIe or from another GPU (0.6% of all 262720 routed)
+    strata serve: decode expert cache hit rate: 68.5% (180098 hits / 263066 lookups); 3814 more read by the GPU over PCIe or from another GPU (1.4% of all 266880 routed)
+[11:40:04] ## stage Sag
+  qwen4-35b-udq4kxl-strata-official0174 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    660      14s  tg 61.57  draft 354/444
+  qwen4-35b-udq4kxl-strata-official0174 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1349      26s  tg 62.44  draft 819/1030
+  qwen4-35b-udq4kxl-strata-official0174 t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    720      55s  tg 21.97  draft 489/619
+  qwen4-35b-udq4kxl-strata-official0174 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    628      85s  tg 37.72  draft 324/375
+  qwen4-35b-udq4kxl-strata-official0174 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    326      10s  tg 50.94  draft 150/181
+  qwen4-35b-udq4kxl-strata-official0174 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1716      61s  tg 32.59  draft 914/1139
+  qwen4-35b-udq4kxl-strata-official0174 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   2837     148s  tg 22.57  draft 1477/1797
+  mean GPU W 20.2  mean CPU 78C max 100C  (209 samples)
+| t1-bugfix-stats | 1/1 · 0.5 | 1/1 · 0.2 | 3/3 · 1.8 | 1/1 · 1.0 |
+| t2-slugify | 1/1 · 1.9 | 1/1 · 0.4 | 3/3 · 5.5 | 1/1 · 2.3 |
+| t3-refactor | 1/1 · 0.7 | 1/1 · 0.9 | 3/3 · 1.8 | 1/1 · 1.2 |
+| t4-logparse | 1/1 · 1.2 | 1/1 · 1.4 | 3/3 · 4.9 | 1/1 · 5.2 |
+| t5-config | 1/1 · 0.3 | 1/1 · 0.2 | 3/3 · 1.1 | — |
+| t6-lru | 1/1 · 1.6 | 1/1 · 1.0 | 3/3 · 6.1 | — |
+| t7-calc | 1/1 · 7.7 | 1/1 · 2.5 | 3/3 · 10.4 | — |
+| t8-scheduler | 1/1 · 7.4 | — | 3/3 · 14.9 | — |
+[11:59:04] # qwen4-35b strata done
