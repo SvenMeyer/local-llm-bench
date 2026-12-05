@@ -209,9 +209,13 @@ FAILURES = [
      "pass the fixed test, so this report re-grades them as passes (`reports/patcheval-regrades.json`); the "
      "raw BenchKit results keep the original fails."),
     ("pygments-2816 (nobody passed)",
-     "DeepSeek's change broke two existing, visible tests (`general.jsx`, `test_aria_attribute.txt`) and "
-     "its tokens for `I'm` differ from the golden file. A fair failure: running the existing tests "
-     "would have caught it."),
+     "Disputed (checked against upstream 2026-12-05). DeepSeek, Qwen4 and Qwen3.8 all lexed JSX element text as "
+     "plain `Text` (`\"I'm the Block view component!\" Text`), which removes the `Error` token; that changes two "
+     "existing golden files (`general.jsx`, `test_aria_attribute.txt`). DeepSeek and Qwen4 saw both failures, "
+     "regenerated the golden files on purpose and said so, but PatchEval discards test-file edits. Upstream's fix "
+     "(pygments PR #3214) is a 2-line fallback that keeps the old tokens (`'I' Name.Other, \"'\" Text, 'm' Name.Other`), "
+     "and the hidden test is that exact output: the task accepts only the minimal fix, not a disclosed behaviour change. "
+     "Kept as a fail (every model fails it)."),
     ("sqlit-260 (3 of 9 passed: IQ3_XXS, UD-IQ4_XS, mcode+MiniMax)",
      "Not random. The issue asks to drop the trailing `;` that breaks `ALTER SESSION`. The hidden tests "
      "also require keeping `;` where PL/SQL needs it (`BEGIN … END;`, `DECLARE`, `CREATE … PROCEDURE`, "
