@@ -29,7 +29,7 @@ Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-
 **MedGemma-2 E4B** (`profiles/medgemma2-e4b.json`)
 - All on GPU (7.4 GB): 32k context, q8_0 KV, vision on with **1120 image tokens per page** (default 280 misreads small text)
 - E4B MTP drafter (`mtp-gemma-4-E4B-it-Q8_0.gguf`), **4 tokens per step** (on an all-GPU model 4 beats 2); 5-8 s per PDF page
-- Report: `2026-12-08_benchmark_medgemma2-e4b.md`
+- Report: `2026-12-08_benchmark_medgemma2-e4b.md`. PDF folder -> Markdown: `~/Scripts/pdf2md-vision.sh [DIR]` (starts/stops this server itself, flags pages whose numbers differ from the PDF text layer)
 
 **Qwen3.8-Flash-Next IQ3_S** (Strata saved config `~/.local/state/strata/launch/iq3_s-64k.json`)
 ```bash
