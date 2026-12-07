@@ -2,6 +2,20 @@
   "_doc": "One entry per tested setup (arm), in the order the report shows them (= ranking). 'dirs' are BenchKit result folders under benchkit-src/BenchKit/results/, merged per task (later dirs fill tasks the earlier ones lack; a harness_error is replaced by a later real result). 'cost' is free text (measured where possible); omit it for local runs. 'status' marks an unfinished run: it is shown but not ranked. See PATCHEVAL-RUNBOOK.md.",
   "arms": [
     {
+      "key": "claude55",
+      "short": "Claude Opus 5.5",
+      "harness": "claude-code 2.1.337",
+      "model": "Claude Opus 5.5 (Anthropic)",
+      "think": "high (Claude Code --effort high)",
+      "cap": "CLI default",
+      "runtime": "hosted: Anthropic via Claude Code CLI in the podman sandbox (subscription login through claude-auth-proxy.py), no web tools",
+      "cost": "Claude Pro subscription, no per-token bill (5 h window 36% -> ~50%, no freeze)",
+      "dirs": [
+        "2026-12-06_00-21-32",
+        "2026-12-06_19-10-31"
+      ]
+    },
+    {
       "key": "deepseek",
       "short": "DeepSeek V4.1 Flash",
       "harness": "pi 0.84.2",
@@ -24,6 +38,32 @@
       "runtime": "local: Strata PR #7790 build (engine 0.1.73, q4_35b), 64k ctx, podman sandbox",
       "dirs": [
         "2026-12-05_06-52-40"
+      ]
+    },
+    {
+      "key": "q4xhigh",
+      "short": "Qwen4-35B xhigh",
+      "harness": "pi 1.8.0",
+      "model": "Qwen4-35B-A3B UD-Q4_K_XL (Unsloth)",
+      "think": "xhigh (per request via pi --thinking xhigh)",
+      "cap": "32k",
+      "runtime": "local: official Strata strata-q4-lite 0.1.74, 64k ctx, podman sandbox (agent tools pinned to E-cores 00:28-16:12)",
+      "dirs": [
+        "2026-12-06_00-58-16",
+        "2026-12-06_08-21-23"
+      ]
+    },
+    {
+      "key": "q4vercel",
+      "short": "Qwen4-35B hosted xhigh",
+      "harness": "pi 1.8.0",
+      "model": "Qwen4-35B-A3B (full weights, Alibaba)",
+      "think": "xhigh (per request via pi --thinking xhigh)",
+      "cap": "32k",
+      "runtime": "hosted: Vercel AI Gateway free tier (alibaba), 5 requests/min, proxy waits on 429; 5400 s per task, 64k context window in pi",
+      "cost": "$1.32 measured, Vercel AI Gateway (≈ $0.07/task)",
+      "dirs": [
+        "2026-12-07_06-03-44"
       ]
     },
     {
@@ -96,6 +136,58 @@
       "runtime": "local: Prism llama.cpp Ada build, 262k ctx",
       "dirs": [
         "2026-10-28_13-27-34"
+      ]
+    },
+    {
+      "key": "q4high6",
+      "short": "Qwen4-35B high (t1-6)",
+      "harness": "pi 1.8.0",
+      "model": "Qwen4-35B-A3B UD-Q4_K_XL (Unsloth)",
+      "think": "high (per request)",
+      "cap": "32k",
+      "runtime": "local: official Strata strata-q4-lite 0.1.74, 64k ctx, podman sandbox",
+      "status": "tasks 1-6 only (thinking-level sweep)",
+      "dirs": [
+        "2026-12-06_14-41-08"
+      ]
+    },
+    {
+      "key": "q4low6",
+      "short": "Qwen4-35B low (t1-6)",
+      "harness": "pi 1.8.0",
+      "model": "Qwen4-35B-A3B UD-Q4_K_XL (Unsloth)",
+      "think": "low (per request)",
+      "cap": "32k",
+      "runtime": "local: official Strata strata-q4-lite 0.1.74, 64k ctx, podman sandbox",
+      "status": "tasks 1-6 only (thinking-level sweep)",
+      "dirs": [
+        "2026-12-06_16-02-55"
+      ]
+    },
+    {
+      "key": "q4off6",
+      "short": "Qwen4-35B off (t1-6)",
+      "harness": "pi 1.8.0",
+      "model": "Qwen4-35B-A3B UD-Q4_K_XL (Unsloth)",
+      "think": "off (per request; 0 reasoning tokens)",
+      "cap": "32k",
+      "runtime": "local: official Strata strata-q4-lite 0.1.74, 64k ctx, podman sandbox (no E-core pinning)",
+      "status": "tasks 1-6 only (thinking-level sweep)",
+      "dirs": [
+        "2026-12-06_18-01-19"
+      ]
+    },
+    {
+      "key": "ink6",
+      "short": "Inkling-2-Mini (t1-6)",
+      "harness": "pi 1.8.0",
+      "model": "Inkling-2-Mini SQ-10 (.strata, 9.75 GiB)",
+      "think": "max (server STRATA_INKLING_EFFORT=max + per request)",
+      "cap": "32k",
+      "runtime": "local: Strata 0.2.21 strata-inkling 0.1.73, 64k ctx, KV int8",
+      "status": "tasks 1-6 only (gate passed: agent 7/8, probe 9/10)",
+      "dirs": [
+        "2026-12-06_13-07-22"
       ]
     },
     {

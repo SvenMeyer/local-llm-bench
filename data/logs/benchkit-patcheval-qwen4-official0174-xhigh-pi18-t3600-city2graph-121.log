@@ -1,0 +1,17 @@
+BenchKit http://localhost:8099/v1
+1 job · 1 model · 1 benchmark · 1 task
+[06:04:02] job 1/1 patcheval on qwen4-35b-a3b-udq4kxl-strata via Pi agent · 1 tasks · 1 concurrent · tasks 3-4
+[06:37:41]  ✓ 1/1  PASS       city2graph-121  1793.6s · 48 stream tok/s
+[06:37:41] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent  100.0%  PASS 1  FAIL 0  ERR 0  LOOP 0  1 task · 48.4 tok/s · 0 killed · 33m 39s
+Finished 1 job · 1 task · 33m 40s
+
+         ╷        ╷        ╷        ╷        ╷        ╷       ╷        ╷        
+         │        │ Benchm │        │        │        │       │    Avg │        
+ Model   │ Harne… │ ark    │  Score │ Pass/… │ Fail/… │ Tok/s │   Time │   Wall 
+╶────────┼────────┼────────┼────────┼────────┼────────┼───────┼────────┼───────╴
+ qwen4-3 │ Pi     │ patche │ 100.0% │    1/1 │ 0/0/0… │  48.4 │ 1793.… │    33m 
+ 5b-a3b- │ agent  │ val    │        │        │        │       │        │    39s 
+ udq4kxl │        │        │        │        │        │       │        │        
+ -strata │        │        │        │        │        │       │        │        
+         ╵        ╵        ╵        ╵        ╵        ╵       ╵        ╵        
+Saved: results/2026-12-07_06-37-41

@@ -1,0 +1,16 @@
+BenchKit http://localhost:8098/v1
+1 job · 1 model · 1 benchmark · 1 task
+[00:15:42] job 1/1 patcheval on claude-opus-5-5 via Claude Code agent · 1 tasks · 1 concurrent · first 1
+[00:21:32]  ✓ 1/1  PASS       sqlit-246  92.0s · 4 stream tok/s
+[00:21:32] ✓ patcheval · claude-opus-5-5 · Claude Code agent  100.0%  PASS 1  FAIL 0  ERR 0  LOOP 0  1 task · 3.7 tok/s · 0 killed · 5m 50s
+Finished 1 job · 1 task · 5m 51s
+
+         ╷        ╷        ╷        ╷        ╷        ╷       ╷        ╷        
+         │        │ Benchm │        │        │        │       │    Avg │        
+ Model   │ Harne… │ ark    │  Score │ Pass/… │ Fail/… │ Tok/s │   Time │   Wall 
+╶────────┼────────┼────────┼────────┼────────┼────────┼───────┼────────┼───────╴
+ claude- │ Claude │ patche │ 100.0% │    1/1 │ 0/0/0… │   3.7 │  92.0s │ 5m 50s 
+ opus-5- │ Code   │ val    │        │        │        │       │        │        
+ 5       │ agent  │        │        │        │        │       │        │        
+         ╵        ╵        ╵        ╵        ╵        ╵       ╵        ╵        
+Saved: results/2026-12-06_00-21-32

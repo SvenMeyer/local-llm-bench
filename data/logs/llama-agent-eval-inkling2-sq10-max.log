@@ -1,0 +1,8 @@
+inkling2-sq10-max t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    952      65s  tg 20.36  draft 0/0
+inkling2-sq10-max t2-slugify         s1 PASS  turns  5  calls  5 bad 0  tok   2395     197s  tg 15.06  draft 0/0
+inkling2-sq10-max t3-refactor        s1 PASS  turns  5  calls 13 bad 0  tok   1575     150s  tg 14.35  draft 0/0
+inkling2-sq10-max t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    891      82s  tg 22.56  draft 0/0
+inkling2-sq10-max t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    485      29s  tg 20.27  draft 0/0
+inkling2-sq10-max t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   2514     215s  tg 15.05  draft 0/0
+inkling2-sq10-max t7-calc            s1 fail  turns 12  calls 17 bad 0  tok  37594    2831s  tg 13.76  draft 0/0  ERR task timeout
+inkling2-sq10-max t8-scheduler       s1 PASS  turns  6  calls  8 bad 0  tok  16259    1200s  tg 13.82  draft 0/0

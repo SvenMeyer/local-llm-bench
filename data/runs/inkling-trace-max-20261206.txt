@@ -1,0 +1,20 @@
+Exception in thread Thread-4 (sampler):
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sum/Downloads/AI-Runtime/strata-throttle-trace.py", line 58, in sampler
+    p=cpu_t(); pt=time.time()
+  File "/home/sum/Downloads/AI-Runtime/strata-throttle-trace.py", line 56, in cpu_t
+    return sum(map(int,open(f'/proc/{pid}/stat').read().rsplit(')',1)[1].split()[11:13]))
+                       ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/0/stat'
+[inkling-sq10-max] r1 code   23.3 t/s  28.9s  CPU at 400 MHz   0s
+[inkling-sq10-max] r1 prose  11.8 t/s  58.0s  CPU at 400 MHz   0s
+[inkling-sq10-max] r1 agent  23.3 t/s  29.5s  CPU at 400 MHz   0s
+[inkling-sq10-max] r2 code   16.9 t/s  39.8s  CPU at 400 MHz   0s
+[inkling-sq10-max] r2 prose  11.2 t/s  61.5s  CPU at 400 MHz   0s
+[inkling-sq10-max] r2 agent  13.3 t/s  51.9s  CPU at 400 MHz   0s

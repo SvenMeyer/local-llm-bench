@@ -1,0 +1,34 @@
+BenchKit http://localhost:8098/v1
+1 job · 1 model · 1 benchmark · 19 tasks
+[18:02:16] job 1/1 patcheval on claude-opus-5-5 via Claude Code agent · 19 tasks · 1 concurrent · tasks 1-20
+[18:08:34]  ✓  1/19  PASS       sqlit-260  85.5s · 3 stream tok/s
+[18:12:44]  ✗  2/19  FAIL       narwhals-3864  159.8s · 5 stream tok/s
+[18:22:37]  ✓  3/19  PASS       city2graph-121  355.4s · 10 stream tok/s
+[18:27:39]  ✓  4/19  PASS       json-repair-207  213.9s · 2 stream tok/s
+[18:30:06]  ✓  5/19  PASS       json-repair-191  107.4s · 3 stream tok/s
+[18:32:53]  ✓  6/19  PASS       json-repair-205  124.7s · 3 stream tok/s
+[18:34:49]  ✓  7/19  PASS       click-3572  73.5s · 3 stream tok/s
+[18:36:35]  ✓  8/19  PASS       click-3360  59.5s · 24 stream tok/s
+[18:38:17]  ✓  9/19  PASS       click-2790  66.9s · 4 stream tok/s
+[18:43:17]  ✓ 10/19  PASS       pypdf-3982  202.7s · 3 stream tok/s
+[18:49:43]  ✓ 11/19  PASS       pypdf-3878  301.3s · 5 stream tok/s
+[18:53:10]  ✓ 12/19  PASS       pypdf-3587  126.3s · 3 stream tok/s
+[18:55:39]  ✓ 13/19  PASS       attrs-1575  70.3s · 3 stream tok/s
+[18:58:22]  ✓ 14/19  PASS       typeguard-499  86.7s · 16 stream tok/s
+[19:01:18]  ✓ 15/19  PASS       structlog-710  108.7s · 3 stream tok/s
+[19:05:02]  ✗ 16/19  FAIL       pygments-2816  147.3s · 10 stream tok/s
+[19:07:10]  ✓ 17/19  PASS       pygments-2828  50.6s · 26 stream tok/s
+[19:08:54]  ✓ 18/19  PASS       tomlkit-440  71.1s · 2 stream tok/s
+[19:10:30]  ✓ 19/19  PASS       tomlkit-542  62.6s · 3 stream tok/s
+[19:10:30] ✓ patcheval · claude-opus-5-5 · Claude Code agent   89.5%  PASS 17  FAIL 2  ERR 0  LOOP 0  19 tasks · 5.9 tok/s · 0 killed · 1h 8m
+Finished 1 job · 19 tasks · 1h 8m
+
+         ╷        ╷        ╷       ╷        ╷        ╷       ╷        ╷         
+         │        │ Benchm │       │        │        │       │    Avg │         
+ Model   │ Harne… │ ark    │ Score │ Pass/… │ Fail/… │ Tok/s │   Time │    Wall 
+╶────────┼────────┼────────┼───────┼────────┼────────┼───────┼────────┼────────╴
+ claude- │ Claude │ patche │ 89.5% │  17/19 │ 2/0/0… │   5.9 │ 130.2s │ 68m 14s 
+ opus-5- │ Code   │ val    │       │        │        │       │        │         
+ 5       │ agent  │        │       │        │        │       │        │         
+         ╵        ╵        ╵       ╵        ╵        ╵       ╵        ╵         
+Saved: results/2026-12-06_19-10-31

@@ -1,0 +1,17 @@
+BenchKit http://localhost:8099/v1
+1 job · 1 model · 1 benchmark · 1 task
+[00:23:29] job 1/1 patcheval on qwen4-35b-a3b-udq4kxl-strata via Pi agent · 1 tasks · 1 concurrent · first 1
+[00:58:16]  ✓ 1/1  PASS       sqlit-246  1762.0s · 43 stream tok/s
+[00:58:16] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent  100.0%  PASS 1  FAIL 0  ERR 0  LOOP 0  1 task · 43.3 tok/s · 0 killed · 34m 47s
+Finished 1 job · 1 task · 34m 47s
+
+         ╷        ╷        ╷        ╷        ╷        ╷       ╷        ╷        
+         │        │ Benchm │        │        │        │       │    Avg │        
+ Model   │ Harne… │ ark    │  Score │ Pass/… │ Fail/… │ Tok/s │   Time │   Wall 
+╶────────┼────────┼────────┼────────┼────────┼────────┼───────┼────────┼───────╴
+ qwen4-3 │ Pi     │ patche │ 100.0% │    1/1 │ 0/0/0… │  43.3 │ 1762.… │    34m 
+ 5b-a3b- │ agent  │ val    │        │        │        │       │        │    47s 
+ udq4kxl │        │        │        │        │        │       │        │        
+ -strata │        │        │        │        │        │       │        │        
+         ╵        ╵        ╵        ╵        ╵        ╵       ╵        ╵        
+Saved: results/2026-12-06_00-58-16

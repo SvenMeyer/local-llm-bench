@@ -28,14 +28,15 @@ OUT = HERE / "charts"
 # normal vision, light and dark); anything else shares the neutral "other" ink and relies on its label.
 FAMILY = {
     "deepseek": "deepseek", "iq3xxs": "gsq", "iq3s": "gsq", "udiq4xs": "unsloth", "ud31iq4xs": "unsloth",
-    "ornith": "unsloth", "bonsai": "other", "mm_pi": "minimax", "mm_mcode": "minimax", "q4strata": "unsloth",
+    "ornith": "unsloth", "bonsai": "other", "mm_pi": "other", "mm_mcode": "other", "q4strata": "unsloth",
+    "claude55": "claude", "q4xhigh": "unsloth", "q4vercel": "other",
 }  # fmt: skip
 FAMILIES = [  # legend order
     ("gsq", "GSQ-RCO quants (local)"),
     ("unsloth", "Unsloth quants (local)"),
     ("deepseek", "DeepSeek V4.1 Flash (hosted)"),
-    ("minimax", "MiniMax M3.1 Flash (hosted)"),
-    ("other", "other local"),
+    ("claude", "Claude Opus 5.5 (hosted, Claude Code)"),
+    ("other", "other (Bonsai local, MiniMax hosted)"),
 ]
 LABEL = {
     "deepseek": "DeepSeek V4.1 Flash",
@@ -48,7 +49,13 @@ LABEL = {
     "mm_pi": "MiniMax · pi",
     "mm_mcode": "MiniMax · mcode",
     "q4strata": "Qwen4-35B UD-Q4_K_XL · Strata",
+    "q4xhigh": "Qwen4-35B xhigh · Strata",
+    "claude55": "Claude Opus 5.5",
+    "q4vercel": "Qwen4-35B hosted (Vercel, throttled)",
 }
+# 2026-12-06: tasks-1-6-only arms (thinking sweep, Inkling) are left out of these 20-task charts;
+# model-comparison.html has a tasks 1-6 panel for them.
+CHART_ARMS = [k for k in R.ARMS if not str(R.STATUS.get(k, "")).startswith("tasks 1-6")]
 HOSTED = {k for k in R.ARMS if R.D[k]["runtime"].startswith("hosted")}
 PARTIAL = set(R.STATUS)
 
@@ -65,6 +72,9 @@ OFFSETS: dict[str, dict[str, tuple]] = {
         "mm_pi": ("at", 21, 36, "end"),
         "bonsai": ("at", 21, 28, "end"),
         "q4strata": ("px", 0, 24, "middle"),
+        "q4xhigh": ("px", 14, 4, "start"),
+        "claude55": ("px", 14, -8, "start"),
+        "q4vercel": ("px", -14, -10, "end"),
     },
     "speed": {
         "deepseek": ("px", -12, -12, "end"),
@@ -77,6 +87,9 @@ OFFSETS: dict[str, dict[str, tuple]] = {
         "mm_pi": ("px", 12, 18, "start"),
         "mm_mcode": ("px", -12, 18, "end"),
         "q4strata": ("px", -12, -12, "end"),
+        "q4xhigh": ("px", 12, -10, "start"),
+        "claude55": ("px", 12, -10, "start"),
+        "q4vercel": ("px", -12, 18, "end"),
     },
 }
 
@@ -86,11 +99,11 @@ STATUS_ORDER = [("pass", "pass"), ("fail", "fail"), ("timeout", "timeout (30 min
 STYLE_LIGHT = """
 svg{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 --surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;
---gsq:#2a78d6;--unsloth:#14b789;--deepseek:#eb6834;--minimax:#b8338a;--other:#898781;
+--gsq:#2a78d6;--unsloth:#14b789;--deepseek:#eb6834;--minimax:#b8338a;--claude:#b8338a;--other:#898781;
 --pass:#0ca30c;--fail:#d03b3b;--timeout:#fab219;--length_exceeded:#ec835a;--harness_error:#898781}
 """
 STYLE = STYLE_LIGHT + """@media (prefers-color-scheme:dark){svg{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--grid:#2c2c2a;--axis:#383835;
---gsq:#3987e5;--deepseek:#d95926;--minimax:#c94c9c}}
+--gsq:#3987e5;--deepseek:#d95926;--minimax:#c94c9c;--claude:#c94c9c}}
 """
 CHART_CSS = """
 .bg{fill:var(--surface)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1}
@@ -99,8 +112,8 @@ CHART_CSS = """
 .lbl{fill:var(--ink);font-size:12.5px}.lbl .sc{fill:var(--ink2)}.note{fill:var(--muted);font-size:12px}
 .lead{stroke:var(--muted);stroke-width:1;fill:none}.ref{stroke:var(--axis);stroke-width:1.5}
 .dot{stroke:var(--surface);stroke-width:2}.hollow{fill:var(--surface)!important;stroke-width:2.5}
-.f-gsq{fill:var(--gsq)}.f-unsloth{fill:var(--unsloth)}.f-deepseek{fill:var(--deepseek)}.f-minimax{fill:var(--minimax)}.f-other{fill:var(--other)}
-.hollow.f-gsq{stroke:var(--gsq)}.hollow.f-unsloth{stroke:var(--unsloth)}.hollow.f-deepseek{stroke:var(--deepseek)}.hollow.f-minimax{stroke:var(--minimax)}
+.f-gsq{fill:var(--gsq)}.f-unsloth{fill:var(--unsloth)}.f-deepseek{fill:var(--deepseek)}.f-minimax{fill:var(--minimax)}.f-claude{fill:var(--claude)}.f-other{fill:var(--other)}
+.hollow.f-gsq{stroke:var(--gsq)}.hollow.f-unsloth{stroke:var(--unsloth)}.hollow.f-deepseek{stroke:var(--deepseek)}.hollow.f-minimax{stroke:var(--minimax)}.hollow.f-claude{stroke:var(--claude)}
 .hollow.f-other{stroke:var(--other)}
 .seg-pass{fill:var(--pass)}.seg-fail{fill:var(--fail)}.seg-timeout{fill:var(--timeout)}
 .seg-length_exceeded{fill:var(--length_exceeded)}.seg-harness_error{fill:var(--harness_error)}
@@ -169,7 +182,7 @@ def scatter(name: str, title: str, xs: dict[str, float], x_label: str, x_ticks: 
     for i, n in enumerate(notes):
         o.append(f"<text class='note' x='{L + 14}' y='{T + 20 + i * 17}'>{esc(n)}</text>")
     # draw qwen last so the cluster's focus series sits on top
-    order = sorted(R.ARMS, key=lambda k: (FAMILY[k] in ("gsq", "unsloth"), k))
+    order = sorted(CHART_ARMS, key=lambda k: (FAMILY[k] in ("gsq", "unsloth"), k))
     for k in order:
         x, y = px(xs[k]), py(R.S[k]["pct"])
         spec = OFFSETS[name][k]
@@ -192,7 +205,7 @@ def scatter(name: str, title: str, xs: dict[str, float], x_label: str, x_ticks: 
 
 
 def chart_time(standalone: bool) -> str:
-    xs = {k: R.S[k]["mean_task_min"] for k in R.ARMS}
+    xs = {k: R.S[k]["mean_task_min"] for k in CHART_ARMS}
     return scatter(
         "time", "PatchEval pass rate vs mean time per task", xs, "Mean wall-clock time per task (minutes)",
         [0, 5, 10, 15, 20, 25, 30, 35], lambda t: f"{t:.0f}", lambda v: v / 35,
@@ -202,7 +215,7 @@ def chart_time(standalone: bool) -> str:
 
 def chart_speed(standalone: bool) -> str:
     lo, hi = math.log10(5), math.log10(400)
-    xs = {k: R.S[k]["tok_s"] for k in R.ARMS}
+    xs = {k: R.S[k]["tok_s"] for k in CHART_ARMS}
     return scatter(
         "speed", "PatchEval pass rate vs decode speed", xs, "Average stream decode speed (tokens/s, log scale)",
         [5, 10, 20, 50, 100, 200, 400], lambda t: f"{t:.0f}", lambda v: (math.log10(v) - lo) / (hi - lo),
@@ -211,7 +224,7 @@ def chart_speed(standalone: bool) -> str:
 
 
 def chart_outcomes(standalone: bool) -> str:
-    rows = R.ARMS
+    rows = CHART_ARMS
     W, rowh, T, L, Rm = 960, 40, 56, 250, 70
     H = T + rowh * len(rows) + 46
     pw = W - L - Rm
@@ -315,7 +328,7 @@ b.onclick=()=>{root.dataset.theme=cur()==='dark'?'light':'dark';lab()}})();
 
 
 def legend_html() -> str:
-    used = {FAMILY[k] for k in R.ARMS}
+    used = {FAMILY[k] for k in CHART_ARMS}
     items = [f"<span><i style='background:var(--sw-{f})'></i>{esc(n)}</span>" for f, n in FAMILIES if f in used]
     return "<div class='legend'>" + "".join(items) + "<span>● local · ■ hosted · hollow = stopped after 6/20</span></div>"
 
@@ -323,7 +336,7 @@ def legend_html() -> str:
 def table_html() -> str:
     head = ["Run", "Runs on", "Score", "Pass rate", "Mean min/task", "Total h", "Decode tok/s", "Output tok/task"]
     o = ["<div class='frame'><table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"]
-    for k in R.ARMS:
+    for k in CHART_ARMS:
         s, a = R.S[k], R.D[k]
         o.append(f"<tr><td>{esc(LABEL[k])} <span style='color:var(--muted)'>({esc(a['harness'].split()[0])})</span></td>"
                  f"<td class='w'>{esc(a['runtime'])}</td><td class='n'>{s['passed']}/{s['n']}{' *' if k in PARTIAL else ''}</td>"
@@ -364,7 +377,7 @@ def page() -> str:
 
 
 if __name__ == "__main__":
-    missing = [k for k in R.ARMS if k not in FAMILY or k not in LABEL]
+    missing = [k for k in CHART_ARMS if k not in FAMILY or k not in LABEL]
     if missing:
         raise SystemExit(f"add these arms to FAMILY/LABEL/OFFSETS: {missing}")
     OUT.mkdir(exist_ok=True)

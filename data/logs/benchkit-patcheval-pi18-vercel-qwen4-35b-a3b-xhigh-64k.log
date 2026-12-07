@@ -1,0 +1,4 @@
+BenchKit https://ai-gateway.vercel.sh/v1
+1 job · 1 model · 1 benchmark · 20 tasks
+[00:22:40] job 1/1 patcheval on alibaba/qwen4-35b-a3b via Pi agent · 20 tasks · 1 concurrent · all tasks
+[00:29:43]  ✗  1/20  FAIL       sqlit-246  45.6s · 0 stream tok/s

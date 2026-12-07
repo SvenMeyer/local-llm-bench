@@ -1,0 +1,35 @@
+BenchKit http://localhost:8099/v1
+1 job · 1 model · 1 benchmark · 19 tasks
+[00:58:18] job 1/1 patcheval on qwen4-35b-a3b-udq4kxl-strata via Pi agent · 19 tasks · 1 concurrent · tasks 1-20
+[01:29:13]  ✓  1/19  PASS       sqlit-260  1501.1s · 41 stream tok/s
+[02:01:41]  ✓  2/19  PASS       narwhals-3864  1822.1s · 37 stream tok/s
+[02:36:48]  !  3/19  TIMEOUT    city2graph-121  1822.5s · 42 stream tok/s
+[03:08:24]  ✓  4/19  PASS       json-repair-207  1822.3s · 40 stream tok/s
+[03:22:59]  ✓  5/19  PASS       json-repair-191  808.0s · 42 stream tok/s
+[03:39:21]  ✓  6/19  PASS       json-repair-205  911.5s · 42 stream tok/s
+[03:55:01]  ✓  7/19  PASS       click-3572  868.4s · 41 stream tok/s
+[03:58:53]  ✓  8/19  PASS       click-3360  166.2s · 48 stream tok/s
+[04:07:59]  ✓  9/19  PASS       click-2790  482.8s · 46 stream tok/s
+[04:40:03]  ! 10/19  TIMEOUT    pypdf-3982  1822.5s · 42 stream tok/s
+[05:07:33]  ✓ 11/19  PASS       pypdf-3878  1556.3s · 42 stream tok/s
+[05:36:39]  ✓ 12/19  PASS       pypdf-3587  1663.8s · 50 stream tok/s
+[05:54:28]  ✓ 13/19  PASS       attrs-1575  990.3s · 44 stream tok/s
+[06:26:02]  ✓ 14/19  PASS       typeguard-499  1821.9s · 38 stream tok/s
+[06:57:32]  ✓ 15/19  PASS       structlog-710  1822.3s · 34 stream tok/s
+[07:29:57]  ! 16/19  TIMEOUT    pygments-2816  1822.4s · 42 stream tok/s
+[07:48:54]  ✓ 17/19  PASS       pygments-2828  1054.1s · 40 stream tok/s
+[08:10:47]  ✓ 18/19  PASS       tomlkit-440  1250.8s · 37 stream tok/s
+[08:21:23]  ✓ 19/19  PASS       tomlkit-542  570.5s · 36 stream tok/s
+[08:21:23] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent   84.2%  PASS 16  FAIL 3  ERR 0  LOOP 0  19 tasks · 40.7 tok/s · 0 killed · 7h 23m
+Finished 1 job · 19 tasks · 7h 23m
+
+         ╷        ╷        ╷       ╷        ╷        ╷       ╷        ╷         
+         │        │ Benchm │       │        │        │       │    Avg │         
+ Model   │ Harne… │ ark    │ Score │ Pass/… │ Fail/… │ Tok/s │   Time │    Wall 
+╶────────┼────────┼────────┼───────┼────────┼────────┼───────┼────────┼────────╴
+ qwen4-3 │ Pi     │ patche │ 84.2% │  16/19 │ 0/0/7… │  40.7 │ 1293.… │ 443m 6s 
+ 5b-a3b- │ agent  │ val    │       │        │        │       │        │         
+ udq4kxl │        │        │       │        │        │       │        │         
+ -strata │        │        │       │        │        │       │        │         
+         ╵        ╵        ╵       ╵        ╵        ╵       ╵        ╵         
+Saved: results/2026-12-06_08-21-23

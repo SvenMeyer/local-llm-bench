@@ -1,0 +1,107 @@
+[12-06 00:23:17] # model day start (local queue)
+[12-06 00:23:17] state: 7626 MiB, 49.52, Package id 0: +77.0°C, load 1.48 0.96 0.71
+[12-06 00:23:17] == B: Qwen4 xhigh PatchEval
+ready (PID 1562721, log strata-serve-qwen4-35b-official-20261206-0023.log), VRAM 7624 MiB, smoke: 391 16
+[00:23:28] PatchEval start: qwen4-official0174-xhigh-pi18-t1, model qwen4-35b-a3b-udq4kxl-strata, patcheval:1, timeout 1800s, maxTokens 32768, thinking xhigh, bridge 192.168.178.103:8099
+[00:58:16] benchkit exit 0
+[00:58:16]  ✓ 1/1  PASS       sqlit-246  1762.0s · 43 stream tok/s
+[00:58:16] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent  100.0%  PASS 1  FAIL 0  ERR 0  LOOP 0  1 task · 43.3 tok/s · 0 killed · 34m 47s
+Saved: results/2026-12-06_00-58-16
+    mean GPU W 17.6  mean CPU 69C max 100C
+[12-06 00:58:16]   qwen4-official0174-xhigh-pi18-t1: output tokens / reasoning tokens / dir: 33386 15969 /home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit/results/2026-12-06_00-58-16/results.json
+[00:58:17] PatchEval start: qwen4-official0174-xhigh-pi18-t2-20, model qwen4-35b-a3b-udq4kxl-strata, patcheval:1-20, timeout 1800s, maxTokens 32768, thinking xhigh, bridge 192.168.178.103:8099
+[08:21:23] benchkit exit 0
+[01:29:13]  ✓  1/19  PASS       sqlit-260  1501.1s · 41 stream tok/s
+[02:01:41]  ✓  2/19  PASS       narwhals-3864  1822.1s · 37 stream tok/s
+[02:36:48]  !  3/19  TIMEOUT    city2graph-121  1822.5s · 42 stream tok/s
+[03:08:24]  ✓  4/19  PASS       json-repair-207  1822.3s · 40 stream tok/s
+[03:22:59]  ✓  5/19  PASS       json-repair-191  808.0s · 42 stream tok/s
+[03:39:21]  ✓  6/19  PASS       json-repair-205  911.5s · 42 stream tok/s
+[03:55:01]  ✓  7/19  PASS       click-3572  868.4s · 41 stream tok/s
+[03:58:53]  ✓  8/19  PASS       click-3360  166.2s · 48 stream tok/s
+[04:07:59]  ✓  9/19  PASS       click-2790  482.8s · 46 stream tok/s
+[04:40:03]  ! 10/19  TIMEOUT    pypdf-3982  1822.5s · 42 stream tok/s
+[05:07:33]  ✓ 11/19  PASS       pypdf-3878  1556.3s · 42 stream tok/s
+[05:36:39]  ✓ 12/19  PASS       pypdf-3587  1663.8s · 50 stream tok/s
+[05:54:28]  ✓ 13/19  PASS       attrs-1575  990.3s · 44 stream tok/s
+[06:26:02]  ✓ 14/19  PASS       typeguard-499  1821.9s · 38 stream tok/s
+[06:57:32]  ✓ 15/19  PASS       structlog-710  1822.3s · 34 stream tok/s
+[07:29:57]  ! 16/19  TIMEOUT    pygments-2816  1822.4s · 42 stream tok/s
+[07:48:54]  ✓ 17/19  PASS       pygments-2828  1054.1s · 40 stream tok/s
+[08:10:47]  ✓ 18/19  PASS       tomlkit-440  1250.8s · 37 stream tok/s
+[08:21:23]  ✓ 19/19  PASS       tomlkit-542  570.5s · 36 stream tok/s
+[08:21:23] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent   84.2%  PASS 16  FAIL 3  ERR 0  LOOP 0  19 tasks · 40.7 tok/s · 0 killed · 7h 23m
+Saved: results/2026-12-06_08-21-23
+    mean GPU W 26.8  mean CPU 77C max 100C
+[12-06 08:21:23]   qwen4-official0174-xhigh-pi18-t2-20: output tokens / reasoning tokens / dir: 35112 22287 /home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit/results/2026-12-06_08-21-23/results.json
+stopped
+[12-06 08:21:25] state: 26 MiB, 52.09, Package id 0: +64.0°C, load 3.91 5.64 5.93
+[12-06 08:21:25] == C: Inkling gates
+[12-06 08:24:19] Inkling context: 64k
+[12-06 08:24:19] Inkling up as inkling-2-mini-sq-10, VRAM 6574 MiB
+[12-06 08:25:07]   effort default: reason_chars 2051 tokens 1143 ans et (reasoning_budget_tokens).]
+[12-06 08:25:41]   effort low: reason_chars 1128 tokens 642 ans et (reasoning_budget_tokens).]
+[12-06 08:31:38]   trace: [inkling-sq10-max] r2 code   16.9 t/s  39.8s  CPU at 400 MHz   0s [inkling-sq10-max] r2 prose  11.2 t/s  61.5s  CPU at 400 MHz   0s [inkling-sq10-max] r2 agent  13.3 t/s  51.9s  CPU at 400 MHz   0s 
+[12-06 09:51:08]   agent suite: 7/8 PASS
+inkling2-sq10-max t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   2514     215s  tg 15.05  draft 0/0
+inkling2-sq10-max t7-calc            s1 fail  turns 12  calls 17 bad 0  tok  37594    2831s  tg 13.76  draft 0/0  ERR task timeout
+inkling2-sq10-max t8-scheduler       s1 PASS  turns  6  calls  8 bad 0  tok  16259    1200s  tg 13.82  draft 0/0
+[12-06 10:18:41]   reasoning probe: [inkling2-sq10-max] TOTAL 9/10 correct, 23949 tokens, 27.5 min
+[12-06 10:18:41] Inkling gate: pass
+[12-06 10:18:42] state: 7214 MiB, 61.05, Package id 0: +67.0°C, load 10.61 10.85 11.40
+[12-06 10:18:42] == D: Inkling max PatchEval tasks 1-6
+[10:18:43] PatchEval start: inkling2-sq10-max-pi18-t1-6, model inkling-2-mini-sq-10, patcheval:6, timeout 1800s, maxTokens 32768, thinking max, bridge 192.168.178.103:8099
+[13:07:22] benchkit exit 0
+[10:55:16]  ✓ 1/6  PASS       sqlit-246  1822.1s · 11 stream tok/s · loop recovered
+[12:03:49]  ! 4/6  TIMEOUT    city2graph-121  1822.4s · 11 stream tok/s
+[12:35:39]  ! 5/6  TIMEOUT    json-repair-207  1822.1s · 11 stream tok/s
+[13:07:22]  ! 6/6  TIMEOUT    json-repair-191  1823.0s · 10 stream tok/s
+[13:07:22] ✓ patcheval · inkling-2-mini-sq-10 · Pi agent   16.7%  PASS 1  FAIL 3  ERR 2  LOOP 2  6 tasks · 10.7 tok/s · 2 killed · 2h 48m
+Saved: results/2026-12-06_13-07-22
+    mean GPU W 28.2  mean CPU 74C max 100C
+[12-06 13:07:22]   inkling2-sq10-max-pi18-t1-6: output tokens / reasoning tokens / dir: 18817 6600 /home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit/results/2026-12-06_13-07-22/results.json
+[12-06 13:07:29] state: 26 MiB, 51.07, Package id 0: +61.0°C, load 5.61 8.33 9.91
+[12-06 13:07:29] == E: Qwen4 sweep high / low / off, tasks 1-6
+ready (PID 2352662, log strata-serve-qwen4-35b-official-20261206-1307.log), VRAM 7624 MiB, smoke: 391 16
+[13:07:39] PatchEval start: qwen4-official0174-high-pi18-t1-6, model qwen4-35b-a3b-udq4kxl-strata, patcheval:6, timeout 1800s, maxTokens 32768, thinking high, bridge 192.168.178.103:8099
+[14:41:08] benchkit exit 0
+[13:16:09]  ✓ 1/6  PASS       sqlit-246  159.7s · 52 stream tok/s
+[13:33:06]  ✗ 2/6  FAIL       sqlit-260  690.2s · 43 stream tok/s
+[13:50:30]  ✗ 3/6  FAIL       narwhals-3864  935.4s · 46 stream tok/s
+[14:04:59]  ✓ 4/6  PASS       city2graph-121  606.9s · 50 stream tok/s
+[14:33:32]  ✓ 5/6  PASS       json-repair-207  1639.0s · 42 stream tok/s
+[14:41:08]  ✓ 6/6  PASS       json-repair-191  384.6s · 42 stream tok/s
+[14:41:08] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent   66.7%  PASS 4  FAIL 2  ERR 0  LOOP 0  6 tasks · 44.3 tok/s · 0 killed · 1h 33m
+Saved: results/2026-12-06_14-41-08
+    mean GPU W 21.7  mean CPU 73C max 100C
+[12-06 14:41:08]   qwen4-official0174-high-pi18-t1-6: output tokens / reasoning tokens / dir: 5959 2034 /home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit/results/2026-12-06_14-41-08/results.json
+[12-06 14:41:08] state: 7694 MiB, 50.87, Package id 0: +61.0°C, load 2.53 4.46 4.92
+[14:41:09] PatchEval start: qwen4-official0174-low-pi18-t1-6, model qwen4-35b-a3b-udq4kxl-strata, patcheval:6, timeout 1800s, maxTokens 32768, thinking low, bridge 192.168.178.103:8099
+[16:02:55] benchkit exit 0
+[14:48:52]  ✓ 1/6  PASS       sqlit-246  111.2s · 49 stream tok/s
+[15:05:03]  ✗ 2/6  FAIL       sqlit-260  640.8s · 42 stream tok/s
+[15:14:28]  ✓ 3/6  PASS       narwhals-3864  457.6s · 45 stream tok/s
+[15:27:01]  ✓ 4/6  PASS       city2graph-121  495.3s · 49 stream tok/s
+[15:57:14]  ✓ 5/6  PASS       json-repair-207  1737.6s · 39 stream tok/s
+[16:02:55]  ✓ 6/6  PASS       json-repair-191  269.9s · 46 stream tok/s
+[16:02:55] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent   83.3%  PASS 5  FAIL 1  ERR 0  LOOP 0  6 tasks · 41.7 tok/s · 0 killed · 1h 21m
+Saved: results/2026-12-06_16-02-55
+    mean GPU W 20.7  mean CPU 71C max 100C
+[12-06 16:02:55]   qwen4-official0174-low-pi18-t1-6: output tokens / reasoning tokens / dir: 3521 1022 /home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit/results/2026-12-06_16-02-55/results.json
+[12-06 16:02:55] state: 7694 MiB, 50.81, Package id 0: +61.0°C, load 2.12 3.80 4.89
+[16:02:56] PatchEval start: qwen4-official0174-off-pi18-t1-6, model qwen4-35b-a3b-udq4kxl-strata, patcheval:6, timeout 1800s, maxTokens 32768, thinking off, bridge 192.168.178.103:8099
+[18:01:19] benchkit exit 0
+[16:16:25]  ✓ 1/6  PASS       sqlit-246  549.4s · 50 stream tok/s
+[16:24:43]  ✗ 2/6  FAIL       sqlit-260  238.3s · 38 stream tok/s
+[16:56:57]  ! 3/6  TIMEOUT    narwhals-3864  1822.5s · 34 stream tok/s
+[17:31:12]  ! 4/6  TIMEOUT    city2graph-121  1822.0s · 90 stream tok/s
+[17:57:46]  ✓ 5/6  PASS       json-repair-207  1522.2s · 33 stream tok/s
+[18:01:19]  ✓ 6/6  PASS       json-repair-191  143.9s · 47 stream tok/s
+[18:01:19] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent   50.0%  PASS 3  FAIL 3  ERR 0  LOOP 0  6 tasks · 48.0 tok/s · 0 killed · 1h 58m
+Saved: results/2026-12-06_18-01-19
+    mean GPU W 22.6  mean CPU 78C max 100C
+[12-06 18:01:19]   qwen4-official0174-off-pi18-t1-6: output tokens / reasoning tokens / dir: 5552 0 /home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit/results/2026-12-06_18-01-19/results.json
+[12-06 18:01:19] state: 7694 MiB, 53.29, Package id 0: +64.0°C, load 2.54 3.92 4.91
+stopped
+[12-06 18:01:20] # model day done (local queue)
+[12-06 18:01:21] state: 26 MiB, 53.32, Package id 0: +64.0°C, load 2.54 3.92 4.91

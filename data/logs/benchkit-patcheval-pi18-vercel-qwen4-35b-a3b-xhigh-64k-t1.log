@@ -1,0 +1,4 @@
+BenchKit https://ai-gateway.vercel.sh/v1
+1 job · 1 model · 1 benchmark · 1 task
+[18:02:18] job 1/1 patcheval on alibaba/qwen4-35b-a3b via Pi agent · 1 tasks · 1 concurrent · first 1
+Interrupted, cancelling active requests…

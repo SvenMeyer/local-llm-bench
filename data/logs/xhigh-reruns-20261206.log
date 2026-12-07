@@ -1,0 +1,27 @@
+[12-06 17:36:09] waiting for run-model-day.sh and run-remote-after-local.sh
+[12-06 18:07:28] waiting for run-model-day.sh and run-remote-after-local.sh
+[12-07 06:03:49] starting Qwen4 (official engine) for the xhigh 3600 s reruns
+ready (PID 2835966, log strata-serve-qwen4-35b-official-20261207-0603.log), VRAM 7624 MiB, smoke: 391 16
+[06:04:01] PatchEval start: qwen4-official0174-xhigh-pi18-t3600-city2graph-121, model qwen4-35b-a3b-udq4kxl-strata, patcheval:3-4, timeout 3600s, maxTokens 32768, thinking xhigh, bridge 192.168.178.103:8099
+[06:37:41] benchkit exit 0
+[06:37:41]  ✓ 1/1  PASS       city2graph-121  1793.6s · 48 stream tok/s
+[06:37:41] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent  100.0%  PASS 1  FAIL 0  ERR 0  LOOP 0  1 task · 48.4 tok/s · 0 killed · 33m 39s
+Saved: results/2026-12-07_06-37-41
+    mean GPU W 25.1  mean CPU 83C max 100C
+[12-07 06:37:41]   done city2graph-121
+[06:37:42] PatchEval start: qwen4-official0174-xhigh-pi18-t3600-pypdf-3982, model qwen4-35b-a3b-udq4kxl-strata, patcheval:10-11, timeout 3600s, maxTokens 32768, thinking xhigh, bridge 192.168.178.103:8099
+[07:31:15] benchkit exit 0
+[07:31:15]  ✓ 1/1  PASS       pypdf-3982  3121.3s · 60 stream tok/s
+[07:31:15] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent  100.0%  PASS 1  FAIL 0  ERR 0  LOOP 0  1 task · 59.6 tok/s · 0 killed · 53m 32s
+Saved: results/2026-12-07_07-31-15
+    mean GPU W 26.5  mean CPU 82C max 100C
+[12-07 07:31:15]   done pypdf-3982
+[07:31:16] PatchEval start: qwen4-official0174-xhigh-pi18-t3600-pygments-2816, model qwen4-35b-a3b-udq4kxl-strata, patcheval:16-17, timeout 3600s, maxTokens 32768, thinking xhigh, bridge 192.168.178.103:8099
+[08:02:32] benchkit exit 0
+[08:02:32]  ✗ 1/1  FAIL       pygments-2816  1798.7s · 38 stream tok/s
+[08:02:32] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent    0.0%  PASS 0  FAIL 1  ERR 0  LOOP 0  1 task · 38.4 tok/s · 0 killed · 31m 15s
+Saved: results/2026-12-07_08-02-32
+    mean GPU W 27.8  mean CPU 79C max 100C
+[12-07 08:02:32]   done pygments-2816
+stopped
+[12-07 08:02:34] xhigh reruns done

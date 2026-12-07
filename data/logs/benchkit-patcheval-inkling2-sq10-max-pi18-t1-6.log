@@ -1,0 +1,21 @@
+BenchKit http://localhost:8099/v1
+1 job · 1 model · 1 benchmark · 6 tasks
+[10:18:50] job 1/1 patcheval on inkling-2-mini-sq-10 via Pi agent · 6 tasks · 1 concurrent · first 6
+[10:55:16]  ✓ 1/6  PASS       sqlit-246  1822.1s · 11 stream tok/s · loop recovered
+[11:19:14]  ! 2/6  LOOP KILLEDsqlit-260  1360.7s · 0 stream tok/s  doom loop killed after a confirmed active cycle stayed at or above 80% for 10s
+[11:28:53]  ! 3/6  LOOP KILLEDnarwhals-3864  492.1s · 0 stream tok/s  doom loop killed after a confirmed active cycle stayed at or above 80% for 10s
+[12:03:49]  ! 4/6  TIMEOUT    city2graph-121  1822.4s · 11 stream tok/s
+[12:35:39]  ! 5/6  TIMEOUT    json-repair-207  1822.1s · 11 stream tok/s
+[13:07:22]  ! 6/6  TIMEOUT    json-repair-191  1823.0s · 10 stream tok/s
+[13:07:22] ✓ patcheval · inkling-2-mini-sq-10 · Pi agent   16.7%  PASS 1  FAIL 3  ERR 2  LOOP 2  6 tasks · 10.7 tok/s · 2 killed · 2h 48m
+Finished 1 job · 6 tasks · 2h 48m
+
+         ╷        ╷        ╷       ╷        ╷        ╷       ╷        ╷         
+         │        │ Benchm │       │        │        │       │    Avg │         
+ Model   │ Harne… │ ark    │ Score │ Pass/… │ Fail/… │ Tok/s │   Time │    Wall 
+╶────────┼────────┼────────┼───────┼────────┼────────┼───────┼────────┼────────╴
+ inkling │ Pi     │ patche │ 16.7% │    1/6 │ 0/2/4… │  10.7 │ 1822.… │    168m 
+ -2-mini │ agent  │ val    │       │        │        │       │        │     32s 
+ -sq-10  │        │        │       │        │        │       │        │         
+         ╵        ╵        ╵       ╵        ╵        ╵       ╵        ╵         
+Saved: results/2026-12-06_13-07-22

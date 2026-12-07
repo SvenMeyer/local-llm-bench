@@ -15,6 +15,14 @@ SLICE=${SLICE:-patcheval}
 PI_TIMEOUT=${PI_TIMEOUT:-1800}
 MAX_TOKENS=${MAX_TOKENS:-}
 PI_MODEL=${MAX_TOKENS:+{\"maxTokens\":$MAX_TOKENS\}}
+# THINKING=off|low|high|xhigh|max (2026-12-06): pi sends it per request as reasoning_effort (pi >= 1.8 with reasoning=true and
+# supportsReasoningEffort; checked against an echo server). Strata's Qwen4 dialect takes xhigh/high/low/off, Inkling's also max.
+THINKING=${THINKING:-}
+if [[ -n $THINKING ]]; then
+  PI_MODEL=$(python3 -I -c 'import json,sys; m={"reasoning":True,"compat":{"supportsReasoningEffort":True},
+"thinkingLevelMap":{"off":"off","minimal":None,"low":"low","medium":None,"high":"high","xhigh":"xhigh","max":"max"}}
+m["maxTokens"]=int(sys.argv[1]) if sys.argv[1] else 16384; print(json.dumps(m))' "$MAX_TOKENS")
+fi
 OUT=benchkit-patcheval-$LABEL.log
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 export BENCHKIT_PATCHEVAL_DATASET=/home/sum/Downloads/AI-Runtime/patcheval-dataset/pilot-20-local1
@@ -28,9 +36,9 @@ socat TCP-LISTEN:$PORT,bind=$IP,range=$IP/32,reuseaddr,fork TCP:127.0.0.1:$PORT 
 trap 'kill $SOCAT 2>/dev/null' EXIT
 sleep 1
 id=$(curl -s -m5 http://$IP:$PORT/v1/models | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"][0]["id"])') || { say "bridge check failed"; exit 1; }
-say "PatchEval start: $LABEL, model $id, $SLICE, timeout ${PI_TIMEOUT}s, maxTokens ${MAX_TOKENS:-16384}, bridge $IP:$PORT"
-(cd $BK && BENCHKIT_PI_TIMEOUT=$PI_TIMEOUT BENCHKIT_PI_MODEL="$PI_MODEL" BENCHKIT_PROVIDER=openai BENCHKIT_HOST=http://localhost:$PORT/v1 \
-    BENCHKIT_HARDWARE="RTX 4070 Laptop 8GB ($LABEL, podman, timeout ${PI_TIMEOUT}s, maxTokens ${MAX_TOKENS:-16384})" \
+say "PatchEval start: $LABEL, model $id, $SLICE, timeout ${PI_TIMEOUT}s, maxTokens ${MAX_TOKENS:-16384}, thinking ${THINKING:-server default}, bridge $IP:$PORT"
+(cd $BK && BENCHKIT_PI_TIMEOUT=$PI_TIMEOUT BENCHKIT_PI_MODEL="$PI_MODEL" BENCHKIT_PI_THINKING="$THINKING" BENCHKIT_PROVIDER=openai BENCHKIT_HOST=http://localhost:$PORT/v1 \
+    BENCHKIT_HARDWARE="RTX 4070 Laptop 8GB ($LABEL, podman, timeout ${PI_TIMEOUT}s, maxTokens ${MAX_TOKENS:-16384}, thinking ${THINKING:-default})" \
     uv run benchkit --headless --models "$id" --benchmarks $SLICE --harness pi) > $OUT 2>&1 < /dev/null & bp=$!
 ./llama-gpu-power-log.sh $OUT.power $bp & wait $bp
 say "benchkit exit $?"

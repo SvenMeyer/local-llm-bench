@@ -1,0 +1,5 @@
+[18:07:21] # pi18-vercel-qwen4-35b-a3b-xhigh-64k-dnsfix start  provider=vercel-ai-gateway model=alibaba/qwen4-35b-a3b thinking=xhigh maxTokens=32768 slice=patcheval
+[18:07:21]   pi model entry: {"name": "Qwen4 35B A3B (Vercel)", "reasoning": true, "input": ["text"], "contextWindow": 65536, "compat": {"supportsReasoningEffort": true}, "thinkingLevelMap": {"off": "off", "minimal": null, "low": "low", "medium": null, "high": "high", "xhigh": "xhigh", "max": null}, "cost": {"input": 0.06, "output": 0.36, "cacheRead": 0.003, "cacheWrite": 0.075}, "maxTokens": 32768}
+[18:07:24] === pi18-vercel-qwen4-35b-a3b-xhigh-64k-dnsfix: PatchEval start
+[18:12:04] === pi18-vercel-qwen4-35b-a3b-xhigh-64k-dnsfix: benchkit exit 1
+[18:12:04] # pi18-vercel-qwen4-35b-a3b-xhigh-64k-dnsfix done

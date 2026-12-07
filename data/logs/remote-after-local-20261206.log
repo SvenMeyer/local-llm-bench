@@ -1,0 +1,11 @@
+[12-06 00:34:44] waiting for the local queue (run-model-day.sh)
+[12-06 18:02:15] local queue done - starting remote arms
+[18:02:15] # pi18-vercel-qwen4-35b-a3b-xhigh-64k-t1 start  provider=vercel-ai-gateway model=alibaba/qwen4-35b-a3b thinking=xhigh maxTokens=32768 slice=patcheval:1
+[18:02:15]   pi model entry: {"name": "Qwen4 35B A3B (Vercel)", "reasoning": true, "input": ["text"], "contextWindow": 65536, "compat": {"supportsReasoningEffort": true}, "thinkingLevelMap": {"off": "off", "minimal": null, "low": "low", "medium": null, "high": "high", "xhigh": "xhigh", "max": null}, "cost": {"input": 0.06, "output": 0.36, "cacheRead": 0.003, "cacheWrite": 0.075}, "maxTokens": 32768}
+[18:02:17] === pi18-vercel-qwen4-35b-a3b-xhigh-64k-t1: PatchEval start
+./patcheval-hosted.sh: line 75: 20335 Killed                     ( cd $BK && BENCHKIT_PI_TIMEOUT=1800 BENCHKIT_PROVIDER=openai BENCHKIT_HOST="$HOST" BENCHKIT_API_KEY="$KEY" BENCHKIT_PI_MODEL="$PI_MODEL" BENCHKIT_PI_THINKING="$THINKING" BENCHKIT_CONCURRENCY=1 BENCHKIT_HARDWARE="hosted: $PROVIDER ($MODEL), pi thinking=$THINKING maxTokens=$MAX_TOKENS" uv run benchkit --headless --models "$MODEL" --benchmarks "$SLICE" --harness pi ) > $OUT 2>&1
+[18:06:18] === pi18-vercel-qwen4-35b-a3b-xhigh-64k-t1: benchkit exit 137
+[18:06:18] # pi18-vercel-qwen4-35b-a3b-xhigh-64k-t1 done
+[12-06 18:06:18] Vercel smoke output tokens: 0
+[12-06 18:06:18] Vercel smoke has 0 tokens - not running 2-20
+[12-06 19:10:31] remote arms done

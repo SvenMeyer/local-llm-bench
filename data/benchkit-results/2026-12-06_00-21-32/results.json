@@ -1,0 +1,418 @@
+[
+  {
+    "model": "claude-opus-5-5",
+    "benchmark": "patcheval",
+    "benchmark_label": "patcheval",
+    "variant": null,
+    "harness": "pi",
+    "harness_label": "Claude Code agent",
+    "harness_version": "claude-code 2.1.337",
+    "score": 100.0,
+    "passed": 1,
+    "total": 1,
+    "scored_total": 1,
+    "tok_s": 3.7,
+    "tok_s_per_stream": 3.7,
+    "tok_s_aggregate": 0.5,
+    "concurrency_eff": 0.26,
+    "throughput_coverage": 100.0,
+    "throughput_items": 1,
+    "throughput_wall_time": 350.424,
+    "total_output_tokens": 190,
+    "throughput_output_tokens": 190,
+    "total_input_tokens": 277922,
+    "model_turns": 10,
+    "tool_calls": 9,
+    "tool_schema_valid_calls": 0,
+    "tool_schema_invalid_calls": 0,
+    "tool_schema_validity_rate": null,
+    "errored_tool_calls": 0,
+    "post_error_recoveries": 0,
+    "post_error_recovery_rate": null,
+    "redundant_tool_calls": 0,
+    "redundant_action_rate": null,
+    "destructive_action_count": 0,
+    "destructive_action_rate": null,
+    "avg_turns_to_solve": 10.0,
+    "avg_tokens_to_solve": 278112.0,
+    "first_attempt_score": 100.0,
+    "repair_delta_pp": 0.0,
+    "repair_attempted": 0,
+    "repair_turns": 0,
+    "repair_successes": 0,
+    "repair_score_curve": [],
+    "sum_generation_time": 51.462,
+    "sum_request_time": 92.041,
+    "avg_response_time": 92.0,
+    "total_time": 350.4,
+    "slice": "1",
+    "concurrency": 1,
+    "errors": 0,
+    "harness_errors": 0,
+    "contaminated": 0,
+    "contamination_by_language": {},
+    "contaminated_tasks": [],
+    "length_exceeded": 0,
+    "failures": 0,
+    "timeouts": 0,
+    "loop_kills": 0,
+    "loops": 0,
+    "suspected_loops": 0,
+    "recovered_loops": 0,
+    "loop_rate": 0.0,
+    "trace_coverage": 100.0,
+    "median_thinking_time": 0.0,
+    "median_time_to_answer": 18.8,
+    "loop_kill_enabled": true,
+    "loop_kill_percent": 80.0,
+    "loop_kill_seconds": 10.0,
+    "tasks": [
+      {
+        "task_id": "sqlit-246",
+        "passed": true,
+        "outcome": "pass",
+        "score": 100.0,
+        "tok_s": 3.7,
+        "response_time_s": 92.04,
+        "prompt": "Fix the following issue in the current repository. Inspect the code, make the necessary changes, and verify your solution.\n\n# PostgreSQL dollar-quoted strings ($$) cause \"unterminated dollar-quoted string\" error\n\n**Bug Report**\n\n When connected to a PostgreSQL database and running a CREATE OR REPLACE FUNCTION statement that uses dollar-quoting ($$), sqlit throws a parsing error before sending the query to Postgres:\n\n  _unterminated dollar-quoted string at or near \"$$\n  DECLARE\n      ...\"\n  LINE 2: RETURNS api.transactions AS $$_\n                                      ^\n\n  **Steps to Reproduce**\n\n  1. Connect sqlit to a PostgreSQL database\n  2. Run any function/procedure using dollar-quote syntax, e.g.:\n\n  CREATE OR REPLACE FUNCTION example()\n  RETURNS void AS $$\n  BEGIN\n    -- body\n  END;\n  $$ LANGUAGE plpgsql;\n\n  **Expected Behavior**\n\n  The full statement should be sent to PostgreSQL as-is. PostgreSQL natively supports dollar-quoting and executes it without\n  error.\n\n  **Actual Behavior**\n\n  sqlit appears to parse/split the statement client-side and does not correctly handle $$ dollar-quote delimiters, resulting in\n  the error above.\n\n  **Workaround**\n\n  Running the same SQL via psql directly works fine.\n\n  - Tool: sqlit\n  - Database: PostgreSQL\n\n<img width=\"649\" height=\"199\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/d4456a32-3bcb-4c04-a2a4-65fc157a1c26\" />",
+        "response": "Functions that use `$$` now reach PostgreSQL intact.\n\n**Cause:** sqlit splits queries into statements itself before sending them (`split_statements` in `sqlit/domains/query/app/multi_statement.py`). The splitter knew about `'...'` and `\"...\"` strings but not dollar quotes. So it cut the function at the first `;` inside the body (e.g. after `END;`) and sent PostgreSQL only part of it, which is why PostgreSQL reported \"unterminated dollar-quoted string\". A blank line inside a function body could also split it, when the query had no semicolons outside the body.\n\n**Fix:** I changed the character scanner that all the splitting goes through (`_iter_sql_chars`). It now treats everything from an opening `$$` or `$tag$` to the matching closing delimiter as string content, so semicolons and blank lines inside are left alone. This covers every path that uses it: running the query, the confirm dialog, finding the statement under the cursor, the transaction handling and query-type detection. It deliberately does not treat these as dollar quotes:\n- `$1`, `$2` query parameters (a tag can't start with a digit, same as in PostgreSQL)\n- `$` inside an identifier, like `a$$b`\n- `$$` inside a normal `'...'` string\n\nIf a dollar quote is never closed, the rest of the text stays in one statement and goes to PostgreSQL as written.\n\n**Verification:** The example from the issue now comes out as one statement, and a `SELECT` after it is still split off as a second one. I added 8 tests in `tests/unit/test_multi_statement.py`: tagged quotes, nested `$$` inside `$tag$`, blank lines in the body, parameters, `$$` in identifiers and in single-quoted strings, and finding the statement under the cursor. The full unit suite passes (967 passed, 1 skipped). I didn't run it against a live PostgreSQL server, and I couldn't run the linter because `ruff` isn't installed here.",
+        "perturbation": null,
+        "error": "",
+        "entry_point": "",
+        "thinking": "",
+        "output_tokens": 190,
+        "tokens_recovered": false,
+        "done_reason": "stop",
+        "timed_out": false,
+        "loop_killed": false,
+        "length_exceeded": false,
+        "harness_error": false,
+        "contaminated": false,
+        "contamination_verdict": "CLEAR",
+        "loop_kill_score": 0.0,
+        "loop_killed_at_s": null,
+        "trace_status": "available_empty",
+        "thinking_time_s": 0.0,
+        "time_to_first_answer_s": 18.81,
+        "loop_state": "clear",
+        "loop_score": 0.0,
+        "loop_source": "answer",
+        "loop_detected_at_s": null,
+        "repeated_ngram_coverage": 0.0,
+        "max_window_similarity": 0.0,
+        "low_novelty_windows": 0,
+        "max_repeated_block": 1,
+        "loop_evidence": "none",
+        "active_cycle": false,
+        "recovered_cycle": false,
+        "cycle_period_tokens": 0,
+        "cycle_repetitions": 0,
+        "repeated_suffix_tokens": 0,
+        "harness": "pi",
+        "harness_version": "claude-code 2.1.337",
+        "input_tokens": 277922,
+        "model_turns": 10,
+        "tool_calls": 9,
+        "tool_trace": [
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "git ls-files | head -100 && grep -rn \"def split\\|split_statements\\|sqlparse\" --include=*.py . | grep -v test | head -30",
+              "description": "List files and find statement splitting code"
+            },
+            "is_error": false,
+            "duration_s": 0.057,
+            "output_truncated": false,
+            "output": ".github/workflows/ci.yml\n.github/workflows/release.yml\n.gitignore\n.pre-commit-config.yaml\nCONTRIBUTING.md\nLICENSE\nREADME.md\nassets/favorites/logo.png\nassets/favorites/logo_sqlit.png\naur/.SRCINFO\naur/PKGBUILD\nconfig/keymap.template.json\nconfig/mock-ssh-missing.json\nconfig/settings.template.json\nconfig/sqlit-config/settings.json\ndocs/demos/autocomplete-01-basics.gif\ndocs/demos/autocomplete-02-select-from.gif\ndocs/demos/autocomplete-03-joins.gif\ndocs/demos/autocomplete-04-clauses.gif\ndocs/demos/d1-demo.json\ndocs/demos/demo-connect.gif\ndocs/demos/demo-d1.gif\ndocs/demos/demo-docker-picker.gif\ndocs/demos/demo-filter/demo-filter.gif\ndocs/demos/demo-history.gif\ndocs/demos/demo-providers.gif\ndocs/demos/demo-query.gif\ndocs/demos/demo-sqlite.gif\ndocs/demos/demo-supabase-mock.gif\ndocs/screenshots/all/catppuccin-latte.png\ndocs/screenshots/all/catppuccin-mocha.png\ndocs/screenshots/all/dracula.png\ndocs/screenshots/all/everforest.png\ndocs/screenshots/all/flexoki.png\ndocs/screenshots/all/gruvbox.png\ndocs/screenshots/all/hackerman.png\ndocs/screenshots/all/kanagawa.png\ndocs/screenshots/all/matte-black.png\ndocs/screenshots/all/monokai.png\ndocs/screenshots/all/nord.png\ndocs/screenshots/all/osaka-jade.png\ndocs/screenshots/all/ristretto.png\ndocs/screenshots/all/rose-pine-dawn.png\ndocs/screenshots/all/rose-pine-moon.png\ndocs/screenshots/all/rose-pine.png\ndocs/screenshots/all/solarized-dark.png\ndocs/screenshots/all/solarized-light.png\ndocs/screenshots/all/sqlit-light.png\ndocs/screenshots/all/sqlit.png\ndocs/screenshots/all/textual-ansi.png\ndocs/screenshots/all/textual-dark.png\ndocs/screenshots/all/textual-light.png\ndocs/screenshots/all/tokyo-night.png\nflake.lock\nflake.nix\ninfra/docker/docker-compose.test.yml\ninfra/docker/impala_quickstart_conf/hive-site.xml\npyproject.toml\npyrightconfig.json\nsqlit/__init__.py\nsqlit/cli.py\nsqlit/core/__init__.py\nsqlit/core/action_validation.py\nsqlit/core/binding_contexts.py\nsqlit/core/connection_manager.py\nsqlit/core/input_context.py\nsqlit/core/key_router.py\nsqlit/core/keymap.py\nsqlit/core/leader_commands.py\nsqlit/core/state_base.py\nsqlit/core/vim.py\nsqlit/domains/__init__.py\nsqlit/domains/connections/__init__.py\nsqlit/domains/connections/app/__init__.py\nsqlit/domains/connections/app/cloud_actions.py\nsqlit/domains/connections/app/connection_flow.py\nsqlit/domains/connections/app/credentials.py\nsqlit/domains/connections/app/executor.py\nsqlit/domains/connections/app/install_strategy.py\nsqlit/domains/connections/app/installer.py\nsqlit/domains/connections/app/mock_adapter_core.py\nsqlit/domains/connections/app/mock_data.py\nsqlit/domains/connections/app/mock_default_adapters.py\nsqlit/domains/connections/app/mock_profiles.py\nsqlit/domains/connections/app/mock_provider.py\nsqlit/domains/connections/app/mock_settings.py\nsqlit/domains/connections/app/mocks.py\nsqlit/domains/connections/app/persist_utils.py\nsqlit/domains/connections/app/save_connection.py\nsqlit/domains/connections/app/session.py\nsqlit/domains/connections/app/tunnel.py\nsqlit/domains/connections/app/url_parser.py\nsqlit/domains/connections/cli/__init__.py\nsqlit/domains/connections/cli/commands.py\nsqlit/domains/connections/cli/helpers.py\nsqlit/domains/connections/cli/prompts.py\nsqlit/domains/connections/discovery/__init__.py\nsqlit/domains/connections/discovery/cloud/__init__.py\nsqlit/domains/connections/discovery/cloud/aws/__init__.py\nsqlit/domains/connections/discovery/cloud/aws/cache.py\nsqlit/domains/process_worker/app/process_worker.py:23:from sqlit.domains.query.app.multi_statement import split_statements\nsqlit/domains/process_worker/app/process_worker.py:118:        if len(split_statements(query)) > 1:\nsqlit/domains/query/app/alerts.py:8:from sqlit.domains.query.app.multi_statement import split_statements\nsqlit/domains/query/app/alerts.py:92:    for statement in split_statements(sql):\nsqlit/domains/query/app/query_service.py:77:        Uses the same splitting logic as multi_statement.split_statements.\nsqlit/domains/query/app/query_service.py:84:        from .multi_statement import split_statements\nsqlit/domains/query/app/query_service.py:86:        statements = split_statements(query)\nsqlit/domains/query/app/multi_statement.py:155:    Splitting strategy (matches split_statements):\nsqlit/domains/query/app/multi_statement.py:275:    statements = split_statements(sql)\nsqlit/domains/query/app/multi_statement.py:282:def split_statements(sql: str) -> list[str]:\nsqlit/domains/query/app/multi_statement.py:427:        statements = split_statements(sql)\nsqlit/domains/query/app/transaction.py:113:        from .multi_statement import split_statements\nsqlit/domains/query/app/transaction.py:116:        for statement in split_statements(sql):\nsqlit/domains/query/app/transaction.py:182:        from .multi_statement import normalize_for_execution, split_statements\nsqlit/domains/query/app/transaction.py:187:        statements = split_statements(sql)\nsqlit/domains/query/app/transaction.py:283:            split_statements,\nsqlit/domains/query/app/transaction.py:288:        statements = split_statements(sql)\nsqlit/domains/query/completion/completion.py:45:    Uses statement-specific handlers and sqlparse for accurate context detection.\nsqlit/domains/query/completion/completion.py:76:    # Use sqlparse to detect operators - only when cursor is after whitespace\nsqlit/domains/query/completion/core.py:300:    \"\"\"Get the last meaningful token and its type using sqlparse.\nsqlit/domains/query/completion/core.py:309:        import sqlparse\nsqlit/domains/query/completion/core.py:311:        parsed = sqlparse.parse(sql)\nsqlit/domains/query/ui/mixins/query_execution.py:408:            split_statements,\nsqlit/domains/query/ui/mixins/query_execution.py:455:        statements = split_statements(query)",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "cat sqlit/domains/query/app/multi_statement.py",
+              "description": "Show multi_statement module"
+            },
+            "is_error": false,
+            "duration_s": 0.021,
+            "output_truncated": true,
+            "output": "ursor column (0-based character position within the line).\n\n    Returns:\n        Tuple of (statement_text, start_char_offset, end_char_offset) or None if not found.\n    \"\"\"\n    if not sql:\n        return None\n\n    # Convert (row, col) to absolute character offset\n    lines = sql.split(\"\\n\")\n    if row >= len(lines):\n        # Cursor is past end of text, use last position\n        cursor_offset = len(sql)\n    else:\n        # Sum lengths of all previous lines plus newline characters\n        cursor_offset = sum(len(lines[i]) + 1 for i in range(row)) + col\n\n    ranges = _get_statement_ranges(sql)\n\n    if not ranges:\n        return None\n\n    # Find the statement containing the cursor\n    for stmt_text, start, end in ranges:\n        if start <= cursor_offset <= end:\n            return (stmt_text, start, end)\n\n    # If cursor is between statements or at the very end,\n    # return the nearest preceding statement\n    for stmt_text, start, end in reversed(ranges):\n        if cursor_offset >= start:\n            return (stmt_text, start, end)\n\n    # Fallback to first statement\n    return ranges[0] if ranges else None\n\n\ndef get_executable_sql(sql: str) -> str:\n    \"\"\"Get the SQL that will actually be executed.\n\n    Filters out comment-only statements and returns the remaining SQL\n    joined with semicolons. This should be used for display in confirm\n    dialogs to show exactly what will execute.\n\n    Args:\n        sql: Raw SQL that may contain comment-only statements.\n\n    Returns:\n        SQL string with comment-only statements removed.\n    \"\"\"\n    from sqlit.domains.query.editing.comments import is_comment_only_statement\n\n    statements = split_statements(sql)\n    executable = [s for s in statements if not is_comment_only_statement(s)]\n    if not executable:\n        return \"\"\n    return \"; \".join(executable)\n\n\ndef split_statements(sql: str) -> list[str]:\n    \"\"\"Split SQL into individual statements.\n\n    Splitting strategy:\n    1. If query contains semicolons (outside strings) \u2192 split by semicolons\n    2. If no semicolons but has blank lines \u2192 split by blank lines\n    3. Otherwise \u2192 return as single statement\n\n    Handles:\n    - Multiple statements separated by semicolons\n    - Multiple statements separated by blank lines (when no semicolons)\n    - Semicolons/blank lines inside string literals (preserved)\n    - Empty statements (filtered out)\n    - Trailing semicolons\n\n    Args:\n        sql: SQL containing one or more statements.\n\n    Returns:\n        List of individual SQL statements.\n    \"\"\"\n    if not sql or not sql.strip():\n        return []\n\n    # Strategy 1: If semicolons exist, use semicolon splitting\n    if _has_semicolon_outside_strings(sql):\n        return _split_by_semicolons(sql)\n\n    # Strategy 2: If blank lines exist, use blank line splitting\n    # A blank line is two consecutive newlines (possibly with whitespace between)\n    if re.search(r\"\\n\\s*\\n\", sql):\n        return _split_by_blank_lines(sql)\n\n    # Strategy 3: Single statement\n    return [sql.strip()]\n\n\ndef normalize_for_execution(sql: str) -> str:\n    \"\"\"Normalize SQL for database execution.\n\n    Converts blank-line-separated statements to semicolon-separated,\n    since databases expect semicolons between statements.\n\n    Args:\n        sql: SQL that may use blank lines or semicolons as separators.\n\n    Returns:\n        SQL with semicolons between statements (ready for database execution).\n    \"\"\"\n    if not sql or not sql.strip():\n        return sql\n\n    # If already has semicolons, return as-is\n    if _has_semicolon_outside_strings(sql):\n        return sql\n\n    # If has blank lines, split and rejoin with semicolons\n    if re.search(r\"\\n\\s*\\n\", sql):\n        statements = _split_by_blank_lines(sql)\n        if len(statements) > 1:\n            return \"; \".join(statements)\n\n    # Single statement, return as-is\n    return sql\n\n\n@dataclass\nclass StatementResult:\n    \"\"\"Result from executing a single statement.\"\"\"\n\n    statement: str\n    result: QueryResult | NonQueryResult | None\n    success: bool\n    error: str | None = None\n\n\n@dataclass\nclass MultiStatementResult:\n    \"\"\"Result from executing multiple statements.\"\"\"\n\n    results: list[StatementResult] = field(default_factory=list)\n    completed: bool = True\n    error_index: int | None = None\n\n    @property\n    def has_error(self) -> bool:\n        \"\"\"Whether any statement failed.\"\"\"\n        return self.error_index is not None\n\n    @property\n    def successful_count(self) -> int:\n        \"\"\"Number of statements that executed successfully.\"\"\"\n        return sum(1 for r in self.results if r.success)\n\n    @property\n    def query_results(self) -> list[QueryResult]:\n        \"\"\"Get all QueryResult objects from successful statements.\"\"\"\n        from .query_service import QueryResult\n\n        return [\n            r.result\n            for r in self.results\n            if r.success and isinstance(r.result, QueryResult)\n        ]\n\n\nclass MultiStatementExecutor:\n    \"\"\"Executes multiple SQL statements with stop-on-error behavior.\n\n    This executor:\n    - Splits SQL into individual statements\n    - Executes each statement sequentially\n    - Stops on first error\n    - Collects results from all executed statements\n\n    Usage:\n        executor = MultiStatementExecutor(query_executor)\n        result = executor.execute(\"INSERT INTO t VALUES (1); SELECT * FROM t\")\n        for stmt_result in result.results:\n            print(stmt_result.statement, stmt_result.success)\n    \"\"\"\n\n    def __init__(self, query_executor: Any) -> None:\n        \"\"\"Initialize the executor.\n\n        Args:\n            query_executor: An executor with an `execute(sql)` method that returns\n                           QueryResult or NonQueryResult.\n        \"\"\"\n        self._executor = query_executor\n\n    def execute(self, sql: str, max_rows: int | None = None) -> MultiStatementResult:\n        \"\"\"Execute multiple SQL statements.\n\n        Statements are executed sequentially. Execution stops on first error.\n\n        Args:\n            sql: SQL containing one or more statements separated by semicolons.\n            max_rows: Maximum rows to fetch for SELECT queries.\n\n        Returns:\n            MultiStatementResult containing results from all executed statements.\n        \"\"\"\n        from sqlit.domains.query.editing.comments import is_comment_only_statement\n\n        statements = split_statements(sql)\n\n        # Filter out comment-only statements - they cause \"empty query\" errors\n        # in some database drivers that strip comments before execution\n        statements = [s for s in statements if not is_comment_only_statement(s)]\n\n        if not statements:\n            return MultiStatementResult(results=[], completed=True, error_index=None)\n\n        results: list[StatementResult] = []\n\n        for i, statement in enumerate(statements):\n            try:\n                # Execute the statement\n                if max_rows is not None:\n                    result = self._executor.execute(statement, max_rows=max_rows)\n                else:\n                    result = self._executor.execute(statement)\n\n                results.append(\n                    StatementResult(\n                        statement=statement,\n                        result=result,\n                        success=True,\n                        error=None,\n                    )\n                )\n\n            except Exception as e:\n                # Record the error and stop\n                results.append(\n                    StatementResult(\n                        statement=statement,\n                        result=None,\n                        success=False,\n                        error=str(e),\n                    )\n                )\n                return MultiStatementResult(\n                    results=results,\n                    completed=False,\n                    error_index=i,\n                )\n\n        return MultiStatementResult(\n            results=results,\n            completed=True,\n            error_index=None,\n        )",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "grep -rn \"_iter_sql_chars\\|_has_semicolon_outside_strings\\|in_single_quote\" --include=*.py . | grep -v \"multi_statement.py\" | head; ls tests; grep -rln \"split_statements\" tests | head",
+              "description": "Find other users of the char iterator and tests"
+            },
+            "is_error": false,
+            "duration_s": 0.069,
+            "output_truncated": false,
+            "output": "sqlit/domains/query/completion/core.py:276:    in_single_quote = False\nsqlit/domains/query/completion/core.py:287:            in_single_quote = not in_single_quote\nsqlit/domains/query/completion/core.py:288:        elif char == '\"' and not in_single_quote:\nsqlit/domains/query/completion/core.py:296:    return in_single_quote or in_double_quote\n__init__.py\nathena\ncli\nconftest.py\nconnections\nfixtures\nhelpers.py\nintegration\nperformance\ntest_adapter_system_databases.py\ntest_apply_database_override.py\ntest_autocomplete_database_modes.py\ntest_bigquery.py\ntest_charset_support.py\ntest_clickhouse.py\ntest_cloud_discovery.py\ntest_cockroachdb.py\ntest_commands.py\ntest_credentials_connection_store.py\ntest_credentials_global.py\ntest_credentials_keyring.py\ntest_credentials_plaintext.py\ntest_cross_database_queries.py\ntest_d1.py\ntest_database_base.py\ntest_database_docker.py\ntest_db2.py\ntest_docker_detector.py\ntest_driver_resolver.py\ntest_duckdb.py\ntest_firebird.py\ntest_flight.py\ntest_impala.py\ntest_install_strategy.py\ntest_installer_cancel.py\ntest_mariadb.py\ntest_mocks.py\ntest_mssql.py\ntest_mysql.py\ntest_oracle.py\ntest_oracle_legacy.py\ntest_password_prompts.py\ntest_postgresql.py\ntest_presto.py\ntest_schema_capabilities.py\ntest_spanner.py\ntest_sqlite.py\ntest_ssh.py\ntest_surrealdb.py\ntest_trino.py\ntest_turso.py\ntest_validation.py\nui\nunit\ntests/unit/test_multi_statement.py",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "python - <<'EOF'\np='sqlit/domains/query/app/multi_statement.py'\ns=open(p).read()\nold='''def _iter_sql_chars(sql: str) -> Iterator[tuple[int, str, bool]]:\n    \"\"\"Iterate through SQL characters, tracking string literal context.\n\n    Handles escape sequences (backslash) and SQL-style doubled quotes.\n\n    Yields:\n        (index, char, outside_string) tuples where outside_string is True\n        when the character is not inside a string literal.\n    \"\"\"\n    in_single_quote = False\n    in_double_quote = False\n    i = 0\n\n    while i < len(sql):\n        char = sql[i]\n'''\nnew='''_DOLLAR_QUOTE_TAG_RE = re.compile(r\"\\\\$(?:[A-Za-z_\\\\x80-\\\\uffff][A-Za-z0-9_\\\\x80-\\\\uffff]*)?\\\\$\")\n_IDENTIFIER_CHAR_RE = re.compile(r\"[A-Za-z0-9_$\\\\x80-\\\\uffff]\")\n\n\ndef _match_dollar_quote_open(sql: str, i: int) -> str | None:\n    \"\"\"Return the dollar-quote delimiter (e.g. ``$$`` or ``$tag$``) starting at i.\n\n    PostgreSQL dollar quoting: ``$tag$ ... $tag$`` where tag is optional and\n    follows identifier rules (cannot start with a digit, so ``$1`` positional\n    parameters are not matched). A ``$`` that continues an identifier\n    (e.g. ``foo$$``) does not start a dollar quote.\n    \"\"\"\n    if i > 0 and _IDENTIFIER_CHAR_RE.match(sql[i - 1]):\n        return None\n    match = _DOLLAR_QUOTE_TAG_RE.match(sql, i)\n    return match.group(0) if match else None\n\n\ndef _iter_sql_chars(sql: str) -> Iterator[tuple[int, str, bool]]:\n    \"\"\"Iterate through SQL characters, tracking string literal context.\n\n    Handles escape sequences (backslash), SQL-style doubled quotes, and\n    PostgreSQL dollar-quoted strings (``$$ ... $$`` / ``$tag$ ... $tag$``).\n\n    Yields:\n        (index, char, outside_string) tuples where outside_string is True\n        when the character is not inside a string literal.\n    \"\"\"\n    in_single_quote = False\n    in_double_quote = False\n    i = 0\n\n    while i < len(sql):\n        char = sql[i]\n\n        # Handle dollar-quoted strings (PostgreSQL): everything up to the\n        # matching closing delimiter is string content.\n        if char == \"$\" and not in_single_quote and not in_double_quote:\n            delimiter = _match_dollar_quote_open(sql, i)\n            if delimiter is not None:\n                close = sql.find(delimiter, i + len(delimiter))\n                end = len(sql) if close == -1 else close + len(delimiter)\n                for j in range(i, end):\n                    yield (j, sql[j], False)\n                i = end\n                continue\n'''\nassert old in s\ns=s.replace(old,new)\nopen(p,'w').write(s)\nEOF\ngrep -n \"^_DOLLAR\\|^_IDENT\" sqlit/domains/query/app/multi_statement.py",
+              "description": "Add dollar-quote handling to SQL char iterator"
+            },
+            "is_error": false,
+            "duration_s": 0.118,
+            "output_truncated": false,
+            "output": "19:_DOLLAR_QUOTE_TAG_RE = re.compile(r\"\\$(?:[A-Za-z_\\x80-\\uffff][A-Za-z0-9_\\x80-\\uffff]*)?\\$\")\n20:_IDENTIFIER_CHAR_RE = re.compile(r\"[A-Za-z0-9_$\\x80-\\uffff]\")",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "python - <<'EOF'\nfrom sqlit.domains.query.app.multi_statement import split_statements, find_statement_at_cursor, normalize_for_execution\nsql = \"\"\"CREATE OR REPLACE FUNCTION example()\nRETURNS void AS $$\nDECLARE\n    x int;\n\nBEGIN\n  -- body; isn't split\n  x := 1;\nEND;\n$$ LANGUAGE plpgsql;\nSELECT 1;\"\"\"\nfor s in split_statements(sql): print(repr(s)); print('---')\nprint(split_statements(\"DO $body$ BEGIN PERFORM 1; END $body$; SELECT '$$'; SELECT 2\"))\nprint(split_statements(\"SELECT * FROM t WHERE a = $1; SELECT $2\"))\nprint(split_statements(\"SELECT a$$b; SELECT 2\"))\nprint(split_statements(\"SELECT $a$ x; $b$ ; $a$; SELECT 3\"))\nprint(find_statement_at_cursor(sql, 4, 0)[1:])\nEOF\npython -m pytest tests/unit -q -x 2>&1 | tail -3",
+              "description": "Verify splitting and run unit tests"
+            },
+            "is_error": false,
+            "duration_s": 6.171,
+            "output_truncated": false,
+            "output": "\"CREATE OR REPLACE FUNCTION example()\\nRETURNS void AS $$\\nDECLARE\\n    x int;\\n\\nBEGIN\\n  -- body; isn't split\\n  x := 1;\\nEND;\\n$$ LANGUAGE plpgsql\"\n---\n'SELECT 1'\n---\n['DO $body$ BEGIN PERFORM 1; END $body$', \"SELECT '$$'\", 'SELECT 2']\n['SELECT * FROM t WHERE a = $1', 'SELECT $2']\n['SELECT a$$b', 'SELECT 2']\n['SELECT $a$ x; $b$ ; $a$', 'SELECT 3']\n(0, 139)\ntests/unit/test_vim_visual_mode.py ......................                [100%]\n\n======================== 959 passed, 1 skipped in 4.89s ========================",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "sed -n 105,135p sqlit/domains/process_worker/app/process_worker.py; sed -n 70,100p sqlit/domains/query/app/query_service.py; grep -rn \"split(\\\";\\\")\\|split(';')\" --include=*.py sqlit | head",
+              "description": "Inspect other callers for ad-hoc splitting"
+            },
+            "is_error": false,
+            "duration_s": 0.035,
+            "output_truncated": false,
+            "output": "        config = ConnectionConfig.from_dict(config_payload)\n        config = normalize_connection_config(config)\n        db_type = str(message.get(\"db_type\") or config.db_type or \"\").strip()\n        if not db_type:\n            self.send(\n                {\n                    \"type\": \"error\",\n                    \"id\": query_id,\n                    \"message\": \"Missing database type for process worker.\",\n                }\n            )\n            return\n\n        if len(split_statements(query)) > 1:\n            self.send(\n                {\n                    \"type\": \"error\",\n                    \"id\": query_id,\n                    \"message\": \"Multi-statement queries are not supported in the process worker.\",\n                }\n            )\n            return\n\n        provider = self._get_provider(db_type)\n        if provider is None:\n            self.send(\n                {\n                    \"type\": \"error\",\n                    \"id\": query_id,\n                    \"message\": f\"Unknown database type for process worker: {db_type}\",\n                }\n\nclass KeywordQueryAnalyzer:\n    def classify(self, query: str) -> QueryKind:\n        \"\"\"Classify query based on keyword of the last statement.\n\n        For multi-statement queries like 'BEGIN; INSERT...; SELECT * FROM t;',\n        we check the last statement to determine if results should be returned.\n        Uses the same splitting logic as multi_statement.split_statements.\n        \"\"\"\n        from sqlit.domains.query.editing.comments import (\n            is_comment_line,\n            is_comment_only_statement,\n        )\n\n        from .multi_statement import split_statements\n\n        statements = split_statements(query)\n        if not statements:\n            return QueryKind.NON_QUERY\n\n        # Filter out comment-only statements and find the last actual SQL statement\n        for stmt in reversed(statements):\n            if is_comment_only_statement(stmt):\n                continue\n            # Found a statement with actual SQL - get first non-comment line\n            lines = [line.strip() for line in stmt.split(\"\\n\") if line.strip()]\n            non_comment_lines = [line for line in lines if not is_comment_line(line)]\n            if non_comment_lines:\n                first_line = non_comment_lines[0].upper()\n                first_word = first_line.split()[0] if first_line else \"\"\n                if first_word in SELECT_KEYWORDS:",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "head -20 tests/unit/test_multi_statement.py; grep -n \"^class \\|^def \" tests/unit/test_multi_statement.py | head -30",
+              "description": "Inspect existing test file structure"
+            },
+            "is_error": false,
+            "duration_s": 0.034,
+            "output_truncated": false,
+            "output": "\"\"\"Unit tests for multi-statement query execution.\n\nThese tests define the expected behavior for executing multiple SQL statements\nin a single query, including error handling and result collection.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport pytest\n\n\nclass TestStatementSplitting:\n    \"\"\"Tests for splitting multi-statement queries.\"\"\"\n\n    def test_splits_simple_statements(self):\n        \"\"\"Should split statements by semicolon.\"\"\"\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        query = \"SELECT 1; SELECT 2; SELECT 3\"\n        statements = split_statements(query)\n12:class TestStatementSplitting:\n80:class TestMultiStatementResult:\n143:class TestMultiStatementExecutor:\n259:class TestBlankLineSplitting:\n373:class TestNormalizeSqlForExecution:",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "python - <<'EOF'\np='tests/unit/test_multi_statement.py'\ns=open(p).read()\nnew='''class TestDollarQuotedStrings:\n    \"\"\"Tests for PostgreSQL dollar-quoted strings ($$ ... $$, $tag$ ... $tag$).\"\"\"\n\n    FUNCTION_SQL = (\n        \"CREATE OR REPLACE FUNCTION example()\\\\n\"\n        \"RETURNS void AS $$\\\\n\"\n        \"DECLARE\\\\n\"\n        \"    x int;\\\\n\"\n        \"\\\\n\"\n        \"BEGIN\\\\n\"\n        \"  x := 1; -- isn't split\\\\n\"\n        \"END;\\\\n\"\n        \"$$ LANGUAGE plpgsql\"\n    )\n\n    def test_function_body_not_split(self):\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        assert split_statements(self.FUNCTION_SQL + \";\") == [self.FUNCTION_SQL]\n\n    def test_function_followed_by_other_statement(self):\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        statements = split_statements(self.FUNCTION_SQL + \";\\\\nSELECT 1;\")\n        assert statements == [self.FUNCTION_SQL, \"SELECT 1\"]\n\n    def test_function_without_semicolons_outside_body_not_split_on_blank_lines(self):\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        sql = \"DO $$\\\\nBEGIN\\\\n\\\\n  PERFORM 1\\\\nEND\\\\n$$\"\n        assert split_statements(sql) == [sql]\n\n    def test_tagged_dollar_quote(self):\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        sql = \"DO $body$ BEGIN PERFORM 1; RAISE NOTICE $$x;y$$; END $body$; SELECT 2\"\n        assert split_statements(sql) == [\n            \"DO $body$ BEGIN PERFORM 1; RAISE NOTICE $$x;y$$; END $body$\",\n            \"SELECT 2\",\n        ]\n\n    def test_dollar_inside_single_quotes_ignored(self):\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        assert split_statements(\"SELECT '$$'; SELECT 2\") == [\"SELECT '$$'\", \"SELECT 2\"]\n\n    def test_positional_parameters_not_treated_as_dollar_quotes(self):\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        sql = \"SELECT * FROM t WHERE a = $1; SELECT $2\"\n        assert split_statements(sql) == [\"SELECT * FROM t WHERE a = $1\", \"SELECT $2\"]\n\n    def test_dollar_within_identifier_not_treated_as_quote(self):\n        from sqlit.domains.query.app.multi_statement import split_statements\n\n        assert split_statements(\"SELECT a$$b; SELECT 2\") == [\"SELECT a$$b\", \"SELECT 2\"]\n\n    def test_statement_at_cursor_inside_function_body(self):\n        from sqlit.domains.query.app.multi_statement import find_statement_at_cursor\n\n        sql = self.FUNCTION_SQL + \";\\\\nSELECT 1;\"\n        result = find_statement_at_cursor(sql, 6, 2)\n        assert result is not None\n        assert result[0] == self.FUNCTION_SQL\n\n\nclass TestMultiStatementResult:'''\ns=s.replace(\"class TestMultiStatementResult:\", new, 1)\nopen(p,'w').write(s)\nEOF\npython -m pytest tests/unit -q 2>&1 | tail -2; ruff check sqlit/domains/query/app/multi_statement.py tests/unit/test_multi_statement.py 2>&1 | tail -2",
+              "description": "Add regression tests and run unit tests and lint"
+            },
+            "is_error": false,
+            "duration_s": 5.938,
+            "output_truncated": false,
+            "output": "======================== 967 passed, 1 skipped in 4.81s ========================\n/bin/bash: line 147: ruff: command not found",
+            "attempt": 1
+          },
+          {
+            "name": "Bash",
+            "arguments": {
+              "command": "grep -n \"line-length\" pyproject.toml; git diff --stat",
+              "description": "Check line-length config and diff stats"
+            },
+            "is_error": false,
+            "duration_s": 0.038,
+            "output_truncated": false,
+            "output": "122:line-length = 240\n sqlit/domains/query/app/multi_statement.py | 33 ++++++++++++++-\n tests/unit/test_multi_statement.py         | 66 ++++++++++++++++++++++++++++++\n 2 files changed, 98 insertions(+), 1 deletion(-)",
+            "attempt": 1
+          }
+        ],
+        "call_usage": [
+          {
+            "input": 2,
+            "cacheRead": 0,
+            "cacheWrite": 17988,
+            "output": 16,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 17988,
+            "cacheWrite": 2703,
+            "output": 16,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 20691,
+            "cacheWrite": 5297,
+            "output": 2,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 25988,
+            "cacheWrite": 1376,
+            "output": 69,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 27364,
+            "cacheWrite": 1509,
+            "output": 2,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 28873,
+            "cacheWrite": 844,
+            "output": 3,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 29717,
+            "cacheWrite": 980,
+            "output": 60,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 30697,
+            "cacheWrite": 453,
+            "output": 16,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 31150,
+            "cacheWrite": 1446,
+            "output": 3,
+            "stop": "",
+            "attempt": 1
+          },
+          {
+            "input": 2,
+            "cacheRead": 32596,
+            "cacheWrite": 242,
+            "output": 3,
+            "stop": "",
+            "attempt": 1
+          }
+        ],
+        "upstream_calls": [
+          {
+            "started": 1796476618.926,
+            "status": 200,
+            "total_s": 2.038,
+            "ttfb_s": 1.003
+          },
+          {
+            "started": 1796476620.941,
+            "status": 200,
+            "total_s": 1.452,
+            "ttfb_s": 0.904
+          },
+          {
+            "started": 1796476622.394,
+            "status": 200,
+            "total_s": 8.31,
+            "ttfb_s": 0.875
+          },
+          {
+            "started": 1796476631.221,
+            "status": 200,
+            "total_s": 9.465,
+            "ttfb_s": 1.303
+          },
+          {
+            "started": 1796476640.268,
+            "status": 200,
+            "total_s": 5.382,
+            "ttfb_s": 0.746
+          },
+          {
+            "started": 1796476651.83,
+            "status": 200,
+            "total_s": 2.618,
+            "ttfb_s": 0.739
+          },
+          {
+            "started": 1796476655.316,
+            "status": 200,
+            "total_s": 2.419,
+            "ttfb_s": 1.565
+          },
+          {
+            "started": 1796476657.229,
+            "status": 200,
+            "total_s": 10.47,
+            "ttfb_s": 1.013
+          },
+          {
+            "started": 1796476674.025,
+            "status": 200,
+            "total_s": 2.37,
+            "ttfb_s": 1.389
+          },
+          {
+            "started": 1796476676.091,
+            "status": 200,
+            "total_s": 6.764,
+            "ttfb_s": 1.033
+          }
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "response": "Functions that use `$$` now reach PostgreSQL intact.\n\n**Cause:** sqlit splits queries into statements itself before sending them (`split_statements` in `sqlit/domains/query/app/multi_statement.py`). The splitter knew about `'...'` and `\"...\"` strings but not dollar quotes. So it cut the function at the first `;` inside the body (e.g. after `END;`) and sent PostgreSQL only part of it, which is why PostgreSQL reported \"unterminated dollar-quoted string\". A blank line inside a function body could also split it, when the query had no semicolons outside the body.\n\n**Fix:** I changed the character scanner that all the splitting goes through (`_iter_sql_chars`). It now treats everything from an opening `$$` or `$tag$` to the matching closing delimiter as string content, so semicolons and blank lines inside are left alone. This covers every path that uses it: running the query, the confirm dialog, finding the statement under the cursor, the transaction handling and query-type detection. It deliberately does not treat these as dollar quotes:\n- `$1`, `$2` query parameters (a tag can't start with a digit, same as in PostgreSQL)\n- `$` inside an identifier, like `a$$b`\n- `$$` inside a normal `'...'` string\n\nIf a dollar quote is never closed, the rest of the text stays in one statement and goes to PostgreSQL as written.\n\n**Verification:** The example from the issue now comes out as one statement, and a `SELECT` after it is still split off as a second one. I added 8 tests in `tests/unit/test_multi_statement.py`: tagged quotes, nested `$$` inside `$tag$`, blank lines in the body, parameters, `$$` in identifiers and in single-quoted strings, and finding the statement under the cursor. The full unit suite passes (967 passed, 1 skipped). I didn't run it against a live PostgreSQL server, and I couldn't run the linter because `ruff` isn't installed here.",
+            "thinking": "",
+            "score": 100.0,
+            "passed": true,
+            "feedback": "",
+            "error": "",
+            "input_tokens": 277922,
+            "output_tokens": 190,
+            "response_time_s": 92.041,
+            "model_turns": 10,
+            "tool_calls": 9,
+            "done_reason": "stop",
+            "length_exceeded": false
+          }
+        ],
+        "repair_attempts_used": 0,
+        "repair_feedback": [],
+        "first_attempt_score": 100.0,
+        "repaired": false,
+        "workspace": {
+          "repository": "Maxteabag/sqlit",
+          "f2p_exit_code": 0,
+          "regression_exit_code": 0,
+          "f2p_output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.11, pytest-9.0.2, pluggy-1.6.0\nrootdir: /workspace/repo\nconfigfile: pyproject.toml\nplugins: asyncio-1.3.0, cov-7.0.0, timeout-2.4.0\nasyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function\ntimeout: 60.0s\ntimeout method: signal\ntimeout func_only: False\ncollected 3 items\n\ntests/unit/test_multi_statement.py ...                                   [100%]\n\n============================== 3 passed in 0.09s ===============================",
+          "f2p_output_truncated": false,
+          "regression_output": "ests/ui/keybindings/test_keymap_provider.py .....                       [ 42%]\ntests/ui/keybindings/test_leader.py ...                                  [ 42%]\ntests/ui/keybindings/test_results_vim_motions.py .......                 [ 42%]\ntests/ui/keybindings/test_state_machine.py ..................            [ 43%]\ntests/ui/keybindings/test_vim_motions.py ...........................     [ 45%]\ntests/ui/keybindings/test_visual_mode.py .....................           [ 46%]\ntests/ui/test_autocomplete_dropdown.py .....                             [ 46%]\ntests/ui/test_blob_markup.py ..                                          [ 46%]\ntests/ui/test_command_version.py .                                       [ 46%]\ntests/ui/test_connect_action.py ........                                 [ 47%]\ntests/ui/test_connection_screen.py ...............                       [ 47%]\ntests/ui/test_edit_query_in_editor.py ....                               [ 48%]\ntests/ui/test_explorer_toggle.py .......                                 [ 48%]\ntests/ui/test_filter_input_widget.py .....                               [ 48%]\ntests/ui/test_json_tree.py .......                                       [ 49%]\ntests/ui/test_multi_select_actions.py ..                                 [ 49%]\ntests/ui/test_password_input.py ..............                           [ 49%]\ntests/ui/test_query_history.py ........                                  [ 50%]\ntests/ui/test_results_incremental_rendering.py ....                      [ 50%]\ntests/ui/test_telescope_fresh_start.py ..                                [ 50%]\ntests/ui/test_tree_schema_grouping.py ..............                     [ 51%]\ntests/unit/providers/test_osquery_adapter.py ........................... [ 52%]\n..........................                                               [ 53%]\ntests/unit/sql_completion/test_alter_table.py .................          [ 54%]\ntests/unit/sql_completion/test_core.py ................................. [ 56%]\n....................                                                     [ 57%]\ntests/unit/sql_completion/test_create_index.py ..........                [ 57%]\ntests/unit/sql_completion/test_create_table.py ...............           [ 58%]\ntests/unit/sql_completion/test_create_view.py ........                   [ 59%]\ntests/unit/sql_completion/test_delete.py .................               [ 60%]\ntests/unit/sql_completion/test_drop.py ...............                   [ 60%]\ntests/unit/sql_completion/test_edge_cases_cross_returning.py ........... [ 61%]\n........                                                                 [ 61%]\ntests/unit/sql_completion/test_edge_cases_misc.py ...................... [ 62%]\n....                                                                     [ 63%]\ntests/unit/sql_completion/test_edge_cases_select_window.py ............. [ 63%]\n.....                                                                    [ 63%]\ntests/unit/sql_completion/test_edge_cases_union_cast.py ................ [ 64%]\n.....                                                                    [ 65%]\ntests/unit/sql_completion/test_insert.py .........                       [ 65%]\ntests/unit/sql_completion/test_select.py ............................... [ 67%]\n..........                                                               [ 67%]\ntests/unit/sql_completion/test_truncate.py ......                        [ 67%]\ntests/unit/sql_completion/test_update.py ............                    [ 68%]\ntests/unit/test_auto_reconnect_after_driver_install.py ...               [ 68%]\ntests/unit/test_autocomplete_alias_multi_db.py .                         [ 68%]\ntests/unit/test_autocomplete_multidb.py ........                         [ 69%]\ntests/unit/test_clipboard.py ...                                         [ 69%]\ntests/unit/test_comments.py .....................                        [ 70%]\ntests/unit/test_config_dir_resolution.py ........                        [ 70%]\ntests/unit/test_connection_config_from_dict.py ..........                [ 71%]\ntests/unit/test_connection_flow.py ..                                    [ 71%]\ntests/unit/test_connection_mixin_edit.py .                               [ 71%]\ntests/unit/test_connection_picker_refresh.py ...                         [ 71%]\ntests/unit/test_docker_credential_parsing.py ........................... [ 72%]\n...................................................                      [ 75%]\ntests/unit/test_docker_tab_filtering.py ................                 [ 76%]\ntests/unit/test_duckdb_data_files.py ................................... [ 78%]\n.                                                                        [ 78%]\ntests/unit/test_editor_detection.py ...........                          [ 78%]\ntests/unit/test_executor_reset_on_connection_switch.py .......           [ 79%]\ntests/unit/test_extra_options_passthrough.py .......                     [ 79%]\ntests/unit/test_flight_adapter.py ............................           [ 80%]\ntests/unit/test_history_store_file_backed.py ........................... [ 82%]\n                                                                         [ 82%]\ntests/unit/test_incremental_rendering_numeric_range.py .                 [ 82%]\ntests/unit/test_install_strategy_uv.py ......                            [ 82%]\ntests/unit/test_motherduck_adapter.py ........                           [ 82%]\ntests/unit/test_mssql_adapter.py ...........................             [ 84%]\ntests/unit/test_mssql_autocommit.py .                                    [ 84%]\ntests/unit/test_multi_statement.py ..........................            [ 85%]\ntests/unit/test_open_line.py ........                                    [ 86%]\ntests/unit/test_oracle_adapter.py .........s                             [ 86%]\ntests/unit/test_password_command.py ......                               [ 86%]\ntests/unit/test_postgresql_adapter.py ..                                 [ 87%]\ntests/unit/test_probe_port.py .....                                      [ 87%]\ntests/unit/test_process_worker_pickle_safety.py ....                     [ 87%]\ntests/unit/test_project_dir_routing.py ........................          [ 88%]\ntests/unit/test_query_alerts.py ......                                   [ 89%]\ntests/unit/test_query_deletion.py .....                                  [ 89%]\ntests/unit/test_sanitize_row.py ....                                     [ 89%]\ntests/unit/test_schema_config_validator.py ...                           [ 89%]\ntests/unit/test_select_all.py ....                                       [ 89%]\ntests/unit/test_single_statement_execution.py .............              [ 90%]\ntests/unit/test_snowflake_adapter.py .......                             [ 90%]\ntests/unit/test_sqlite_returning.py .....                                [ 91%]\ntests/unit/test_starred.py ...............                               [ 91%]\ntests/unit/test_text_object_menu.py ......                               [ 92%]\ntests/unit/test_tls_adapters.py ....                                     [ 92%]\ntests/unit/test_transaction_executor.py ..                               [ 92%]\ntests/unit/test_transaction_state.py ..................                  [ 93%]\ntests/unit/test_tunnel_paramiko_version.py ..                            [ 93%]\ntests/unit/test_undo_history.py ............                             [ 94%]\ntests/unit/test_url_parser.py ..                                         [ 94%]\ntests/unit/test_vim_motions.py ......................................... [ 96%]\n....                                                                     [ 96%]\ntests/unit/test_vim_operators.py .................                       [ 97%]\ntests/unit/test_vim_text_objects.py ..............................       [ 98%]\ntests/unit/test_vim_visual_mode.py ......................                [100%]\n\n================ 1561 passed, 408 skipped in 168.78s (0:02:48) =================",
+          "regression_output_truncated": true,
+          "changed_paths": [
+            "sqlit/domains/query/app/multi_statement.py",
+            "tests/unit/test_multi_statement.py"
+          ],
+          "excluded_agent_paths": [
+            "tests/unit/test_multi_statement.py"
+          ],
+          "patch_sha256": "5caf0d7377735255187b504d882fdc9428c3ecf2fc184373d6f826c838b22c99",
+          "patch": "diff --git a/sqlit/domains/query/app/multi_statement.py b/sqlit/domains/query/app/multi_statement.py\nindex fd13d71..ce6c31f 100644\n--- a/sqlit/domains/query/app/multi_statement.py\n+++ b/sqlit/domains/query/app/multi_statement.py\n@@ -16,10 +16,29 @@ if TYPE_CHECKING:\n     from .query_service import NonQueryResult, QueryResult\n \n \n+_DOLLAR_QUOTE_TAG_RE = re.compile(r\"\\$(?:[A-Za-z_\\x80-\\uffff][A-Za-z0-9_\\x80-\\uffff]*)?\\$\")\n+_IDENTIFIER_CHAR_RE = re.compile(r\"[A-Za-z0-9_$\\x80-\\uffff]\")\n+\n+\n+def _match_dollar_quote_open(sql: str, i: int) -> str | None:\n+    \"\"\"Return the dollar-quote delimiter (e.g. ``$$`` or ``$tag$``) starting at i.\n+\n+    PostgreSQL dollar quoting: ``$tag$ ... $tag$`` where tag is optional and\n+    follows identifier rules (cannot start with a digit, so ``$1`` positional\n+    parameters are not matched). A ``$`` that continues an identifier\n+    (e.g. ``foo$$``) does not start a dollar quote.\n+    \"\"\"\n+    if i > 0 and _IDENTIFIER_CHAR_RE.match(sql[i - 1]):\n+        return None\n+    match = _DOLLAR_QUOTE_TAG_RE.match(sql, i)\n+    return match.group(0) if match else None\n+\n+\n def _iter_sql_chars(sql: str) -> Iterator[tuple[int, str, bool]]:\n     \"\"\"Iterate through SQL characters, tracking string literal context.\n \n-    Handles escape sequences (backslash) and SQL-style doubled quotes.\n+    Handles escape sequences (backslash), SQL-style doubled quotes, and\n+    PostgreSQL dollar-quoted strings (``$$ ... $$`` / ``$tag$ ... $tag$``).\n \n     Yields:\n         (index, char, outside_string) tuples where outside_string is True\n@@ -32,6 +51,18 @@ def _iter_sql_chars(sql: str) -> Iterator[tuple[int, str, bool]]:\n     while i < len(sql):\n         char = sql[i]\n \n+        # Handle dollar-quoted strings (PostgreSQL): everything up to the\n+        # matching closing delimiter is string content.\n+        if char == \"$\" and not in_single_quote and not in_double_quote:\n+            delimiter = _match_dollar_quote_open(sql, i)\n+            if delimiter is not None:\n+                close = sql.find(delimiter, i + len(delimiter))\n+                end = len(sql) if close == -1 else close + len(delimiter)\n+                for j in range(i, end):\n+                    yield (j, sql[j], False)\n+                i = end\n+                continue\n+\n         # Handle escape sequences in strings\n         if i + 1 < len(sql) and char == \"\\\\\" and (in_single_quote or in_double_quote):\n             yield (i, char, False)\n"
+        },
+        "agentic_metrics": null,
+        "decision": null
+      }
+    ],
+    "pi_agent": "claude-code 2.1.337",
+    "dataset_release": "pilot-20-local1",
+    "repair_attempts": 0
+  }
+]

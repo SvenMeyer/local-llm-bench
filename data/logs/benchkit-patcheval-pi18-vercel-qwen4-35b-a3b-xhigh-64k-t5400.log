@@ -1,0 +1,35 @@
+BenchKit https://ai-gateway.vercel.sh/v1
+1 job · 1 model · 1 benchmark · 20 tasks
+[18:32:56] job 1/1 patcheval on alibaba/qwen4-35b-a3b via Pi agent · 20 tasks · 1 concurrent · all tasks
+[18:48:32]  ✓  1/20  PASS       sqlit-246  694.2s · 282 stream tok/s
+[19:37:19]  ✗  2/20  FAIL       sqlit-260  2710.3s · 392 stream tok/s
+[20:30:09]  ✗  3/20  FAIL       narwhals-3864  3067.9s · 420 stream tok/s
+[21:08:44]  ✓  4/20  PASS       city2graph-121  2090.5s · 378 stream tok/s
+[21:39:55]  ✓  5/20  PASS       json-repair-207  1802.2s · 376 stream tok/s
+[22:09:47]  ✓  6/20  PASS       json-repair-191  1726.3s · 334 stream tok/s
+[22:43:42]  ✓  7/20  PASS       json-repair-205  1969.9s · 307 stream tok/s
+[23:03:51]  ✓  8/20  PASS       click-3572  1170.0s · 280 stream tok/s
+[23:13:02]  ✓  9/20  PASS       click-3360  513.6s · 275 stream tok/s
+[23:37:44]  ✓ 10/20  PASS       click-2790  1438.5s · 308 stream tok/s
+[00:53:20]  ✓ 11/20  PASS       pypdf-3982  4445.5s · 500 stream tok/s
+[02:25:10]  ✓ 12/20  PASS       pypdf-3878  5422.3s · 288 stream tok/s
+[02:49:23]  ✓ 13/20  PASS       pypdf-3587  1376.2s · 311 stream tok/s
+[03:32:03]  ✓ 14/20  PASS       attrs-1575  2486.1s · 313 stream tok/s
+[03:58:45]  ✓ 15/20  PASS       typeguard-499  1527.6s · 307 stream tok/s
+[04:42:09]  ✓ 16/20  PASS       structlog-710  2537.9s · 357 stream tok/s
+[05:19:17]  ! 17/20  LENGTH LIMITpygments-2816  2146.2s · 370 stream tok/s
+[05:37:25]  ✓ 18/20  PASS       pygments-2828  1013.0s · 265 stream tok/s
+[05:55:29]  ✓ 19/20  PASS       tomlkit-440  1049.8s · 287 stream tok/s
+[06:03:44]  ✓ 20/20  PASS       tomlkit-542  461.2s · 277 stream tok/s
+[06:03:44] ✓ patcheval · alibaba/qwen4-35b-a3b · Pi agent   85.0%  PASS 17  FAIL 3  ERR 0  LOOP 0  20 tasks · 349.1 tok/s · 0 killed · 11h 30m
+Finished 1 job · 20 tasks · 11h 30m
+
+         ╷        ╷        ╷       ╷        ╷        ╷       ╷        ╷         
+         │        │ Benchm │       │        │        │       │    Avg │         
+ Model   │ Harne… │ ark    │ Score │ Pass/… │ Fail/… │ Tok/s │   Time │    Wall 
+╶────────┼────────┼────────┼───────┼────────┼────────┼───────┼────────┼────────╴
+ alibaba │ Pi     │ patche │ 85.0% │  17/20 │ 2/0/1… │ 349.1 │ 1982.… │    690m 
+ /qwen4- │ agent  │ val    │       │        │        │       │        │     48s 
+ 35b-a3b │        │        │       │        │        │       │        │         
+         ╵        ╵        ╵       ╵        ╵        ╵       ╵        ╵         
+Saved: results/2026-12-07_06-03-44

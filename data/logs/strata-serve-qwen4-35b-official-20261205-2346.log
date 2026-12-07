@@ -12,3 +12,20 @@ ready: http://127.0.0.1:8099/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/m
        open http://127.0.0.1:8099/ in a browser to chat; close this window to stop the model
 [strata] thinking limited to 3072 of max_tokens 4096 so the answer has room ("answer_room": false in the config turns this off)
 [strata] done: 16 tokens in 1 s (63.2 tok/s) (stop, cancel=False), expert cache 59.9% hit (+4.9% of the routed experts over PCIe)
+[strata] thinking limited to 9000 of max_tokens 12000 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking: 16 of budget 9000 (max 12000) tokens, 64.0 tok/s, 1 s
+[strata] thinking: 100 of budget 9000 (max 12000) tokens, 82.0 tok/s, 2 s
+[strata] done: 184 tokens in 3 s (82.1 tok/s) (stop, cancel=False), expert cache 72.3% hit (+0.5% of the routed experts over PCIe)
+[strata] thinking limited to 9000 of max_tokens 12000 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking: 75 of budget 9000 (max 12000) tokens, 78.8 tok/s, 1 s
+[strata] thinking: 155 of budget 9000 (max 12000) tokens, 78.5 tok/s, 2 s
+[strata] thinking: 228 of budget 9000 (max 12000) tokens, 76.3 tok/s, 3 s
+[strata] thinking: 314 of budget 9000 (max 12000) tokens, 78.6 tok/s, 4 s
+[strata] done: 335 tokens in 4 s (77.7 tok/s) (stop, cancel=False), expert cache 76.1% hit (+0.3% of the routed experts over PCIe)
+[strata] thinking limited to 9000 of max_tokens 12000 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking: 52 of budget 9000 (max 12000) tokens, 80.4 tok/s, 1 s
+[strata] thinking: 132 of budget 9000 (max 12000) tokens, 79.6 tok/s, 2 s
+[strata] done: 207 tokens in 3 s (78.8 tok/s) (stop, cancel=False), expert cache 75.3% hit (+0.3% of the routed experts over PCIe)
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped

@@ -17,6 +17,8 @@ NOTES = json.loads((Path(__file__).resolve().parent / "agent-eval-notes.json").r
 
 # label -> (model, engine / setup, memory footprint). Order = table order.
 ARMS: list[tuple[str, str, str, str]] = [
+    ("qwen4-35b-udq4kxl-strata-pr7790", "Qwen4-35B-A3B UD-Q4_K_XL", "Strata PR #7790 build (q4_35b), effort high, seed 1 only, 2026-12-05", "36 GB GGUF, RAM + 8 GB GPU"),
+    ("inkling2-sq10-max", "Inkling-2-Mini SQ-10", "Strata 0.2.21 strata-inkling 0.1.73, effort max, 64k, seed 1 only, 2026-12-06", "9.75 GiB .strata, RAM + 8 GB GPU"),
     ("strata0211-iq3xxs-noskip-prior15", "Qwen3.8-Flash-Next GSQ IQ3_XXS", "Strata 0.2.11 (engine 0.1.57)", "76 GB file, RAM + 8 GB GPU"),
     ("strata0211-ud31-iq3xxs-noskip-prior15", "Qwen3.8-Flash-Next Unsloth v3.1 UD-IQ3_XXS", "Strata 0.2.11 (engine 0.1.57)", "84 GB file, RAM + 8 GB GPU"),
     ("strata0211-iq3s-noskip-prior15", "Qwen3.8-Flash-Next GSQ IQ3_S", "Strata 0.2.11 (engine 0.1.57)", "84 GB file, RAM + 8 GB GPU"),
@@ -28,6 +30,8 @@ ARMS: list[tuple[str, str, str, str]] = [
     ("bonsai2-ada", "Ternary-Bonsai-2 27B PTQ1_0", "llama.cpp Ada-surgery runtime, 2026-10-28", "~7 GB, all on GPU"),
 ]
 SHORT = {
+    "qwen4-35b-udq4kxl-strata-pr7790": "Qwen4-35B · Strata (high)",
+    "inkling2-sq10-max": "Inkling-2-Mini · max",
     "strata0211-iq3xxs-noskip-prior15": "GSQ IQ3_XXS · Strata 0.2.11",
     "strata0211-ud31-iq3xxs-noskip-prior15": "Unsloth v3.1 UD-IQ3_XXS · Strata 0.2.11",
     "strata0211-iq3s-noskip-prior15": "GSQ IQ3_S · Strata 0.2.11",

@@ -1,0 +1,22 @@
+BenchKit http://localhost:8099/v1
+1 job · 1 model · 1 benchmark · 6 tasks
+[13:07:40] job 1/1 patcheval on qwen4-35b-a3b-udq4kxl-strata via Pi agent · 6 tasks · 1 concurrent · first 6
+[13:16:09]  ✓ 1/6  PASS       sqlit-246  159.7s · 52 stream tok/s
+[13:33:06]  ✗ 2/6  FAIL       sqlit-260  690.2s · 43 stream tok/s
+[13:50:30]  ✗ 3/6  FAIL       narwhals-3864  935.4s · 46 stream tok/s
+[14:04:59]  ✓ 4/6  PASS       city2graph-121  606.9s · 50 stream tok/s
+[14:33:32]  ✓ 5/6  PASS       json-repair-207  1639.0s · 42 stream tok/s
+[14:41:08]  ✓ 6/6  PASS       json-repair-191  384.6s · 42 stream tok/s
+[14:41:08] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent   66.7%  PASS 4  FAIL 2  ERR 0  LOOP 0  6 tasks · 44.3 tok/s · 0 killed · 1h 33m
+Finished 1 job · 6 tasks · 1h 33m
+
+         ╷        ╷        ╷       ╷        ╷        ╷       ╷        ╷         
+         │        │ Benchm │       │        │        │       │    Avg │         
+ Model   │ Harne… │ ark    │ Score │ Pass/… │ Fail/… │ Tok/s │   Time │    Wall 
+╶────────┼────────┼────────┼───────┼────────┼────────┼───────┼────────┼────────╴
+ qwen4-3 │ Pi     │ patche │ 66.7% │    4/6 │ 2/0/0… │  44.3 │ 736.0s │ 93m 28s 
+ 5b-a3b- │ agent  │ val    │       │        │        │       │        │         
+ udq4kxl │        │        │       │        │        │       │        │         
+ -strata │        │        │       │        │        │       │        │         
+         ╵        ╵        ╵       ╵        ╵        ╵       ╵        ╵         
+Saved: results/2026-12-06_14-41-08

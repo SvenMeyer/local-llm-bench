@@ -1,0 +1,11 @@
+[inkling2-sq10-max] p1  OK   got=4001 want=4001 tokens=665   62.9s 10.6 t/s finish=stop
+[inkling2-sq10-max] p2  OK   got=954 want=954 tokens=1167   70.5s 16.6 t/s finish=stop
+[inkling2-sq10-max] p3  OK   got=8502 want=8502 tokens=11817  811.3s 14.6 t/s finish=stop
+[inkling2-sq10-max] p4  OK   got=38 want=38 tokens=1062   53.8s 19.7 t/s finish=stop
+[inkling2-sq10-max] p5  OK   got=174195 want=174195 tokens=1601  127.8s 12.5 t/s finish=stop
+[inkling2-sq10-max] p6  OK   got=8120 want=8120 tokens=1877  109.8s 17.1 t/s finish=stop
+[inkling2-sq10-max] p7  OK   got=68 want=68 tokens=598   56.8s 10.5 t/s finish=stop
+[inkling2-sq10-max] p8  FAIL got=None want=756 tokens=3217  210.7s 15.3 t/s finish=length
+[inkling2-sq10-max] p9  OK   got=115 want=115 tokens=1334   83.9s 15.9 t/s finish=stop
+[inkling2-sq10-max] p10 OK   got=802 want=802 tokens=611   65.0s 9.4 t/s finish=stop
+[inkling2-sq10-max] TOTAL 9/10 correct, 23949 tokens, 27.5 min

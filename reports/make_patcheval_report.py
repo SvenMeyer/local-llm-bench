@@ -17,7 +17,7 @@ import agent_eval_section as AE
 HERE = Path(__file__).resolve().parent
 D = json.loads((HERE / "patcheval-data.json").read_text())
 ORDER: list[str] = D["_order"]
-DATE = "2026-11-08"  # last PatchEval update; the file name keeps its first date (STEM)
+DATE = "2026-12-06"  # last PatchEval update; the file name keeps its first date (STEM)
 STEM = "2026-11-02_PatchEval_Report_local-vs-hosted"
 
 # Arms, their order (= ranking), labels, cost and status come from patcheval-arms.json
@@ -28,12 +28,13 @@ COST = {k: D[k]["cost"] for k in ARMS if D[k].get("cost")}
 LOCAL_COST = "no API cost; ~9-10 h of the laptop at full load"
 STATUS = {k: D[k]["status"] for k in ARMS if D[k].get("status")}
 CAP16 = 16384
-SYM = {"pass": "✓", "fail": "✗", "timeout": "⏱", "length_exceeded": "L", "harness_error": "E"}
+SYM = {"pass": "✓", "fail": "✗", "timeout": "⏱", "length_exceeded": "L", "harness_error": "E", "loop_killed": "↻"}
 WORD = {
     "pass": "pass",
     "fail": "fail",
     "timeout": "timeout",
     "length_exceeded": "length limit",
+    "loop_killed": "loop killed",
     "harness_error": "harness error",
 }
 
@@ -155,97 +156,93 @@ def overview_rows() -> list[list[str]]:
 
 
 TAKEAWAYS = [
-    "**DeepSeek V4.1 Flash through pi is the clear winner: 17/20 (85%)**, two more than the best "
-    "local model, in **1.5 h instead of ~9 h**, for **about $1** for the whole suite. Median task: "
-    "2.5 min; local models typically run up to the 30-min limit.",
-    "**Best local: Qwen3.8-Flash-Next on Strata, IQ3_XXS and IQ3_S both 15/20.** UD-IQ4_XS (14/20) "
-    "buys nothing for its size. Ornith-1.5 122B and Bonsai 2 27B: 10/20.",
-    "**Unsloth Dynamic v3.1 UD-IQ4_XS (2026-11-08): 12/20**, three below GSQ IQ3_XXS / IQ3_S, two below the "
-    "old UD-IQ4_XS, so Unsloth's \"+10-15% accuracy\" claim does not show here. It decodes at only ~15 tok/s, "
-    "so 13 of 20 tasks ran into the 30-min limit (7 timeouts, 6 passes at the deadline). It timed out on "
-    "`json-repair-205` and `structlog-710`, which every other full run passed. It also used fewer output "
-    "tokens per task (~21k vs ~31k for IQ3_XXS).",
+    "**Claude Opus 5.5 through Claude Code (effort high) leads: 18/20**, 43 min of agent time for all 20 tasks (1.2 h wall with image builds), "
+    "on the Claude subscription (no window freeze). Misses: `pygments-2816` (disputed, every run fails it) and "
+    "`narwhals-3864`, where it fixed `maybe_set_index` (the issue's question 3) instead of `nw.concat` itself "
+    "(see *Why some tasks fail*). It runs a different agent (Claude Code, not pi), so this ranks model + harness together.",
+    "**Best local: Qwen4-35B-A3B UD-Q4_K_XL on Strata, 17/20** at both **high** (2026-12-05, PR #7790 build, pi 0.84.2, "
+    "4.7 h) and **xhigh** (2026-12-06, official engine 0.1.74, pi 1.8.0, ~8 h): the same score as hosted DeepSeek V4.1 "
+    "Flash. xhigh nearly doubles the agent time (439 vs 243 min); 4 of its 17 passes were fixes already in place at the "
+    "30-min deadline, and all 3 misses were timeouts (`city2graph-121`, `pypdf-3982`, `pygments-2816`).",
+    "**Thinking level on tasks 1-6 (Qwen4, pi 1.8.0): xhigh 5/6 in 159 min, high 4/6 in 74 min, low 5/6 in 62 min, "
+    "off 3/6 in 102 min.** Off is clearly worse and not even faster (many tiny tool rounds, 0 reasoning tokens). xhigh "
+    "costs about 2x the time for no visible gain. Low vs high is within noise (high scored 5/6 on 2026-12-05).",
+    "**Inkling-2-Mini SQ-10 (effort max, 64k ctx): 1/6 on tasks 1-6**, although it passed the quick gates (agent suite "
+    "7/8, reasoning probe 9/10): two loop kills and three timeouts at ~10-11 tok/s. The 2026-11-24 drop now has numbers.",
+    "**DeepSeek V4.1 Flash through pi: 17/20 in 1.5 h for about $1** (2026-11-01, pi 0.84.2): still the fastest and "
+    "cheapest per pass. The OpenRouter key on this box has since expired, so it was not re-run on pi 1.8.0.",
+    "**Hosted Qwen4-35B-A3B (full weights on Alibaba via Vercel, xhigh, pi 1.8.0): 17/20 for $1.32**, the same score as the local UD-Q4_K_XL quant: the quant costs no score here. The two differ on four tasks in both directions (hosted lost `sqlit-260` and `narwhals-3864`, won `city2graph-121` and `pypdf-3982`). Its 11.5 h wall time is 61% waiting on the free tier's 5 requests/min limit (1,732 calls at ~350 tok/s; 5400 s per task).",
+    "**Qwen3.8-Flash-Next** (GSQ IQ3_XXS / IQ3_S 15/20 in ~9 h) is dominated by Qwen4. Unsloth Dynamic v3.1 UD-IQ4_XS: "
+    "12/20. Ornith-1.5 122B and Bonsai 2 27B: 10/20. MiniMax M3.1 Flash was dropped after 6 tasks (3/6, $5 Vercel credit).",
     "**Scores include one re-graded task**: `pygments-2828`'s hidden test was flawed (BenchKit issue #89); "
-    "every saved patch passes the fixed test, so each full run gains one pass (original scores shown as "
-    "\"orig.\"; re-graded cells marked *). A live re-run on the fixed test confirmed it for pi + DeepSeek.",
-    "**MiniMax M3.1 Flash was dropped after 6 of 20 tasks** (3/6 with pi, 3/6 with mcode): it burned "
-    "the $5 Vercel credit in ~15 task runs (≈ $0.33/task, ~7x DeepSeek per task) and needed the full "
-    "30 minutes on most tasks. On the same 6 tasks DeepSeek scored 5/6.",
-    "**pi vs mcode on the same model** (MiniMax): equal score (3/6) and no clear token or speed "
-    "difference. On the two tasks with complete counts mcode used 8-22% fewer output tokens; both "
-    "agents ran into the 30-min limit on 4 of 6 tasks.",
+    "every saved patch passes the fixed test, so each earlier full run gains one pass (original scores shown as "
+    "\"orig.\"; re-graded cells marked *). Runs from 2026-11-08 on use the fixed dataset, so their pass is live.",
 ]
 
 FAIRNESS = [
-    "The **output cap differs**: local runs used pi's default 16,384 tokens per reply, the hosted runs "
-    "64k. DeepSeek's replies average ~580 tokens (task maximum of the average: 928), so a 16k cap would "
-    "almost certainly not have changed its score; strictly provable are 4 passes whose whole task "
-    "stayed under 16k output (per-reply counts were added after this run).",
-    "The **think level differs by design**: hosted runs at the highest level the provider offers "
-    "(`max`); local runs at their runtime's default (thinking on). BenchKit's pi entry sends no "
-    "reasoning setting, so the local servers chose.",
-    "**Speed is not hardware-equal**: hosted tok/s depends on which upstream provider the gateway "
-    "picked (OpenRouter served DeepSeek from Sail Research and InferenceNet at different times; Vercel "
-    "served MiniMax from Fireworks or MiniMax). Local tok/s is one laptop (RTX 4070 Laptop 8 GB, "
-    "i7-13700H, 125 GB RAM).",
-    "**pi version**: BenchKit v0.2.0 pins pi **0.84.2** (2026-08-14) in the sandbox, for every "
-    "run here; the pi on this machine is 1.4.0 (2026-10-21). Scores reflect the older agent.",
-    "**The v3.1 run used a newer engine**: Strata 0.2.11 (engine 0.1.57) with DFlash2 drafting, where the "
-    "other local Qwen3.8 runs used 0.2.7 with MTP. Same-quant speed on the agent suite is equal on both. It ran on "
-    "the fixed dataset (`pilot-20-local1`), so its `pygments-2828` pass is live, not re-graded.",
-    "**Passing at the deadline**: PatchEval grades the workspace even when the agent is stopped at "
-    "30 min, so many local and MiniMax passes are fixes that were already in place when time ran out.",
+    "**Two pi versions**: runs up to 2026-12-05 used pi **0.84.2** (BenchKit's pin); the 2026-12-06 runs use pi "
+    "**1.8.0** (pin raised locally). pi 1.8 sends the thinking level with every request, so the 2026-12-06 local runs "
+    "set it explicitly (xhigh / high / low / off; Inkling max); older local runs used the server default.",
+    "**Claude Opus 5.5 runs a different agent**: the Claude Code CLI 2.1.337 inside the same podman sandbox with the same "
+    "grading and limits, web tools disabled, login added by a host proxy (`claude-auth-proxy.py`). Its score is model + "
+    "harness, not a like-for-like model comparison with the pi runs.",
+    "The **output cap differs**: local runs up to 2026-12-05 used pi's default 16,384 tokens per reply, the 2026-12-06 local "
+    "runs 32,768 (xhigh thinks longer), hosted pi runs 64k, Claude Code its own default.",
+    "**Passing at the deadline**: PatchEval grades the workspace even when the agent is stopped at 30 min, so many local "
+    "passes are fixes that were already in place when time ran out (Qwen4 xhigh: 4 of 17).",
+    "**2026-12-06 local runs were not on a fresh boot** (CPU 64-100 C during runs), and from 00:28 to 16:12 the agent "
+    "sandboxes (tools, test runs, graders) were pinned to the E-cores 12-19. That slowed test-heavy tasks for the xhigh, "
+    "Inkling, high and low runs (not the off run), and may have cost some of the deadline timeouts.",
+    "**Speed is not hardware-equal**: hosted tok/s depends on the provider the gateway picked; local tok/s is one laptop "
+    "(RTX 4070 Laptop 8 GB, i7-13700H, 125 GB RAM).",
+    "**6-task subsets are noisy**: one task is 17 points, and the same setting (Qwen4 high) scored 5/6 and 4/6 a day apart. "
+    "Read the tasks 1-6 table for large gaps (off, Inkling) and for time, not for one-task differences.",
 ]
 
 FAILURES = [
-    ("pygments-2828 (nobody passed): benchmark flaw",
+    ("pygments-2828 (re-graded): benchmark flaw",
      "The hidden test is a golden file of exact token types and expects each slice `:` in "
      "`numbers[1::2]` as `Operator`. But the task's own `jsonnet.py` marks every `:` as `Punctuation` "
-     "(lines 98, 155) and its operator rule has no `:`; the upstream fix added it. Four models followed "
-     "the file's convention (`Punctuation`), two emitted `::` as one `Punctuation` token: all six failed "
-     "on a choice nothing pointed to. Reported upstream: https://github.com/DogukanUrker/BenchKit/issues/89. "
-     "Fixed locally in dataset `pilot-20-local1` (accepts `Operator` or `Punctuation`); the v3.1 UD-IQ4_XS run used "
-     "the fixed test and passed it. All six saved patches "
-     "pass the fixed test, so this report re-grades them as passes (`reports/patcheval-regrades.json`); the "
-     "raw BenchKit results keep the original fails."),
-    ("pygments-2816 (nobody passed)",
-     "Disputed (checked against upstream 2026-12-05). DeepSeek, Qwen4 and Qwen3.8 all lexed JSX element text as "
-     "plain `Text` (`\"I'm the Block view component!\" Text`), which removes the `Error` token; that changes two "
-     "existing golden files (`general.jsx`, `test_aria_attribute.txt`). DeepSeek and Qwen4 saw both failures, "
-     "regenerated the golden files on purpose and said so, but PatchEval discards test-file edits. Upstream's fix "
-     "(pygments PR #3214) is a 2-line fallback that keeps the old tokens (`'I' Name.Other, \"'\" Text, 'm' Name.Other`), "
-     "and the hidden test is that exact output: the task accepts only the minimal fix, not a disclosed behaviour change. "
-     "Kept as a fail (every model fails it). Reported upstream: https://github.com/DogukanUrker/BenchKit/issues/93."),
-    ("sqlit-260 (3 of 9 passed: IQ3_XXS, UD-IQ4_XS, mcode+MiniMax)",
-     "Not random. The issue asks to drop the trailing `;` that breaks `ALTER SESSION`. The hidden tests "
-     "also require keeping `;` where PL/SQL needs it (`BEGIN … END;`, `DECLARE`, `CREATE … PROCEDURE`, "
-     "comments). Every failing model, DeepSeek included, stripped `;` everywhere; the passes knew the "
-     "Oracle rule without being told."),
-    ("typeguard-499 (DeepSeek failed; Qwen3.8 IQ3_XXS, IQ3_S and UD-IQ4_XS v3.1 passed)",
-     "DeepSeek fixed exactly the reported repro in 3 min: it accepts a protocol member when the class "
-     "*annotates* it (true in the issue, where the class inherits the protocol). The hidden test uses a "
-     "class that only sets `self.foo` in `__init__`, with no annotation. IQ3_XXS spent 30 min and also "
-     "detected attributes assigned on `self` (`__static_attributes__`, bytecode on older Pythons)."),
+     "(lines 98, 155) and its operator rule has no `:`; the upstream fix added it. Reported upstream: "
+     "https://github.com/DogukanUrker/BenchKit/issues/89. Fixed locally in dataset `pilot-20-local1` (accepts "
+     "`Operator` or `Punctuation`); earlier saved patches pass the fixed test and are re-graded "
+     "(`reports/patcheval-regrades.json`)."),
+    ("pygments-2816 (nobody passed, Claude included)",
+     "Disputed (checked against upstream 2026-12-05). Models lex JSX element text as plain `Text`, which removes the "
+     "`Error` token and changes two existing golden files; DeepSeek and Qwen4 regenerated them on purpose and said so, "
+     "but PatchEval discards test-file edits. Upstream's fix (pygments PR #3214) is a 2-line fallback that keeps the old "
+     "tokens, and the hidden test is that exact output. Kept as a fail. Reported: "
+     "https://github.com/DogukanUrker/BenchKit/issues/93."),
+    ("narwhals-3864 (Claude Opus 5.5 failed in 2.7 min)",
+     "The issue is a question (\"`nw.concat(how='horizontal')` on pandas aligns by index labels - how would you approach "
+     "this?\") with three sub-questions. Upstream changed `nw.concat`: pandas frames now align positionally and keep the "
+     "left frame's index; the hidden test calls `nw.concat` and checks index `[10, 20, 30]`. Claude answered question 3 "
+     "instead: it made `maybe_set_index` accept `maybe_get_index`'s output (a pandas `Index` was read as column "
+     "names), with tests, so the reporter's workaround becomes a one-liner, and left `nw.concat` unchanged "
+     "(fail-to-pass exit 1, regression exit 0). A fair fail: a scope choice on a question-style issue, not broken code. "
+     "DeepSeek and Qwen4 at low and xhigh changed `concat` and passed."),
+    ("sqlit-260",
+     "The issue asks to drop the trailing `;` that breaks `ALTER SESSION`. The hidden tests also require keeping "
+     "`;` where PL/SQL needs it (`BEGIN … END;`, `DECLARE`, `CREATE … PROCEDURE`, comments). Failing runs "
+     "stripped `;` everywhere. 2026-12-06: Claude and Qwen4 xhigh passed; Qwen4 high, low and off failed."),
+    ("typeguard-499",
+     "The hidden test uses a class that only sets `self.foo` in `__init__`, with no annotation; fixing just the "
+     "reported repro (annotated members) fails it. DeepSeek and Qwen4 high failed; Qwen3.8 IQ3_XXS / IQ3_S, Qwen4 xhigh "
+     "(at the deadline) and Claude Opus 5.5 (1.5 min) passed."),
     ("Pattern",
-     "DeepSeek's fails are fast (2-4 min) and narrow: it stops once the reported example works. The "
-     "local models use the full 30 min and sometimes generalise further, which is how they win "
-     "typeguard-499; more often the time runs out (timeouts)."),
+     "Fast agents (DeepSeek, Claude) fail fast and narrow: they stop once the reported example works. Local models use "
+     "the full 30 min and sometimes generalise further; more often the time runs out."),
 ]
 
 OTHER_RUNS = [
-    "**pygments-2828 re-run on the fixed test** (`pilot-20-local1`, 2026-11-02, DeepSeek V4.1 Flash 1017, think "
-    "max, 64k): **pi PASS** (2.0 min, $0.058, provider Cohere). **mcode FAIL** (1.9 min, $0.034, Cohere/Relace), "
-    "but not for a mistake. Both agents found that the number pattern `(.[0-9])?` has an unescaped `.` "
-    "(it lexes `1:8` in `[1:8:2]` as a number; still present in Pygments 2.21.0) and escaped it. mcode also let "
-    "fractions have several digits (`2.25` as one token), said so in its answer, added slice tests, updated the one "
-    "affected expected-output file and ran the full suite (5,307 passed). PatchEval discards agent edits to test "
-    "files, so the changed output counted as a regression. The score cannot tell a disclosed, deliberate "
-    "improvement from a regression; it rewards minimal fixes.",
+    "**Inkling-2-Mini SQ-10 gates (2026-12-06, effort max, 64k)**: agent suite 7/8 (t7-calc timeout after 47 min), "
+    "reasoning probe 9/10 (23.9k tokens, 27.5 min), trace 11-23 t/s. Two plain prompts returned Strata's "
+    "\"[No answer: …]\" instead of a number.",
+    "**Qwen4 xhigh ceiling (2026-12-07, 3600 s per task)**: the three tasks the 20-task xhigh run lost to the 30-min limit, rerun with 60 min and no E-core pinning: `city2graph-121` **PASS** (29.9 min, so it would have fit without the pinning), `pypdf-3982` **PASS** (52 min), `pygments-2816` FAIL (disputed; every model fails it). With enough time Qwen4 at xhigh reaches **19/20**, one more than Claude Opus 5.5 and the best possible short of the disputed task.",
+    "**pygments-2828 re-run on the fixed test** (2026-11-02, DeepSeek V4.1 Flash): pi PASS; mcode FAIL for a disclosed, "
+    "deliberate improvement (multi-digit fractions) that changed an expected-output file. The score rewards minimal fixes.",
     "Bonsai 2 27B with thinking **off**: stopped after 3 tasks (1/3), same per-task results as thinking on.",
-    "MiniMax M3.1 Flash, pi, **16k cap, default thinking** (smoke test, 1 task): FAIL on `sqlit-246` "
-    "(one reply hit the 16k limit). With 64k and `max` the same task passed.",
-    "Two MiniMax runs were stopped and resumed at task boundaries (no task run twice); mcode's "
-    "`city2graph-121` first hit a full disk (harness error, excluded) and was re-run (fail).",
+    "Two MiniMax runs were stopped and resumed at task boundaries (no task run twice).",
 ]
 
 
@@ -282,7 +279,7 @@ def detail(k: str) -> list[tuple[str, str]]:
             ("Measured API cost (from the gateway)", f"${s['measured_cost']:.3f} over {s['requests']} requests "
              f"({s['call_tasks']} tasks)"),
             ("Median time to first token / decode speed",
-             f"{s['ttft_median']:.1f} s / " + (f"{s['decode_median']:.0f} tok/s" if s["decode_median"] else "n/a")),
+             (f"{s['ttft_median']:.1f} s / " if s["ttft_median"] is not None else "n/a / ") + (f"{s['decode_median']:.0f} tok/s" if s["decode_median"] else "n/a")),
         ]
     rows += [
         ("Raw results", ", ".join(f"results/{d}" for d in a["dirs"])),
@@ -297,14 +294,15 @@ def detail(k: str) -> list[tuple[str, str]]:
 
 
 SETUP = [
-    ("Benchmark", "BenchKit v0.2.0 PatchEval, frozen release pilot-20: 20 real bug fixes from 12 Python "
-     "projects, graded by hidden tests"),
-    ("Agent sandbox", "fresh Docker container per task, /workspace only, no network except a restricted "
-     "inference proxy"),
+    ("Benchmark", "BenchKit v0.2.0 PatchEval, frozen release pilot-20 (fixed copy pilot-20-local1 from 2026-11-08): "
+     "20 real bug fixes from 12 Python projects, graded by hidden tests"),
+    ("Agent sandbox", "fresh container per task (Docker until 2026-11-11, rootless podman since), /workspace only, no "
+     "network except a restricted inference proxy"),
     ("Limits", "30 min (1800 s) per task, one task at a time, no repair attempts"),
-    ("pi", "stock pi coding agent 0.84.2, tools read / bash / edit / write"),
-    ("mcode", "MiniMax Code 0.7.2 (our OpenRouter fork, as run by `mcode-or`), its own tools and prompt, "
-     "`mcode exec --effort max`, run inside the same sandbox"),
+    ("pi", "stock pi coding agent, 0.84.2 up to 2026-12-05 and 1.8.0 from 2026-12-06; tools read / bash / edit / write"),
+    ("Claude Code", "CLI 2.1.337 (`BENCHKIT_AGENT=claude`, local addition), `-p --effort high --model claude-opus-5-5`, "
+     "WebSearch/WebFetch disabled, run inside the same sandbox"),
+    ("mcode", "MiniMax Code 0.7.2 (our OpenRouter fork), `mcode exec --effort max`, run inside the same sandbox"),
 ]
 
 
@@ -318,10 +316,11 @@ def md_table(header: list[str], rows: list[list[str]]) -> str:
 
 def build_md() -> str:
     p = [f"# Local vs hosted models: PatchEval and agent suite\n\n*PatchEval {DATE} · BenchKit PatchEval (20 real Python bug fixes) "
-         "through the pi and mcode coding agents; agent-suite update below*\n", AE.md(md_table), "## PatchEval overview\n"]
+         "through the pi, mcode and Claude Code agents; agent-suite update below*\n", "## PatchEval overview\n"]
     p += [f"- {t}" for t in TAKEAWAYS]
     p.append("\n" + md_table(OVERVIEW_COLS, overview_rows()))
-    p.append("\n\\* stopped after 6 of 20 tasks; not ranked. Cost of local runs: electricity only.\n")
+    p.append("\n\\* stopped after 6 of 20 tasks, or run on tasks 1-6 only (thinking sweep, Inkling); not ranked. "
+             "Cost of local runs: electricity only.\n")
     p.append("### Same 6 tasks, all arms\n")
     first6 = ORDER[:6]
     rows = []
@@ -331,6 +330,7 @@ def build_md() -> str:
     p.append(md_table(["Harness", "Model", "Think level", "Tasks 1-6"], rows))
     p.append("\n### Read this before comparing\n")
     p += [f"- {t}" for t in FAIRNESS]
+    p.append("\n" + AE.md(md_table))
     p.append("\n## Details\n\n### Setup (all runs)\n")
     p.append(md_table(["", ""], [[a, b] for a, b in SETUP]))
     p.append("\n### Per task\n\n✓ pass · ✗ fail · ⏱ timeout (30 min) · L reply hit the output cap · — not run. "
@@ -418,14 +418,13 @@ def build_html() -> str:
          "<title>Local Model Comparison</title><style>", CSS, "</style></head><body><main>",
          "<h1>Local vs hosted models: PatchEval and agent suite</h1>",
          f"<p class='sub'>PatchEval {DATE} · BenchKit PatchEval (20 real Python bug fixes, hidden-test grading) through "
-         "the pi and mcode coding agents; agent-suite update first</p>",
-         AE.htm(md_inline), "<h2>PatchEval overview</h2><div class='cards'>"]
-    best_local = S["iq3xxs"]
+         "the pi, mcode and Claude Code agents; agent-suite update below</p>",
+         "<h2>PatchEval overview</h2><div class='cards'>"]
     cards = [
-        (f"{S['deepseek']['passed']}/20", "DeepSeek V4.1 Flash · pi · think max (incl. 1 re-graded)"),
-        (f"{best_local['passed']}/20", "best local: Qwen3.8 IQ3_XXS / IQ3_S on Strata (incl. 1 re-graded)"),
-        (f"{S['deepseek']['total_h']:.1f} h vs ~9 h", "hosted vs local wall clock, 20 tasks"),
-        ("≈ $1 vs ≈ $7", "DeepSeek vs MiniMax per 20 tasks (API)"),
+        (f"{S['claude55']['passed']}/20", "Claude Opus 5.5 · Claude Code · effort high (2026-12-06)"),
+        (f"{S['q4strata']['passed']}/20", "best local: Qwen4-35B-A3B on Strata, high and xhigh alike"),
+        (f"{S['deepseek']['passed']}/20 · {S['deepseek']['total_h']:.1f} h", "DeepSeek V4.1 Flash · pi · about $1 (incl. 1 re-graded)"),
+        ("5 / 4 / 5 / 3 of 6", "Qwen4 tasks 1-6 at xhigh / high / low / off (pi 1.8)"),
     ]
     o += [f"<div class='card'><b>{h(a)}</b><span>{h(b)}</span></div>" for a, b in cards]
     o.append("</div><ul>" + "".join(f"<li>{md_inline(t)}</li>" for t in TAKEAWAYS) + "</ul>")
@@ -442,7 +441,7 @@ def build_html() -> str:
             else:
                 tds.append(f"<td>{h(c)}</td>")
         o.append(f"<tr class='{cls}'>" + "".join(tds) + "</tr>")
-    o.append("</tbody></table></div><p class='legend'>* stopped after 6 of 20 tasks (Vercel credit used up); "
+    o.append("</tbody></table></div><p class='legend'>* stopped after 6 of 20 tasks (Vercel credit used up) or run on tasks 1-6 only; "
              "not ranked. Local runs: no API cost.</p>")
     o.append("<h3>Same 6 tasks, all arms</h3><div class='scroll'><table><thead><tr><th>Harness</th><th>Model</th>"
              "<th>Think level</th><th>Tasks 1-6</th></tr></thead><tbody>")
@@ -452,6 +451,7 @@ def build_html() -> str:
                  f"<td class='num score'>{n}/6</td></tr>")
     o.append("</tbody></table></div>")
     o.append("<h3>Read this before comparing</h3><ul>" + "".join(f"<li>{md_inline(t)}</li>" for t in FAIRNESS) + "</ul>")
+    o.append(AE.htm(md_inline))
     o.append("<h2>Details</h2><h3>Setup (all runs)</h3><div class='scroll'><table class='kv'><tbody>"
              + "".join(f"<tr><td>{h(a)}</td><td>{md_inline(b)}</td></tr>" for a, b in SETUP) + "</tbody></table></div>")
     o.append("<h3>Per task</h3><p class='legend'>✓ pass · ✗ fail · ⏱ timeout (30 min) · L reply hit the output "

@@ -1,0 +1,35 @@
+    Checking the engine for Inkling-2-Mini…
+    Downloading the engine for Inkling-2-Mini 0.1.73 (467 MB)
+    Unpacking 0.1.73 linux-x86_64-cuda-cuda13
+    Checking the package signature and every file
+    Test-starting the engine for Inkling-2-Mini 0.1.73
+    Engine for Inkling-2-Mini updated from 0.1.67 to 0.1.73.
+    Engine for Inkling-2-Mini 0.1.73 (cuda) is installed.
+    Preparing Inkling-2-Mini SQ-10 from your model files…
+    Getting your model ready
+    Checking your computer
+    Getting the helper packages ready
+    Checking the engine for this PC
+    Getting the model files
+    The model files are on this computer; checking them
+    Saving the model's settings
+    Inkling-2-Mini SQ-10 is ready.
+    Writing this launch's settings…
+[!] --kv int8 is not a memory format of Inkling-2-Mini (it takes fp16, fp8, k8v8, k8v4), so the engine's own default is used.
+    Settings are saved.
+    Measuring whether drafting makes this model faster on this computer (two short runs; once for this setup)…
+    Starting the engine and loading the model. The first start can take a few minutes.
+    The model is loaded and answering.
+    Drafting off: a 128-token probe on this card measured 0.96x with drafting (code 0.96x, chat 0.97x) (plain decoding 25 tok/s); it needs 1.10x.
+    Ready: http://127.0.0.1:8099
+    Strata is serving.
+
+Strata is serving.
+  This computer  http://127.0.0.1:8099/v1
+  Anthropic apps http://127.0.0.1:8099   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     /home/sum/.local/state/strata/launch/sq-10-64k.engine.log   (follow it: strata logs --follow)
+[!] --kv int8 is not a memory format of Inkling-2-Mini (it takes fp16, fp8, k8v8, k8v4), so the engine's own default is used.
+[!] Drafting off: a 128-token probe on this card measured 0.96x with drafting (code 0.96x, chat 0.97x) (plain decoding 25 tok/s); it needs 1.10x.
+  Watch it:    strata monitor --url http://127.0.0.1:8099
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.
