@@ -1,0 +1,2 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+path=/home/sum/.cache/lm-studio/models/hub/models--unsloth--medgemma-2-E4B-it-GGUF/snapshots/2b6419abdd5464520b48c3e62415c9f18e5dd2c2

@@ -21,7 +21,7 @@ Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-
 
 **MedGemma-2 26B-A4B** (`profiles/medgemma2-26b-a4b.json`)
 - 64k context, q8_0 KV, `-np 1` (the default 4 slots runs out of VRAM), all layers on GPU, **24 of 30 expert layers on CPU**
-- MTP drafter from base Gemma 4 (`mtp-gemma-4-26B-A4B-it-Q8_0.gguf`), 4 tokens per step, ~50% accepted (+14%)
+- MTP drafter from base Gemma 4 (`mtp-gemma-4-26B-A4B-it-Q8_0.gguf`), **2 tokens per step**: +15% at Studio sampling (temp 1.0, 31 vs 27 t/s; n-max 4 only ties). In Studio itself: 27.4 (n-max 4) -> 33.4 t/s (n-max 2)
 - `--logit-bias 1-10` (penalise `<eos>`): stops empty replies on follow-up turns with thinking on (Studio default).
 - Vision off. Without the drafter: `-ncmoe 22`, ~29 t/s. MoE cache gave nothing. Report: `2026-12-07_benchmark_medgemma2-26b-a4b.md`
 

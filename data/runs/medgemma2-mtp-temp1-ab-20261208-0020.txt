@@ -1,0 +1,32 @@
+MedGemma-2 26B-A4B, Studio sampling (thinking on, temp 1.0, top_k 64, top_p 0.95), 1024 tok x 4 prompts x 2 rounds per arm
+arm       tg mean  median    min    max  tokens  draft acc  braked GPU max C
+nodraft     20.85   26.47   13.9   27.8    8192          -     27%        71
+mtp4        20.56   19.12   16.4   28.4    8192       0.45     38%        67 (-1.4%)
+mtp2        23.09   24.92   17.5   32.1    8192       0.59     32%        67 (+10.8%)
+
+per run (arm, round order):
+  nodraft  p0   26.9 t/s  1024 tok
+  nodraft  p1   27.4 t/s  1024 tok
+  nodraft  p2   27.1 t/s  1024 tok
+  nodraft  p3   26.1 t/s  1024 tok
+  mtp4     p0   18.4 t/s  1024 tok  acc 642/1523
+  mtp4     p1   26.5 t/s  1024 tok  acc 648/1498
+  mtp4     p2   19.0 t/s  1024 tok  acc 671/1407
+  mtp4     p3   25.6 t/s  1024 tok  acc 665/1432
+  mtp2     p0   32.1 t/s  1024 tok  acc 555/935
+  mtp2     p1   17.5 t/s  1024 tok  acc 532/981
+  mtp2     p2   31.4 t/s  1024 tok  acc 568/909
+  mtp2     p3   17.9 t/s  1024 tok  acc 560/924
+  mtp2     p0   20.0 t/s  1024 tok  acc 555/935
+  mtp2     p1   29.9 t/s  1024 tok  acc 532/981
+  mtp2     p2   18.4 t/s  1024 tok  acc 568/909
+  mtp2     p3   30.7 t/s  1024 tok  acc 560/924
+  mtp4     p0   19.3 t/s  1024 tok  acc 642/1523
+  mtp4     p1   16.4 t/s  1024 tok  acc 648/1498
+  mtp4     p2   17.4 t/s  1024 tok  acc 671/1407
+  mtp4     p3   28.4 t/s  1024 tok  acc 665/1432
+  nodraft  p0   17.4 t/s  1024 tok
+  nodraft  p1   14.4 t/s  1024 tok
+  nodraft  p2   27.8 t/s  1024 tok
+  nodraft  p3   13.9 t/s  1024 tok
+# done Tue 08 Dec 2026 00:40:53 AEDT

@@ -52,3 +52,20 @@ Scripts: `medgemma2-eosban-check.sh`, `medgemma2-first-token-rates.sh`.
 ## MTP at Studio sampling (temp 1.0) - `medgemma2-eosban-and-spec-temp.sh`
 nodraft temp 0: 27.7 t/s; mtp temp 0: 32.2 (acc 0.52). temp 1.0 runs were hit by the XPS firmware brake (GPU 210 MHz / 13 W for ~50 s
 every ~1.5 min, see power logs): unbraked runs nodraft ~26, mtp 26-30 (acc 0.45). Drafter still helps at temp 1, less than at temp 0.
+
+## MTP draft length at Studio sampling - `medgemma2-mtp-temp1-ab.sh` (2026-12-08, started cool: GPU 45 C, CPU 55 C)
+Thinking on, temp 1.0 / top-k 64 / top-p 0.95, 4 medical prompts x 1024 tokens, arms in order ABC CBA, 1 s GPU sampler.
+The firmware brake (SM 210 MHz) still hit ~30% of samples from the 2nd arm on, so only runs with <5% braked samples count:
+
+| arm | unbraked runs | decode t/s | draft acceptance |
+|---|---|---|---|
+| no drafter | 5 | 27.0 | - |
+| MTP n-max 4 (old profile) | 1 (+2 at 16-24% braked: 25.6, 28.4) | ~26.5 | 0.45 |
+| **MTP n-max 2** | 4 (all prompts) | **31.0 (+15%)** | 0.59 |
+
+At temp 1.0 acceptance falls off fast per draft position (0.67, 0.47, 0.33, 0.23 in Studio's own log), so drafts 3-4 are
+mostly wasted work; n-max 4 only ties no drafter. **Profile switched to n-max 2.** Same seeds give identical outputs per arm
+(acceptance identical across rounds), so the speed spread is the brake. Raw: medgemma2-mtp-temp1-ab-20261208-0020.{txt,jsonl,txt.power}.
+
+**Confirmed in Unsloth Studio** (user, cold laptop, real follow-up chat, 8.5k-token prompt): n-max 4 gave 27.4 t/s on the previous reply;
+after switching Extra Arguments to `--spec-draft-n-max 2`: **33.4 t/s**, 1212 tokens, draft acceptance 0.54 (Studio's llama-server log).

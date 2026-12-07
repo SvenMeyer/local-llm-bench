@@ -14,7 +14,7 @@
   "spec": {
     "type": "draft-mtp",
     "model": "/home/sum/.cache/huggingface/hub/models--unsloth--gemma-4-26B-A4B-it-GGUF/snapshots/c099eb48e663fd284577b04978a94ffccb261841/MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf",
-    "n_max": 4,
+    "n_max": 2,
     "cache_type": "q8_0"
   },
   "extra_args": [
@@ -23,6 +23,6 @@
     "--logit-bias",
     "1-10"
   ],
-  "measured": "33.0 t/s decode (3x512 tok, 64k ctx), llama.cpp b13029-mix, 2026-12-07 - 2026-12-07_benchmark_medgemma2-26b-a4b.md",
+  "measured": "Studio sampling (thinking on, temp 1.0), unbraked runs: n-max 2 31.0 t/s (acc 0.59) vs no drafter 27.0 vs n-max 4 ~26.5 (acc 0.45); greedy n-max 4 33.0. llama.cpp b13029-mix, 2026-12-08, medgemma2-mtp-temp1-ab-20261208-0020.txt; in Unsloth Studio (cold laptop, real chat): n-max 4 27.4 -> n-max 2 33.4 t/s, acc 0.54",
   "notes": "--logit-bias 1-10: penalise <eos> (id 1). On follow-up turns with thinking on, Gemma-4/MedGemma-2 picks <eos> as the first token ~27% of the time (empty reply). -inf is refused when tools add a grammar. Measured 2026-12-07: 8/30 -> 0/30 empty, normal stop/tool_calls kept."
 }
