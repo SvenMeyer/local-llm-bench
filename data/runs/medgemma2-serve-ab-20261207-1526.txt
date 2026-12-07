@@ -1,0 +1,9 @@
+# Mon 07 Dec 2026 15:26:00 AEDT engine llama.cpp version: b13029-mix-3d14997 ctx=65536 start-ncmoe=22
+| arm | ncmoe | tg mean t/s | tg range | pp t/s | draft acc | VRAM MiB | GPU util mean | GPU W | CPU busy (20 thr) |
+|---|---|---|---|---|---|---|---|---|---|
+| base | 22 | 28.84 | 28.72-28.97 | 68 | - | 7818 | 45% (max 94%) | 32 W | 16% |
+| moecache | 22 | 28.27 | 27.62-29.00 | 71 | - | 7818 | 45% (max 85%) | 32 W | 15% |
+| mtp | 24 | 32.97 | 31.35-34.51 | 69 | 0.52 | 7704 | 37% (max 53%) | 22 W | 20% |
+| both | 24 | 32.68 | 30.93-33.73 | 71 | 0.52 | 7704 | 37% (max 90%) | 22 W | 20% |
+
+# done Mon 07 Dec 2026 15:32:09 AEDT; per-arm logs, 1 s load traces and sample answers in medgemma2-serve-ab-20261207-1526.d/

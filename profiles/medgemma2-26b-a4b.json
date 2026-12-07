@@ -1,0 +1,28 @@
+{
+  "name": "medgemma2-26b-a4b",
+  "engine": "llama.cpp",
+  "binary": "/home/sum/.unsloth/llama.cpp/build/bin/llama-server",
+  "studio_model_id": "unsloth/medgemma-2-26B-A4B-it-GGUF:UD-Q4_K_XL",
+  "gguf": "/home/sum/.cache/lm-studio/models/hub/models--unsloth--medgemma-2-26B-A4B-it-GGUF/snapshots/355d36e82e0e1758b3c956f283d9352ea75d6d15/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf",
+  "port": 8097,
+  "ctx": 65536,
+  "kv": "q8_0",
+  "parallel": 1,
+  "gpu_layers": 99,
+  "n_cpu_moe": 24,
+  "vision": false,
+  "spec": {
+    "type": "draft-mtp",
+    "model": "/home/sum/.cache/huggingface/hub/models--unsloth--gemma-4-26B-A4B-it-GGUF/snapshots/c099eb48e663fd284577b04978a94ffccb261841/MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf",
+    "n_max": 4,
+    "cache_type": "q8_0"
+  },
+  "extra_args": [
+    "-fa",
+    "on",
+    "--logit-bias",
+    "1-10"
+  ],
+  "measured": "33.0 t/s decode (3x512 tok, 64k ctx), llama.cpp b13029-mix, 2026-12-07 - 2026-12-07_benchmark_medgemma2-26b-a4b.md",
+  "notes": "--logit-bias 1-10: penalise <eos> (id 1). On follow-up turns with thinking on, Gemma-4/MedGemma-2 picks <eos> as the first token ~27% of the time (empty reply). -inf is refused when tools add a grammar. Measured 2026-12-07: 8/30 -> 0/30 empty, normal stop/tool_calls kept."
+}

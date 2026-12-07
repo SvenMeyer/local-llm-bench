@@ -1,0 +1,10 @@
+# Mon 07 Dec 2026 15:22:49 AEDT engine llama.cpp version: b13029-mix-3d14997 ctx=65536 ncmoe=22 ncmoe_mtp=24 profile=
+base: server failed: 0.02.282.960 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 555.34 MiB on device 0: cudaMalloc failed: out of memory
+0.02.290.804 E srv  server_run_i: exiting due to model loading error
+moecache: server failed: 0.02.342.276 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 555.34 MiB on device 0: cudaMalloc failed: out of memory
+0.02.350.015 E srv  server_run_i: exiting due to model loading error
+mtp: server failed: 0.03.668.875 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 368.57 MiB on device 0: cudaMalloc failed: out of memory
+0.03.670.330 E srv  server_run_i: exiting due to model loading error
+both: server failed: 0.03.517.249 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 368.57 MiB on device 0: cudaMalloc failed: out of memory
+0.03.518.518 E srv  server_run_i: exiting due to model loading error
+# done Mon 07 Dec 2026 15:24:55 AEDT

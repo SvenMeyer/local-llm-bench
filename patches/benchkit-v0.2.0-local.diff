@@ -1,3 +1,206 @@
+diff --git a/FORK.md b/FORK.md
+new file mode 100644
+index 0000000..950a111
+--- /dev/null
++++ b/FORK.md
+@@ -0,0 +1,197 @@
++# Fork notes: branch `xps15-local-patches`
++
++This branch is [BenchKit v0.2.0](https://github.com/DogukanUrker/BenchKit/releases/tag/v0.2.0)
++plus the local changes used for the PatchEval runs on an XPS 15 9530 (RTX 4070 Laptop 8 GB,
++125 GB RAM) between November and December 2026. Results, run scripts and reports live in
++[SvenMeyer/local-llm-bench](https://github.com/SvenMeyer/local-llm-bench).
++
++`main` in this fork tracks upstream and has none of these changes.
++
++## What the changes do
++
++None of them changes how PatchEval is graded:
++
++- The hidden tests, the workspace, the sandbox isolation and the per-task deadline
++  (`BENCHKIT_PI_TIMEOUT`) are upstream's.
++- Without any of the new settings, BenchKit behaves like v0.2.0 except for two things:
++  1. it runs pi 1.8.0 instead of 0.84.2;
++  2. results gain two extra recorded fields (`call_usage` and `upstream_calls`).
++
++### 1. Other agents in the Pi sandbox
++
++`BENCHKIT_AGENT` swaps the agent that runs inside the Pi task container. Everything else
++stays the same: the same container, the same restricted inference proxy and the same grading.
++So only the agent differs between arms.
++`engine._agent_runner_class()` picks the runner, and the report labels the harness
++"Claude Code agent" or "mcode agent".
++
++| `BENCHKIT_AGENT` | Runner | Agent |
++|---|---|---|
++| `pi` (default) | `PiAgentRunner` | stock pi |
++| `claude` | `claude_agent.ClaudeAgentRunner` | Claude Code (`claude -p --output-format stream-json`) |
++| `mcode` | `mcode_agent.McodeAgentRunner` | MiniMax Code (`mcode exec --output-format stream-json`) |
++
++**Claude Code** (`src/benchkit/claude_agent.py`)
++
++- **How it runs:**
++  - The host's `claude` executable is copied into the sandbox.
++  - It runs with `--dangerously-skip-permissions`. That is safe here because the
++    container is the boundary.
++  - It runs with `--disallowedTools WebSearch,WebFetch`: the sandbox has no egress,
++    and web search must not reach the answer.
++- **Credentials:**
++  - The proxy runs in Anthropic mode (see below) and forwards to a host-side auth proxy,
++    [`claude-auth-proxy.py`](https://github.com/SvenMeyer/local-llm-bench/blob/main/scripts/claude-auth-proxy.py).
++  - That proxy adds the user's Claude login to each request, so no credential enters the
++    sandbox. The sandbox only sees a dummy `CLAUDE_CODE_OAUTH_TOKEN`.
++- **Usage limits:** when the subscription's usage window is used up, the auth proxy holds
++  requests until the reset and logs the interval. The task timeout leaves out those frozen
++  intervals (`frozen_seconds()`).
++- **Output:** the stream-json events are turned into BenchKit's usual trace, with tool
++  calls, turns and tokens.
++- **Settings:**
++
++  | Setting | Purpose |
++  |---|---|
++  | `BENCHKIT_CLAUDE_BIN` | host path of the `claude` executable (required) |
++  | `BENCHKIT_CLAUDE_MODEL` | model; default `claude-opus-5-5` |
++  | `BENCHKIT_CLAUDE_EFFORT` | effort; default `high` |
++  | `BENCHKIT_CLAUDE_FREEZE_FILE` | the auth proxy's freeze log |
++  | `BENCHKIT_CLAUDE_ARGS` | extra arguments |
++
++- **Example:**
++  [`patcheval-claude.sh`](https://github.com/SvenMeyer/local-llm-bench/blob/main/scripts/patcheval-claude.sh).
++  It keeps `BENCHKIT_PI_TIMEOUT=1800` as the agent deadline, which excludes frozen time, and
++  sets `BENCHKIT_TIMEOUT=25000`. That outer engine deadline has to be high, so that a
++  usage-limit freeze cannot end the task.
++
++**MiniMax Code** (`src/benchkit/mcode_agent.py`)
++
++- **How it runs:** a self-contained `dist/` build and a `config.yaml` are copied into
++  the sandbox. The config's provider must point at `http://inference:8080/v1` and carry
++  no real key.
++- **Settings:**
++
++  | Setting | Purpose |
++  |---|---|
++  | `BENCHKIT_MCODE_DIST` | host path of the built `dist/` directory |
++  | `BENCHKIT_MCODE_CONFIG` | host path of the `config.yaml` |
++  | `BENCHKIT_MCODE_MODEL` | `--model` value |
++  | `BENCHKIT_MCODE_EFFORT` | `--effort` value (optional) |
++  | `BENCHKIT_MCODE_ARGS` | extra arguments (optional) |
++
++### 2. Pi 1.8.0 and its model entry (`sandbox.py`, `pi_package/`)
++
++- **The pin:** `PI_PACKAGE` is `@earendil-works/pi-coding-agent@1.8.0` (upstream pins
++  0.84.2). `pi_package/package.json` and the lock file were regenerated to match.
++  - pi 1.8 sends `reasoning_effort` with each request. That is how the thinking level of
++    a local model (off/low/high/xhigh) is set without a separate request-rewriting proxy.
++  - Scores from pi 1.8 runs are **not strictly comparable** with pi 0.84.2 runs.
++- **`BENCHKIT_PI_MODEL`:** a JSON object merged into pi's model entry, for example
++  `maxTokens`, `reasoning: true`, `thinkingLevelMap` or `compat.supportsReasoningEffort`.
++  - Without it, pi assumes 16384 max tokens and treats the model as non-reasoning.
++  - An `id` key in it is ignored.
++- **`BENCHKIT_PI_THINKING`:** passed to pi as `--thinking <level>`. Pi clamps it to the
++  levels the model entry's `thinkingLevelMap` supports.
++- Both settings are listed in `config.SETTINGS`, so `benchkit config` shows them.
++
++### 3. Rootless podman (`sandbox.py`)
++
++With `BENCHKIT_DOCKER=podman`:
++
++- Images build with `podman build` (buildah). There is no buildx builder, no `--load`,
++  and `_run_builder()` returns an empty builder name.
++- The proxy container joins the `podman` network instead of `bridge`.
++
++Two more changes help podman setups:
++
++- **`BENCHKIT_UPSTREAM_HOST`** replaces `host.docker.internal` when the upstream is
++  `localhost`.
++  - Rootless podman's host-gateway address is `169.254.1.2`.
++  - Pass it as a literal IP, because servers with a DNS-rebinding guard (Strata) refuse
++    `Host: host.docker.internal`.
++- **Hosted upstreams** (any upstream that is not an IP and not `host.docker.internal`) are
++  resolved on the host and pinned with `--add-host name:ip`.
++  - Rootless podman attaches the proxy to the `--internal` network first, and that
++    network's DNS does not resolve outside names.
++  - Without the pin, hosted runs such as the Vercel AI Gateway failed with
++    "Name or service not known" and recorded 0 tokens.
++
++### 4. Inference proxy (`_pi_proxy.py`)
++
++- **Anthropic mode** (`BENCHKIT_PROXY_MODE=anthropic`; `claude_agent.enabled()` sets it):
++  - Allows only `POST /v1/messages` and `/v1/messages/count_tokens`.
++  - Skips the model-name check: Claude Code chooses its model ids itself, and the upstream is
++    the host auth proxy, not a paid API key.
++- **Waits on rate limits:** in OpenAI mode, an HTTP 429 is waited out and the request is
++  sent again, instead of the agent failing.
++  - The wait is `Retry-After`, clamped to 1-120 s (15 s when the header is missing).
++  - At most `BENCHKIT_PROXY_429_RETRIES` resends; default 60.
++  - The total wait is recorded as `throttle_wait_s`.
++  - This is for hosted free tiers: Vercel allows 5 requests/min, while an agent makes
++    about 22/min.
++- **Per-request log:** each upstream request appends one line to
++  `/tmp/benchkit_upstream_calls.jsonl` in the proxy container. Each line records:
++  - model and provider (OpenRouter, Vercel gateway routing);
++  - prompt, cached, cache-write, completion and reasoning tokens;
++  - cost;
++  - time to first byte and to first token, total time and decode tok/s.
++
++  It parses both OpenAI and Anthropic SSE streams. A parsing problem only loses the
++  record; forwarded bytes are never changed.
++- **Streaming:** the proxy forwards with `read1()`, which passes each piece on as it
++  arrives. Upstream's `read(64 KiB)` batched the stream and hid the time to first token.
++
++### 5. Extra fields in `results.json`
++
++| Field | Source | Content |
++|---|---|---|
++| `call_usage` | `pi_agent.py`, `evaluation.py` | one entry per assistant reply: tokens (input, cacheRead, cacheWrite, output) and stop reason; tagged with the attempt number when repairs run |
++| `upstream_calls` | `DockerTaskEnvironment.upstream_calls()`, from the proxy log | the per-request records above, attached to the task's last generation |
++
++Both are `null` when there is nothing to report, so older readers still work.
++
++## Files touched
++
++New:
++- `src/benchkit/claude_agent.py`
++- `src/benchkit/mcode_agent.py`
++- `FORK.md`
++
++Modified:
++- `src/benchkit/sandbox.py`
++- `src/benchkit/_pi_proxy.py`
++- `src/benchkit/engine.py`
++- `src/benchkit/jobs.py`
++- `src/benchkit/pi_agent.py`
++- `src/benchkit/evaluation.py`
++- `src/benchkit/results.py`
++- `src/benchkit/config.py`
++- `src/benchkit/pi_package/package.json`
++- `src/benchkit/pi_package/package-lock.json`
++- `tests/test_pi_harness.py`: the pin test now expects 1.8.0.
++
++To see every line: `git diff v0.2.0 xps15-local-patches`.
++
++## Validation
++
++- `uv run pytest`: 507 passed. The suite mocks Docker but needs a `docker` executable on
++  PATH.
++  - With `BENCHKIT_DOCKER=podman`, two PatchEval image-build tests fail, because they
++    expect the buildx command line. That is expected, not a regression.
++- `uv run ruff check .` and `uv run ruff format --check .`: clean.
++- In use: full PatchEval (20 tasks) runs on rootless podman with these agents:
++  - pi 1.8.0 on a local Qwen4-35B-A3B (Strata) at high and xhigh thinking;
++  - pi on hosted Qwen4-35B via the Vercel AI Gateway;
++  - Claude Code with Opus 5.5.
++
++  See [the model-pick day report](https://github.com/SvenMeyer/local-llm-bench/blob/main/docs/2026-12-06_benchmark_model-pick-day.md).
++
++## Known limits
++
++- `BENCHKIT_AGENT` and `BENCHKIT_PROXY_MODE` are read from the process environment.
++  They are not in `config.SETTINGS`, so `benchkit config` does not list them.
++- Claude Code needs the host-side auth proxy. Pointing `ANTHROPIC_BASE_URL` at the real API
++  from inside the sandbox would not work: the sandbox has no egress, and that is by design.
++- No new unit tests cover the agent adapters, the podman path or the proxy tap. They were
++  checked by real runs only.
 diff --git a/src/benchkit/_pi_proxy.py b/src/benchkit/_pi_proxy.py
 index 28cb84f..a993fbc 100644
 --- a/src/benchkit/_pi_proxy.py

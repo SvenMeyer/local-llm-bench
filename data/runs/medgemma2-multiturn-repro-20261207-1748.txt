@@ -1,0 +1,20 @@
+# Mon 07 Dec 2026 17:48:23 AEDT engine llama.cpp version: b13029-mix-3d14997
+nodraft turn1: tokens=1500 finish=length content=2869ch reasoning=2635ch tg=27.0 t/s
+nodraft turn2 think=default(on) hist_reasoning=False try1: EMPTY tokens=600 finish=length content=0ch reasoning=1984ch tg=27.6
+nodraft turn2 think=default(on) hist_reasoning=False try2: EMPTY tokens=600 finish=length content=0ch reasoning=2033ch tg=26.8
+nodraft turn2 think=default(on) hist_reasoning=True try1: EMPTY tokens=600 finish=length content=0ch reasoning=1974ch tg=26.2
+nodraft turn2 think=default(on) hist_reasoning=True try2: EMPTY tokens=600 finish=length content=0ch reasoning=2022ch tg=25.7
+nodraft turn2 think=off hist_reasoning=False try1: ok tokens=600 finish=length content=2199ch reasoning=0ch tg=25.8
+nodraft turn2 think=off hist_reasoning=False try2: ok tokens=600 finish=length content=2296ch reasoning=0ch tg=20.9
+nodraft turn2 think=off hist_reasoning=True try1: ok tokens=600 finish=length content=2187ch reasoning=0ch tg=12.8
+nodraft turn2 think=off hist_reasoning=True try2: ok tokens=600 finish=length content=2192ch reasoning=0ch tg=26.9
+mtp turn1: tokens=1500 finish=length content=2140ch reasoning=3021ch tg=20.2 t/s draft 988/2042
+mtp turn2 think=default(on) hist_reasoning=False try1: EMPTY tokens=600 finish=length content=0ch reasoning=1991ch tg=17.2 draft 389/835
+mtp turn2 think=default(on) hist_reasoning=False try2: EMPTY tokens=600 finish=length content=0ch reasoning=2039ch tg=19.0 draft 373/897
+mtp turn2 think=default(on) hist_reasoning=True try1: EMPTY tokens=600 finish=length content=0ch reasoning=2070ch tg=27.4 draft 390/836
+mtp turn2 think=default(on) hist_reasoning=True try2: EMPTY tokens=600 finish=length content=0ch reasoning=2002ch tg=11.8 draft 383/860
+mtp turn2 think=off hist_reasoning=False try1: ok tokens=600 finish=length content=2122ch reasoning=0ch tg=29.8 draft 393/821
+mtp turn2 think=off hist_reasoning=False try2: ok tokens=600 finish=length content=2272ch reasoning=0ch tg=29.8 draft 403/779
+mtp turn2 think=off hist_reasoning=True try1: ok tokens=600 finish=length content=2215ch reasoning=0ch tg=12.2 draft 393/818
+mtp turn2 think=off hist_reasoning=True try2: ok tokens=600 finish=length content=2302ch reasoning=0ch tg=27.8 draft 384/858
+# done Mon 07 Dec 2026 17:58:41 AEDT; answers and server logs in medgemma2-multiturn-repro-20261207-1748.d/

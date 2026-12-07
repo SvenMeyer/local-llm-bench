@@ -1,0 +1,7 @@
+# thread sweep 2026-12-07T04:22:44.172Z ncmoe 22, b13029-mix, KV q8_0, FA on
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads | type_k | type_v |  fa |            test |                  t/s |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |       4 |   q8_0 |   q8_0 |   1 |           tg128 |         29.62 ± 0.15 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |       6 |   q8_0 |   q8_0 |   1 |           tg128 |         29.76 ± 0.93 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         28.40 ± 0.28 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |      10 |   q8_0 |   q8_0 |   1 |           tg128 |         29.97 ± 0.25 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |      12 |   q8_0 |   q8_0 |   1 |           tg128 |         23.93 ± 2.32 |# thread sweep Mon 07 Dec 2026 15:22:44 AEDT ncmoe 22 b13029

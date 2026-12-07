@@ -1,0 +1,29 @@
+# Mon 07 Dec 2026 15:19:47 AEDT  engine llama.cpp version: b13029-mix-3d14997  power-profile 
+## -ncmoe 23
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 7859 MiB):
+load_backend: loaded CUDA backend from /home/sum/.unsloth/llama.cpp/build/bin/libggml-cuda.so
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         23 |   q8_0 |   q8_0 |   1 |           pp512 |        598.77 ± 2.11 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         23 |   q8_0 |   q8_0 |   1 |           tg128 |         29.33 ± 0.33 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         23 |   q8_0 |   q8_0 |   1 |   pp512 @ d8192 |        583.29 ± 7.98 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         23 |   q8_0 |   q8_0 |   1 |   tg128 @ d8192 |         26.71 ± 0.41 |
+## -ncmoe 22
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 7859 MiB):
+load_backend: loaded CUDA backend from /home/sum/.unsloth/llama.cpp/build/bin/libggml-cuda.so
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |   q8_0 |   q8_0 |   1 |           pp512 |        615.10 ± 5.86 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |   q8_0 |   q8_0 |   1 |           tg128 |         29.67 ± 0.11 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |   q8_0 |   q8_0 |   1 |   pp512 @ d8192 |        592.68 ± 0.91 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         22 |   q8_0 |   q8_0 |   1 |   tg128 @ d8192 |         27.06 ± 0.38 |
+## -ncmoe 21
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 7859 MiB):
+load_backend: loaded CUDA backend from /home/sum/.unsloth/llama.cpp/build/bin/libggml-cuda.so
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         21 |   q8_0 |   q8_0 |   1 |           pp512 |        635.14 ± 3.96 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         21 |   q8_0 |   q8_0 |   1 |           tg128 |         28.30 ± 0.56 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         21 |   q8_0 |   q8_0 |   1 |   pp512 @ d8192 |        619.11 ± 0.25 |
+| gemma4 26B.A4B Q4_K - Medium   |  15.83 GiB |    25.23 B | CUDA       |  99 |         21 |   q8_0 |   q8_0 |   1 |   tg128 @ d8192 |         26.29 ± 0.11 |
+# done Mon 07 Dec 2026 15:21:45 AEDT
