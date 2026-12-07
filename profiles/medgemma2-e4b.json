@@ -1,0 +1,32 @@
+{
+  "name": "medgemma2-e4b",
+  "engine": "llama.cpp",
+  "binary": "/home/sum/.unsloth/llama.cpp/build/bin/llama-server",
+  "studio_model_id": "unsloth/medgemma-2-E4B-it-GGUF:UD-Q6_K_XL",
+  "gguf": "/home/sum/.cache/lm-studio/models/hub/models--unsloth--medgemma-2-E4B-it-GGUF/snapshots/2b6419abdd5464520b48c3e62415c9f18e5dd2c2/medgemma-2-E4B-it-UD-Q6_K_XL.gguf",
+  "mmproj": "/home/sum/.cache/lm-studio/models/hub/models--unsloth--medgemma-2-E4B-it-GGUF/snapshots/2b6419abdd5464520b48c3e62415c9f18e5dd2c2/mmproj-F16.gguf",
+  "port": 8096,
+  "ctx": 32768,
+  "kv": "q8_0",
+  "parallel": 1,
+  "gpu_layers": 99,
+  "vision": true,
+  "spec": {
+    "type": "draft-mtp",
+    "model": "/home/sum/.cache/huggingface/hub/models--unsloth--gemma-4-E4B-it-GGUF/snapshots/bfc15c382204943c3a8fff0c750b94ae2364d7a3/MTP/mtp-gemma-4-E4B-it-Q8_0.gguf",
+    "n_max": 4,
+    "cache_type": "q8_0"
+  },
+  "extra_args": [
+    "-fa",
+    "on",
+    "--image-min-tokens",
+    "1120",
+    "--image-max-tokens",
+    "1120",
+    "--logit-bias",
+    "1-10"
+  ],
+  "measured": "PDF page -> Markdown (vision, 1120 image tokens, temp 0): 110-126 t/s, 5-8 s per page, draft acc 0.85-0.90; text 512 tok: 74 t/s temp 0, 65 t/s temp 1.0 (no drafter 37); VRAM 7.27 GB. llama.cpp b13029-mix, 2026-12-08, /home/sum/Dow loads/AI-Ru time/medgemma2-e4b-be ch-20261208-0107.txt\n/home/sum/Dow loads/AI-Ru time/medgemma2-e4b-be ch-20261208-0059.txt",
+  "notes": "Q6 chosen for transcription fidelity; per-layer embeddings (2.3 GB) stay in RAM, ~5.1 GB weights on GPU. 1120 image tokens: the default 280 misread identifiers (IJS -> LJS); 560 also read them correctly. 32k ctx = room for 1120-token images (64k + 1120 + drafter OOMs in the image encoder; 64k + 560 tokens fits at 7.63 GB). E4B drafter: n-max 4 beats 2 (all-GPU model, drafting is cheap). --logit-bias 1-10 carried over from the 26B empty-reply fix (not measured on E4B)."
+}

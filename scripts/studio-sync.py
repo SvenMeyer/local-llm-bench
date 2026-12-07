@@ -19,8 +19,8 @@ def studio_running() -> bool:
 def to_studio(d: dict) -> dict:
     o = {"custom_context_length": d["ctx"], "kv_cache_dtype": d["kv"], "n_parallel": d.get("parallel", 1),
          "llama_extra_args": d.get("extra_args", [])}
-    if d.get("n_cpu_moe"):
-        o.update(gpu_memory_mode="manual", gpu_layers=d.get("gpu_layers", 99), n_cpu_moe=d["n_cpu_moe"])
+    if d.get("n_cpu_moe") or "gpu_layers" in d:   # pin the placement; Studio's auto-fit may otherwise move layers to the CPU
+        o.update(gpu_memory_mode="manual", gpu_layers=d.get("gpu_layers", 99), n_cpu_moe=d.get("n_cpu_moe", 0))
     if d.get("vision") is False:
         o["disable_vision"] = True
     s = d.get("spec")

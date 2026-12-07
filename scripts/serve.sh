@@ -25,6 +25,7 @@ d = json.load(open(sys.argv[1]))
 a = [d["binary"], "-m", d["gguf"], "--port", str(d["port"]), "-c", str(d["ctx"]), "-np", str(d.get("parallel", 1)),
      "-ctk", d["kv"], "-ctv", d["kv"], "-ngl", str(d.get("gpu_layers", 99)), "--jinja"]
 if d.get("n_cpu_moe"): a += ["-ncmoe", str(d["n_cpu_moe"])]
+if d.get("vision") and d.get("mmproj"): a += ["--mmproj", d["mmproj"]]
 s = d.get("spec")
 if s: a += ["--model-draft", s["model"], "--spec-type", s["type"], "--spec-draft-n-max", str(s["n_max"]),
             "-ctkd", s.get("cache_type", d["kv"]), "-ctvd", s.get("cache_type", d["kv"])]

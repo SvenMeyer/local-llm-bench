@@ -7,6 +7,7 @@ Stop any running server before starting another (one model fits on the GPU at a 
 |---|---|---|---|---|---|---|
 | **Qwen4-35B-A3B** UD-Q4_K_XL | Strata 0.2.26 official engine | `./serve.sh qwen4-35b-a3b` | `./serve.sh qwen4-35b-a3b stop` | 8099 | 55-67 t/s | **Daily pick** (PatchEval 17/20 at high) |
 | **MedGemma-2 26B-A4B** UD-Q4_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-26b-a4b` | `./serve.sh medgemma2-26b-a4b stop` | 8097 | ~33 t/s | Medical Q&A |
+| **MedGemma-2 E4B** UD-Q6_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-e4b` | `./serve.sh medgemma2-e4b stop` | 8096 | 65-74 t/s text, 110-126 t/s page copy | PDF page -> Markdown (vision) |
 | Qwen3.8-Flash-Next GSQ IQ3_S | Strata (`strata launch`) | see below | `strata launch --stop` | 8099 | ~20-29 t/s | Previous daily pick |
 | TwIL-8B i1-Q4_K_M | llama.cpp (stock build) | `./llama-serve-twil8b.sh` | Ctrl-C / kill PID | 8080 | ~30 t/s empty ctx | Chat only (agent suite 5/8) |
 
@@ -24,6 +25,11 @@ Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-
 - MTP drafter from base Gemma 4 (`mtp-gemma-4-26B-A4B-it-Q8_0.gguf`), **2 tokens per step**: +15% at Studio sampling (temp 1.0, 31 vs 27 t/s; n-max 4 only ties). In Studio itself: 27.4 (n-max 4) -> 33.4 t/s (n-max 2)
 - `--logit-bias 1-10` (penalise `<eos>`): stops empty replies on follow-up turns with thinking on (Studio default).
 - Vision off. Without the drafter: `-ncmoe 22`, ~29 t/s. MoE cache gave nothing. Report: `2026-12-07_benchmark_medgemma2-26b-a4b.md`
+
+**MedGemma-2 E4B** (`profiles/medgemma2-e4b.json`)
+- All on GPU (7.4 GB): 32k context, q8_0 KV, vision on with **1120 image tokens per page** (default 280 misreads small text)
+- E4B MTP drafter (`mtp-gemma-4-E4B-it-Q8_0.gguf`), **4 tokens per step** (on an all-GPU model 4 beats 2); 5-8 s per PDF page
+- Report: `2026-12-08_benchmark_medgemma2-e4b.md`
 
 **Qwen3.8-Flash-Next IQ3_S** (Strata saved config `~/.local/state/strata/launch/iq3_s-64k.json`)
 ```bash

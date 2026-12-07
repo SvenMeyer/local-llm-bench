@@ -1,0 +1,24 @@
+MedGemma-2 E4B-it UD-Q6_K_XL, all layers on GPU, q8_0 KV, -fa on. Runs with >5% braked GPU samples are marked * and left out of means.
+
+arm        VRAM MiB  result
+v560-64k-mtp4     7628
+                     page ijs-p1-text              114.2 t/s acc 0.77 | img+prompt 595 tok, pp 0.8s, wall 7s, 645 tok out (stop), sim 0.86, numbers 1.0 recall / 0 extra
+                     page ijs-p12-table            117.0 t/s acc 0.80 | img+prompt 594 tok, pp 0.4s, wall 5s, 583 tok out (stop), sim 0.82, numbers 1.0 recall / 0 extra
+                     page wavpack-p2-dense         109.1 t/s acc 0.73 | img+prompt 582 tok, pp 0.4s, wall 8s, 804 tok out (stop), sim 0.97, numbers 1.0 recall / 0 extra
+v1120-32k-mtp4     7266
+                     page ijs-p1-text                nan t/s acc 0.90 | img+prompt 1155 tok, pp 1.5s, wall 7s, 647 tok out (stop), sim 0.86, numbers 1.0 recall / 0 extra *1 braked
+                     page ijs-p12-table            121.0 t/s acc 0.85 | img+prompt 1154 tok, pp 1.0s, wall 6s, 585 tok out (stop), sim 0.82, numbers 1.0 recall / 0 extra
+                     page wavpack-p2-dense           nan t/s acc 0.86 | img+prompt 1164 tok, pp 1.1s, wall 8s, 808 tok out (stop), sim 0.98, numbers 1.0 recall / 0 extra *1 braked
+v1120-16k-mtp4     6970
+                     page ijs-p1-text              126.0 t/s acc 0.90 | img+prompt 1155 tok, pp 1.4s, wall 7s, 647 tok out (stop), sim 0.86, numbers 1.0 recall / 0 extra
+                     page ijs-p12-table            120.8 t/s acc 0.85 | img+prompt 1154 tok, pp 1.0s, wall 6s, 585 tok out (stop), sim 0.82, numbers 1.0 recall / 0 extra
+                     page wavpack-p2-dense         121.7 t/s acc 0.86 | img+prompt 1164 tok, pp 1.0s, wall 8s, 808 tok out (stop), sim 0.98, numbers 1.0 recall / 0 extra
+v1120-32k-nodraft     7006
+                     page ijs-p1-text               29.3 t/s | img+prompt 1155 tok, pp 1.6s, wall 24s, 647 tok out (stop), sim 0.86, numbers 1.0 recall / 0 extra
+                     page ijs-p12-table             29.3 t/s | img+prompt 1154 tok, pp 1.1s, wall 21s, 585 tok out (stop), sim 0.82, numbers 1.0 recall / 0 extra
+                     page wavpack-p2-dense          29.2 t/s | img+prompt 1164 tok, pp 1.1s, wall 29s, 808 tok out (stop), sim 0.98, numbers 1.0 recall / 0 extra
+
+== llama-bench
+
+== buffers
+# done Tue 08 Dec 2026 01:10:17 AEDT

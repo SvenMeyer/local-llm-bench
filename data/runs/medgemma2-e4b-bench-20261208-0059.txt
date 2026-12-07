@@ -1,0 +1,51 @@
+MedGemma-2 E4B-it UD-Q6_K_XL, all layers on GPU, q8_0 KV, -fa on. Runs with >5% braked GPU samples are marked * and left out of means.
+
+arm        VRAM MiB  result
+t-nodraft      6032
+                     text t0                        37.1 t/s
+                     text t1                        36.7 t/s *1 braked
+t-mtp2         6452
+                     text t0                        52.8 t/s acc 0.49 *1 braked
+                     text t1                        49.8 t/s acc 0.45
+t-mtp4         6452
+                     text t0                        73.8 t/s acc 0.38 *1 braked
+                     text t1                        65.2 t/s acc 0.33
+v-nodraft      7124
+                     page ijs-p1-text               29.5 t/s | img+prompt 329 tok, pp 0.5s, wall 22s, 643 tok out (stop), sim 0.86, numbers 1.0 recall / 0 extra
+                     page ijs-p12-table             29.4 t/s | img+prompt 328 tok, pp 0.2s, wall 20s, 573 tok out (stop), sim 0.81, numbers 1.0 recall / 0 extra
+                     page wavpack-p2-dense          29.4 t/s | img+prompt 328 tok, pp 0.2s, wall 29s, 841 tok out (stop), sim 0.98, numbers 1.0 recall / 0 extra
+v-mtp2         7544
+                     page ijs-p1-text                nan t/s acc 0.75 | img+prompt 329 tok, pp 0.7s, wall 10s, 643 tok out (stop), sim 0.86, numbers 1.0 recall / 0 extra *1 braked
+                     page ijs-p12-table             62.4 t/s acc 0.69 | img+prompt 328 tok, pp 0.2s, wall 9s, 573 tok out (stop), sim 0.81, numbers 1.0 recall / 0 extra
+                     page wavpack-p2-dense          61.0 t/s acc 0.67 | img+prompt 328 tok, pp 0.2s, wall 14s, 834 tok out (stop), sim 0.98, numbers 1.0 recall / 0 extra
+v-mtp4         7544
+                     page ijs-p1-text                nan t/s acc 0.58 | img+prompt 329 tok, pp 0.6s, wall 7s, 643 tok out (stop), sim 0.86, numbers 1.0 recall / 0 extra *1 braked
+                     page ijs-p12-table             93.3 t/s acc 0.57 | img+prompt 328 tok, pp 0.2s, wall 6s, 573 tok out (stop), sim 0.81, numbers 1.0 recall / 0 extra
+                     page wavpack-p2-dense          85.9 t/s acc 0.51 | img+prompt 328 tok, pp 0.2s, wall 10s, 824 tok out (stop), sim 0.99, numbers 1.0 recall / 0 extra
+v-hires        7858
+v-128k            -  FAILED: no start: 0.02.035.282 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 353.07 MiB on device 0: cudaMalloc failed: out of memory
+
+== llama-bench
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 7859 MiB):
+  Device 0: NVIDIA GeForce RTX 4070 Laptop GPU, compute capability 8.9, VMM: yes, VRAM: 7859 MiB
+load_backend: loaded CUDA backend from /home/sum/.unsloth/llama.cpp/build/bin/libggml-cuda.so
+load_backend: loaded RPC backend from /home/sum/.unsloth/llama.cpp/build/bin/libggml-rpc.so
+load_backend: loaded CPU backend from /home/sum/.unsloth/llama.cpp/build/bin/libggml-cpu-alderlake.so
+| model                          |       size |     params | backend    | ngl | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | -----: | -----: | --: | --------------: | -------------------: |
+| gemma4 E4B Q6_K                |   6.89 GiB |     7.52 B | CUDA       |  99 |   q8_0 |   q8_0 |   1 |           pp512 |     5099.85 ± 641.09 |
+| gemma4 E4B Q6_K                |   6.89 GiB |     7.52 B | CUDA       |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         38.26 ± 0.33 |
+| gemma4 E4B Q6_K                |   6.89 GiB |     7.52 B | CUDA       |  99 |   q8_0 |   q8_0 |   1 |  pp512 @ d16384 |      3520.22 ± 42.72 |
+| gemma4 E4B Q6_K                |   6.89 GiB |     7.52 B | CUDA       |  99 |   q8_0 |   q8_0 |   1 |  tg128 @ d16384 |         31.10 ± 0.15 |
+
+build: 19c1e868c (13029)
+
+== buffers
+[v-nodraft] 0.01.518.245 W load_hparams: image max tokens is capped to 280 by default, the model supports up to 1120
+[v-nodraft] 0.01.518.247 W load_hparams: use --image-max-tokens to raise it, this needs more memory
+[v-mtp2] 0.01.902.240 W load_hparams: image max tokens is capped to 280 by default, the model supports up to 1120
+[v-mtp2] 0.01.902.242 W load_hparams: use --image-max-tokens to raise it, this needs more memory
+[v-mtp4] 0.01.896.368 W load_hparams: image max tokens is capped to 280 by default, the model supports up to 1120
+[v-mtp4] 0.01.896.370 W load_hparams: use --image-max-tokens to raise it, this needs more memory
+[v-hires] #12 0x00007fc4ef6d6e82 in mtmd_encode_impl(mtmd_context*, mtmd_image_tokens const*, std::vector<float, std::allocator<float> >&) () from /home/sum/.unsloth/llama.cpp/build/bin/libmtmd.so.1
+# done Tue 08 Dec 2026 01:06:51 AEDT

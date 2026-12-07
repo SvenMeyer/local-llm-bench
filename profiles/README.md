@@ -10,6 +10,6 @@ Each `<name>.json` holds the best measured engine + parameters for one model (an
 - After a benchmark finds a better config, edit the profile, then re-run `studio-sync.py`.
 
 Field map (profile -> Studio): ctx -> custom_context_length, kv -> kv_cache_dtype, parallel -> n_parallel,
-n_cpu_moe/gpu_layers -> gpu_memory_mode=manual + n_cpu_moe/gpu_layers, vision:false -> disable_vision,
+n_cpu_moe/gpu_layers -> gpu_memory_mode=manual + n_cpu_moe/gpu_layers, vision:false -> disable_vision (vision:true + mmproj: serve.sh passes --mmproj; Studio finds the repo's mmproj itself),
 extra_args -> llama_extra_args, spec -> extra args `--model-draft ... --spec-type ... --spec-draft-n-max ... -ctkd/-ctvd`
 (Studio's own MTP field only finds drafters inside the model's repo; a drafter from another repo is dropped silently).
