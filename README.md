@@ -26,7 +26,8 @@ PatchEval).
 
 ## Quick Start
 
-See [`MODELS-HOW-TO-START.md`](MODELS-HOW-TO-START.md) for all tuned local server commands:
+- **Full setup / reinstall guide (from scratch):** [`docs/SETUP-GUIDE.md`](docs/SETUP-GUIDE.md)
+- **Daily model start/stop cheatsheet:** [`MODELS-HOW-TO-START.md`](MODELS-HOW-TO-START.md)
 
 ```bash
 ./serve.sh qwen4-35b-a3b        # starts daily driver on http://127.0.0.1:8099/v1
