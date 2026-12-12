@@ -7,9 +7,12 @@
 # address, not its loopback, so socat listens on that address and accepts connections from this host only (range=IP/32).
 # Usage: LABEL=qwen4-35b-llamacpp-fit SLICE=patcheval ./patcheval-qwen4-35b.sh
 set -uo pipefail
-cd /home/sum/Downloads/AI-Runtime
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+ENGINES=${ENGINES:-$HOME/DEV/AI/engines}
+cd "$ROOT"
+mkdir -p "$ROOT/runs"
 PORT=8099
-BK=/home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit
+BK=$ENGINES/BenchKit
 LABEL=${LABEL:?set LABEL}
 SLICE=${SLICE:-patcheval}
 PI_TIMEOUT=${PI_TIMEOUT:-1800}
@@ -23,9 +26,9 @@ if [[ -n $THINKING ]]; then
 "thinkingLevelMap":{"off":"off","minimal":None,"low":"low","medium":None,"high":"high","xhigh":"xhigh","max":"max"}}
 m["maxTokens"]=int(sys.argv[1]) if sys.argv[1] else 16384; print(json.dumps(m))' "$MAX_TOKENS")
 fi
-OUT=benchkit-patcheval-$LABEL.log
+OUT=runs/benchkit-patcheval-$LABEL.log
 say() { echo "[$(date +%H:%M:%S)] $*"; }
-export BENCHKIT_PATCHEVAL_DATASET=/home/sum/Downloads/AI-Runtime/patcheval-dataset/pilot-20-local1
+export BENCHKIT_PATCHEVAL_DATASET=$ENGINES/datasets/patcheval-dataset/pilot-20-local1
 export BENCHKIT_DOCKER=podman
 # the proxy reaches the host as host-gateway = 169.254.1.2 (pasta); give it as a literal: Strata refuses Host: host.docker.internal (403)
 export BENCHKIT_UPSTREAM_HOST=${BENCHKIT_UPSTREAM_HOST:-169.254.1.2}
@@ -40,7 +43,7 @@ say "PatchEval start: $LABEL, model $id, $SLICE, timeout ${PI_TIMEOUT}s, maxToke
 (cd $BK && BENCHKIT_PI_TIMEOUT=$PI_TIMEOUT BENCHKIT_PI_MODEL="$PI_MODEL" BENCHKIT_PI_THINKING="$THINKING" BENCHKIT_PROVIDER=openai BENCHKIT_HOST=http://localhost:$PORT/v1 \
     BENCHKIT_HARDWARE="RTX 4070 Laptop 8GB ($LABEL, podman, timeout ${PI_TIMEOUT}s, maxTokens ${MAX_TOKENS:-16384}, thinking ${THINKING:-default})" \
     uv run benchkit --headless --models "$id" --benchmarks $SLICE --harness pi) > $OUT 2>&1 < /dev/null & bp=$!
-./llama-gpu-power-log.sh $OUT.power $bp & wait $bp
+"$ROOT/bench/llama-gpu-power-log.sh" $OUT.power $bp & wait $bp
 say "benchkit exit $?"
 grep -E '^\[.*(PASS|FAIL|TIMEOUT|ERR)|^Saved:' $OUT | tail -25
 awk '{c=$8; gsub(/cpu=|C/,"",c); w+=$3; t+=c; if(c+0>m)m=c+0; n++} END{if(n) printf "    mean GPU W %.1f  mean CPU %.0fC max %dC\n", w/n, t/n, m}' $OUT.power

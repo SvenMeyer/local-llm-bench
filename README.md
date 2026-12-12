@@ -1,92 +1,106 @@
 # local-llm-bench
 
-Can a laptop with an 8 GB GPU run a 125B open-weight model well enough to fix real bugs? This repo has
-our measurements: big MoE models (mostly **Qwen3.8-Flash-Next**, 125B total / 6B active) run locally from
-system RAM plus an 8 GB laptop GPU, compared with hosted models, on real coding-agent work.
+Can a laptop with an **8 GB GPU** run frontier open-weight MoE coding models fast enough to fix real bugs?
+This repository holds our measurements, launchers, profiles, and reproducible benchmarks on a **Dell XPS 15 9530**
+(Intel i7-13700H AVX-VNNI, NVIDIA RTX 4070 Laptop **8 GB**, 125 GB RAM, Manjaro Linux) across **Qwen4-35B-A3B**,
+**Qwen3.8-Flash-Next (125B)**, **MedGemma-2**, and hosted baselines on real coding-agent work.
 
-Everything is open source: the models, the engines (llama.cpp, Unsloth's llama.cpp fork, Strata), the
-agent ([pi](https://github.com/earendil-works/pi)) and the benchmark ([BenchKit](https://github.com/DogukanUrker/BenchKit)
-PatchEval). The data, scripts and patches are here so you can check the numbers or run the same tests
-on your own hardware, models or agent.
+Everything is open source: the models, the engines ([Strata](https://github.com/Niko1221/Strata),
+[llama.cpp](https://github.com/ggml-org/llama.cpp), Unsloth's llama.cpp fork), the coding agent
+([pi](https://github.com/earendil-works/pi)), and the benchmark ([BenchKit](https://github.com/DogukanUrker/BenchKit)
+PatchEval).
 
-**Results page with interactive charts:** [`reports/patcheval-charts.html`](reports/patcheval-charts.html)
-· full report: [`reports/2026-11-02_PatchEval_Report_local-vs-hosted.md`](reports/2026-11-02_PatchEval_Report_local-vs-hosted.md)
+## Latest Highlight (2026-12-12): Qwen4-35B-A3B at 75.3 tok/s on 8 GB VRAM
 
-![PatchEval pass rate vs mean time per task](reports/charts/score-vs-time.svg)
+- **Interactive HTML Report (GitHub Pages):**
+  [Qwen4-35B-A3B GSQ-RCO IQ3_XXS + Strata 8 GB Tuning](https://svenmeyer.github.io/local-llm-bench/reports/2026-12-12_qwen4-gsq-iq3xxs-report.html)
+  · [All Reports Index](https://svenmeyer.github.io/local-llm-bench/)
+- **Full Markdown Report:** [`docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md`](docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md)
+- **Upstream Strata Issue:** [Niko1221/Strata#9431](https://github.com/Niko1221/Strata/issues/9431)
+- **Key numbers (RTX 4070 Laptop 8 GB, 35 W steady, 128k `int8` KV):**
+  - **75.3 tok/s** mean (74.2 med) on `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS` (15.5 GB, 3.25 bpw) with native Strata `main` (`sm_89` + AVX-VNNI), DFlash2 (`--spec 6 --draft-conf 0.35`), and `--kv-resident 16384 --prefill 4096` (**3,183 GPU expert slots**, 92.5% hit rate).
+  - **70.1 tok/s at 63k context** with **0 KV overflows**.
+  - **PatchEval 16/20** at **69.8 tok/s** engine decode (+24.0% overall, +28.1% at 32–48k vs Unsloth `UD-Q4_K_XL`), 0 errors, 0 invalid tool calls.
+  - **8/8 tool-calling agent suite** at **73.16 tok/s** in 4m 35s (thermal braking cut from 47% → 3.8%).
+  - **Teacher-forced Python PPL 3.3039 vs Unsloth 3.3998 (-2.82%)**, 93.7% Top-1 / 100% Top-5 agreement (KL 0.034).
 
-## PatchEval results
+## Quick Start
+
+See [`MODELS-HOW-TO-START.md`](MODELS-HOW-TO-START.md) for all tuned local server commands:
+
+```bash
+./serve.sh qwen4-35b-a3b        # starts daily driver on http://127.0.0.1:8099/v1
+./serve.sh qwen4-35b-a3b stop
+```
+
+## PatchEval Results
 
 20 real bug fixes from 12 Python projects, graded by hidden tests; one task at a time, 30 min limit per
-task, pi coding agent (mcode for one MiniMax run).
+task, `pi` coding agent (`mcode` for one MiniMax run).
+
+**Interactive PatchEval charts:** [`reports/patcheval-charts.html`](https://svenmeyer.github.io/local-llm-bench/reports/patcheval-charts.html)
+· full local-vs-hosted report: [`reports/2026-11-02_PatchEval_Report_local-vs-hosted.md`](reports/2026-11-02_PatchEval_Report_local-vs-hosted.md)
+
+![PatchEval pass rate vs mean time per task](reports/charts/score-vs-time.svg)
 
 | Setup | Runs on | Score | Total time | Decode tok/s |
 |---|---|---:|---:|---:|
 | DeepSeek V4.1 Flash (think max) | hosted, OpenRouter (~$1 for all 20) | **17/20** | 1.5 h | 264 |
+| **Qwen4-35B-A3B GSQ-RCO IQ3_XXS** (`--kv-resident 16384`, DFlash2) | laptop, Strata native `main` (128k `int8` KV) | **16/20** | 3.7 h | **69.8** (58.9 stream) |
+| Qwen4-35B-A3B Unsloth UD-Q4_K_XL (DFlash2) | laptop, Strata 0.1.77 (64k `int8` KV) | **16/20** | 3.5 h | 56.3 |
 | Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS | laptop, Strata 0.2.7 | **15/20** | 9.1 h | 24 |
 | Qwen3.8-Flash-Next GSQ-RCO IQ3_S | laptop, Strata 0.2.7 | 15/20 | 8.8 h | 18 |
 | Qwen3.8-Flash-Next Unsloth UD-IQ4_XS (Oct) | laptop, Strata 0.2.7 | 14/20 | 9.5 h | 17 |
 | Qwen3.8-Flash-Next Unsloth Dynamic v3.1 UD-IQ4_XS | laptop, Strata 0.2.11 | 12/20 | 9.0 h | 15 |
 | Ornith-1.5 122B Unsloth UD-Q4_K_XL | laptop, llama.cpp | 10/20 | 8.9 h | 7 |
 | Bonsai 2 27B (ternary) | laptop, Prism llama.cpp | 10/20 | 9.7 h | 25 |
-| MiniMax M3.1 Flash (pi / mcode) | hosted, Vercel AI Gateway | 3/6 each, stopped | — | 145-182 |
+| MiniMax M3.1 Flash (pi / mcode) | hosted, Vercel AI Gateway | 3/6 each, stopped | — | 145–182 |
 
 Scores count one re-graded task (`pygments-2828`, flawed hidden test,
 [BenchKit #89](https://github.com/DogukanUrker/BenchKit/issues/89)) as a pass for runs before the fix.
 
-## What we learned
+## What We Learned
 
-- **A hosted model is still far ahead**: DeepSeek V4.1 Flash solves 2 more tasks than the best local setup, 6x faster, for about $1.
-- **Locally, speed is score.** Local runs decode at 7-25 tok/s, so most tasks run into the 30-minute limit, and the
-  faster quants score higher. On this box the expert-kernel speed of a quant type matters more than its bits
-  ([details](docs/llama-speed-table.md)).
-- **GSQ-RCO quants beat Unsloth's at equal size** for Qwen3.8 here, and Unsloth's Dynamic v3.1 re-upload did not
-  improve on the October version (12 vs 14/20; within noise, but slower).
-- **The 24-run tool-calling agent suite is saturated**: every Qwen3.8 setup scores 24/24, so only PatchEval separates them.
-- **8 GB is enough with Strata**: GSQ IQ3_S decodes 26-30 tok/s on single prompts up to 88K tokens (128k context),
-  prefill ~460-500 tok/s; experts that don't fit stay in RAM. In long agent sessions the average is ~19 tok/s.
-- **Strata's routing prior** (`STRATA_ROUTE_PRIOR` 0 / 0.5 / 1.5, same engine, DFlash2, tasks 1-6): 4/6, 4/6, 6/6 at
-  about the same speed. No quality cost from 1.5 seen ([run data](data/runs/)).
-- **Qwen keeps polishing after the fix works**: replaying 18 agent transcripts through the hidden tests, the code at the
-  agent's first green test run already passed in 12 of 14 passes; the work after +2 min never changed a result but
-  takes a third of the time ([`scripts/patcheval-replay.py`](scripts/patcheval-replay.py)).
-- One run per setup: treat differences of 1-2 tasks as noise.
+- **8 GB VRAM is plenty for 35B MoE coding agents with Strata + `--kv-resident`**: keeping `int8` KV capped at 16k resident tokens on GPU frees VRAM for **3,183 expert slots** (92.5% hit rate) while still serving 128k context with zero KV overflows at 63k and 70+ tok/s.
+- **GSQ-RCO `IQ3_XXS` beats Unsloth `UD-Q4_K_XL` in speed and matches quality**: +24% faster engine decode on PatchEval (69.8 vs 56.3 tok/s, +28.1% at 32–48k), lower Python perplexity (3.30 vs 3.40), and 16/20 PatchEval parity in half the VRAM footprint.
+- **Locally, speed is score** for larger 125B models (7–25 tok/s hit the 30-min limit), whereas Qwen4-35B-A3B at 60–75 tok/s finishes 20 PatchEval tasks in ~3.5 hours and closes to within 1 task of hosted DeepSeek V4.1 Flash (16/20 vs 17/20).
+- **Thermal braking is dominated by CPU expert misses**: pushing GPU expert hit rate from 84% → 92.5% cut laptop CPU 400 MHz firmware throttling from 47% of decode time down to 3.8%.
+- **Strata's routing prior** (`STRATA_ROUTE_PRIOR` 0 / 0.5 / 1.5, DFlash2, tasks 1–6): 4/6, 4/6, 6/6 with no quality cost seen ([run data](data/runs/)).
+- **Qwen keeps polishing after the fix works**: replaying 18 agent transcripts through hidden tests showed the code at the agent's first green test run already passed in 12 of 14 passes ([`archive/scripts/patcheval-replay.py`](archive/scripts/patcheval-replay.py)).
 
 ## Hardware
 
-Laptop: Intel i7-13700H, NVIDIA RTX 4070 Laptop **8 GB** (35 W cap in most runs), **125 GB RAM**, Manjaro Linux,
-CUDA 13.3. The GPU only runs inference (the desktop is on the Intel iGPU). Models of 76-94 GB live in RAM; the
-GPU holds attention, KV cache and the hottest experts.
+Laptop: Intel i7-13700H, NVIDIA RTX 4070 Laptop **8 GB** (`sm_89`, 35 W steady cap in most runs), **125 GB RAM**,
+Manjaro Linux, CUDA 13.3. The NVIDIA GPU only runs inference (desktop runs on the Intel iGPU). Model weights live in
+`~/.cache/huggingface/`; third-party engines (`Strata/`, `llama.cpp/`, `BenchKit/`, `datasets/`) live outside this repo
+in `~/DEV/AI/engines/` (override via `ENGINES=...`).
 
-## Layout
+## Repository Layout
 
 | Path | What |
 |---|---|
-| [`reports/`](reports/) | charts page, PatchEval report (Markdown + HTML), report and chart generators, merged data (`patcheval-data.json`) |
-| [`docs/`](docs/) | lab notebook (chronological status log), runbook, engine and quant guides, per-model summaries, handovers |
-| [`docs/PATCHEVAL-RUNBOOK.md`](docs/PATCHEVAL-RUNBOOK.md) | how to run PatchEval with pi or mcode on local or hosted models |
-| [`docs/llama-speed-table.md`](docs/llama-speed-table.md) | every speed measurement: engine, quant, context, VRAM |
-| [`scripts/`](scripts/) | server launchers, benchmark and eval drivers, overnight chains, build scripts |
-| [`patches/`](patches/) | BenchKit v0.2.0 changes (pi/mcode harness, telemetry), llama.cpp patches, the `pygments-2828` test fix |
-| [`data/benchkit-results/`](data/benchkit-results/) | raw BenchKit output per run, including full agent transcripts (`results.json`) |
-| [`data/agent-eval/`](data/agent-eval/) | 24-run tool-calling agent suite results (JSONL) |
-| [`data/runs/`](data/runs/), [`data/logs/`](data/logs/) | run summaries, thermal/power/VRAM traces, benchmark logs |
+| [`serve.sh`](serve.sh), [`studio-sync.py`](studio-sync.py), [`MODELS-HOW-TO-START.md`](MODELS-HOW-TO-START.md) | Daily entrypoints for starting tuned local models and syncing Unsloth Studio profiles |
+| [`profiles/`](profiles/) | Per-model JSON profiles (`qwen4-35b-a3b.json`, `medgemma2-*.json`) |
+| [`launchers/`](launchers/) | Active server launcher scripts (`qwen4-35b-strata-official-serve.sh`, `llama-serve-*.sh`) |
+| [`bench/`](bench/) | Active benchmark harnesses (`qwen4-strata-ab.sh`, `patcheval-qwen4-35b.sh`, `kvgrow_stress.py`, `strata-throttle-trace.py`, `llama-agent-eval.py`, `arms/`) |
+| [`reports/`](reports/) | Interactive HTML reports (published via GitHub Pages), PatchEval report, chart generators, merged `patcheval-data.json` |
+| [`docs/`](docs/) | Benchmark reports, chronological lab notebook, PatchEval runbook, engine/quant guides, handovers |
+| [`patches/`](patches/) | BenchKit v0.2.0 diff (pi 1.10.0 / mcode harness, telemetry), llama.cpp patches, `pygments-2828` hidden-test fix |
+| [`data/`](data/) | Structured benchmark outputs (`benchkit-results/`, `agent-eval/`, `runs/`, `logs/`) — raw server logs stay in gitignored `runs/` |
+| [`archive/scripts/`](archive/scripts/) | Historical experiment drivers, build scripts, and one-off benchmarks preserved via `git mv` |
 
 ## Reproduce
 
-1. BenchKit v0.2.0 plus [`patches/benchkit-v0.2.0-local.diff`](patches/benchkit-v0.2.0-local.diff) (and
-   `patches/benchkit-mcode_agent.py` as `src/benchkit/mcode_agent.py` for the mcode harness).
-2. The `pilot-20` PatchEval dataset from BenchKit, with
-   [`patches/patcheval-pygments-2828-hidden-test.patch`](patches/patcheval-pygments-2828-hidden-test.patch) as the
-   hidden test of `pygments-2828` (our `pilot-20-local1`; see runbook section 7).
-3. Follow [`docs/PATCHEVAL-RUNBOOK.md`](docs/PATCHEVAL-RUNBOOK.md). The local runs use
-   [`scripts/patcheval-strata-quants.sh`](scripts/patcheval-strata-quants.sh); hosted runs `scripts/patcheval-hosted.sh`.
-4. Add your run to `reports/patcheval-arms.json`, then
+1. Install engines outside this repo under `~/DEV/AI/engines/` (or set `ENGINES=/path/to/engines`):
+   - `Strata` built natively for your GPU (`cmake -S engine -B build-q4-native`)
+   - `BenchKit` v0.2.0 + [`patches/benchkit-v0.2.0-local.diff`](patches/benchkit-v0.2.0-local.diff) (includes `pi` 1.10.0 + `mcode` harness)
+   - `datasets/patcheval-dataset` (`pilot-20` with [`patches/patcheval-pygments-2828-hidden-test.patch`](patches/patcheval-pygments-2828-hidden-test.patch))
+2. Follow [`docs/PATCHEVAL-RUNBOOK.md`](docs/PATCHEVAL-RUNBOOK.md). Active Qwen4 runs use
+   [`bench/patcheval-qwen4-35b.sh`](bench/patcheval-qwen4-35b.sh) and [`bench/qwen4-strata-ab.sh`](bench/qwen4-strata-ab.sh).
+3. Regenerate PatchEval charts:
    `python3 reports/build_patcheval_data.py && python3 reports/make_patcheval_report.py && python3 reports/make_patcheval_charts.py`.
-
-The scripts are lab tools, not a package: they were run from one flat working folder and contain absolute paths
-from our machine (`/home/sum/...`, `~/Downloads/AI-Runtime`). Adjust paths before running them.
 
 ## License
 
-Our scripts, reports and data: MIT ([LICENSE](LICENSE)). `patches/benchkit-*` modify BenchKit (Apache-2.0); the
-llama.cpp patches modify llama.cpp (MIT). Models, engines and benchmark tasks belong to their authors.
+Our scripts, reports, and data: MIT ([LICENSE](LICENSE)). `patches/benchkit-*` modify BenchKit (Apache-2.0); the
+llama.cpp patches modify llama.cpp (MIT). Models, engines, and benchmark tasks belong to their authors.

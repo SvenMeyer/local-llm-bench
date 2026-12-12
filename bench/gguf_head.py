@@ -4,6 +4,7 @@
 Downloads only the leading bytes, growing the window until the tensor table parses.
 Prints the quant-type histogram so a 66-76 GB download can be validated for ~0 cost.
 """
+import os
 import struct
 import subprocess
 import sys
@@ -11,7 +12,7 @@ import sys
 GGML_TYPES = {}  # filled from our local ggml.h so names are authoritative
 
 
-def load_type_names(hdr="/home/sum/Downloads/AI-Runtime/llama.cpp/ggml/include/ggml.h"):
+def load_type_names(hdr=os.path.expanduser("~/DEV/AI/engines/llama.cpp/ggml/include/ggml.h")):
     import re
     for line in open(hdr):
         m = re.search(r"GGML_TYPE_([A-Z0-9_]+)\s*=\s*(\d+)", line)

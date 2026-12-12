@@ -11,11 +11,14 @@
 #   MTPRT=<drafter dir>   NOMTP=1   SPEC_COST=1   ENGINE_ENV="K=V ..."   LOG=<server log>
 #   LOOP=<Loop .safetensors> [LOOP_PASSES=2|3] [LOOP_CODA=universal|none] [LOOP_CD_OMEGA=F]
 set -uo pipefail
-cd /home/sum/Downloads/AI-Runtime
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+ENGINES=${ENGINES:-$HOME/DEV/AI/engines}
+cd "$ROOT"
+mkdir -p "$ROOT/runs"
 QUANT=${QUANT:-gsq-iq3xxs}
 PORT=${PORT:-8099}
-EXE=${EXE:-/home/sum/Downloads/AI-Runtime/strata-next/build-q4-native/strata}
-[[ -x "$EXE" ]] || EXE=/home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.77/strata
+EXE=${EXE:-$ENGINES/Strata/build-q4-native/strata}
+[[ -x "$EXE" ]] || EXE=$ENGINES/strata-official-0.1.77/strata
 SRV=${SRV:-/home/sum/.local/share/strata/terminal/0.1.77}
 TPY=${TPY:-/home/sum/.local/share/strata/terminal/0.1.77/python/bin/python3.12}
 M=/home/sum/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF
@@ -39,7 +42,7 @@ PREFILL=${PREFILL:-4096}
 SPEC=${SPEC:-6}
 EXTRA=${EXTRA---spec-min-p 0.5 --draft dflash2 --draft-model $DF2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab $DF2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input $KV_RES_DEFAULT}
 CFG=$OP/strata-qwen4-35b-official.json
-LOG=${LOG:-strata-serve-qwen4-35b-${QUANT}${LOOP:+-loop${LOOP_PASSES:-2}}-$(date +%Y%m%d-%H%M).log}
+LOG=${LOG:-runs/strata-serve-qwen4-35b-${QUANT}${LOOP:+-loop${LOOP_PASSES:-2}}-$(date +%Y%m%d-%H%M).log}
 stop() { pkill -TERM -f "serve/server.py --engine strata --config "; pkill -TERM -x strata-host
          for i in $(seq 1 30); do pgrep -x strata-host >/dev/null || break; sleep 1; done; pkill -KILL -x strata-host; }
 [[ "${1:-}" == stop ]] && { stop; echo stopped; exit 0; }

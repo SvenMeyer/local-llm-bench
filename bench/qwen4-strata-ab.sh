@@ -7,20 +7,23 @@
 # arm: CPU < 65 C and SEN6 <= 58 C (the firmware brake). PASSES passes, every second one reversed. Then AGENT=1: agent suite for the winner
 # (+ BASE arm unless AGENT_BASE=0). Usage: ARMS_FILE=arms.txt [ARMS="a b"] [ROUNDS=2] [PASSES=2] [AGENT=1] [BASE=name] ./qwen4-strata-ab.sh
 set -uo pipefail
-cd /home/sum/Downloads/AI-Runtime
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+ENGINES=${ENGINES:-$HOME/DEV/AI/engines}
+cd "$ROOT"
+mkdir -p "$ROOT/runs"
 P=/home/sum/.cache/huggingface/packs
 declare -A DR=([old]=$P/qwen4-35b-udq4kxl-mtp-rt [new]=$P/qwen4-35b-udq4kxl-mtp-rt-dec7 [nat]=$P/qwen4-35b-udq4kxl-mtp-rt-dec7-native)
 ROUNDS=${ROUNDS:-2}; PASSES=${PASSES:-2}; AGENT=${AGENT:-1}
 ARMS_FILE=${ARMS_FILE:?set ARMS_FILE}
 ARMS=${ARMS:-$(awk -F'|' '!/^ *#/ && NF>=4 {gsub(/ /,"",$1); printf "%s ", $1}' $ARMS_FILE)}
 BASE=${BASE:-$(echo $ARMS | cut -d' ' -f1)}
-declare -A EX=([74]=/home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.74/strata [74old]=/home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.74/strata [76]=/home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.76/strata [77]=/home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.77/strata [next]=/home/sum/Downloads/AI-Runtime/strata-next/build-q4-native/strata)
+declare -A EX=([77]=$ENGINES/strata-official-0.1.77/strata [next]=$ENGINES/Strata/build-q4-native/strata)
 T76=${SRV_DIR:-/home/sum/.local/share/strata/terminal/0.1.77}   # server for all arms but 74old (0.1.77 since 2026-12-08 evening)
 row() { awk -F'|' -v n="$1" '{k=$1; gsub(/ /,"",k)} k==n {print; exit}' $ARMS_FILE; }
 start_arm() {  # $1 arm $2 log -> starts the server for this arm
   local r e dr s x v; r=$(row $1); [[ -z "$r" ]] && { echo "no arm $1 in $ARMS_FILE"; return 1; }
   IFS='|' read -r _ e dr s x v <<< "$r"; e=${e// /}; dr=${dr// /}; s=${s// /}; x=$(echo $x); v=$(echo $v)
-  if [[ "$e" == 74old ]]; then srv=/home/sum/Downloads/AI-Runtime/strata-main/terminal; tpy=/home/sum/.local/share/strata/terminal/0.1.52/python/bin/python3.12
+  if [[ "$e" == 74old ]]; then srv=$ENGINES/Strata/terminal; tpy=/home/sum/.local/share/strata/terminal/0.1.52/python/bin/python3.12
   else srv=$T76; tpy=$T76/python/bin/python3.12; fi
   local pf=auto op="" ctx="" ev=""; for kv in $v; do
     if [[ $kv == PREFILL=* ]]; then pf=${kv#PREFILL=}
@@ -28,9 +31,9 @@ start_arm() {  # $1 arm $2 log -> starts the server for this arm
     elif [[ $kv == CTX=* ]]; then ctx=${kv#CTX=}
     else ev+="$kv "; fi
   done   # PREFILL=N / OP=DIR / CTX=N in the env column
-  LOG=$2 EXE=${EX[$e]} SRV=$srv TPY=$tpy OP="$op" CTX="${ctx:-65536}" MTPRT=${DR[$dr]:-${DR[nat]}} SPEC=$s EXTRA="$x" ENGINE_ENV="$ev" PREFILL=$pf NOMTP=$([[ $dr == none ]] && echo 1 || echo 0) ./qwen4-35b-strata-official-serve.sh
+  LOG=$2 EXE=${EX[$e]} SRV=$srv TPY=$tpy OP="$op" CTX="${ctx:-65536}" MTPRT=${DR[$dr]:-${DR[nat]}} SPEC=$s EXTRA="$x" ENGINE_ENV="$ev" PREFILL=$pf NOMTP=$([[ $dr == none ]] && echo 1 || echo 0) "$ROOT/launchers/qwen4-35b-strata-official-serve.sh"
 }
-TS=$(date +%Y%m%d-%H%M); D=qwen4-strata-ab-$TS.d; OUT=qwen4-strata-ab-$TS.txt; mkdir -p $D
+TS=$(date +%Y%m%d-%H%M); D=runs/qwen4-strata-ab-$TS.d; OUT=runs/qwen4-strata-ab-$TS.txt; mkdir -p $D
 export TRACE_MODEL=qwen4-35b-a3b-udq4kxl-strata TRACE_ROUNDS=$ROUNDS
 say() { echo "[$(date +%H:%M:%S)] $*" | tee -a $OUT; }
 cpu_t() { sensors 2>/dev/null | awk '/Package id 0/{gsub(/[+°C]/,"",$4); print int($4)}'; }
@@ -55,7 +58,7 @@ run_arm() {  # $1 arm $2 pass
   local g; g=$(greedy); say "  greedy: $g"
   local mark; mark=$(wc -l < $D/serve-$tag.log.engine)
   btop_on
-  python3 -I strata-throttle-trace.py $tag $(pgrep -x strata-host | head -1) $D/trace-$tag.jsonl 2>&1 | sed 's/^/  /' | tee -a $OUT
+  python3 -I "$ROOT/bench/strata-throttle-trace.py" $tag $(pgrep -x strata-host | head -1) $D/trace-$tag.jsonl 2>&1 | sed 's/^/  /' | tee -a $OUT
   btop_off
   echo "$arm $p OK $mark $g" >> $D/arms.txt
 }
@@ -65,7 +68,7 @@ for p in $(seq 1 $PASSES); do
   list=$ARMS; (( p % 2 == 0 )) && list=$(echo $ARMS | tr ' ' '\n' | tac | tr '\n' ' ')
   for a in $list; do run_arm $a $p; done
 done
-./qwen4-35b-strata-official-serve.sh stop >/dev/null 2>&1
+"$ROOT/launchers/qwen4-35b-strata-official-serve.sh" stop >/dev/null 2>&1
 python3 -I - $D <<'EOF' | tee -a $OUT
 import json,re,sys,statistics as st
 D=sys.argv[1]; rows={}
@@ -116,13 +119,13 @@ if [[ "$AGENT" == 1 && -s $D/winner ]]; then
     cool; say "## agent suite $arm  cpu=$(cpu_t)C sen6=$(sen6)C"
     start_arm $arm $D/serve-agent-$arm.log > $D/start-agent-$arm.txt 2>&1 || { say "  start failed"; continue; }
     L=qwen4-strata-ab-$arm-$TS
-    LABEL=$L SEEDS=1 python3 llama-agent-eval.py > llama-agent-eval-$L.log 2>&1 & bp=$!
-    ./llama-gpu-power-log.sh llama-agent-eval-$L.log.power $bp & wait $bp
-    grep -E ' PASS | FAIL ' llama-agent-eval-$L.log | sed 's/^/  /' | tee -a $OUT
-    awk -F'[ ,]+' '{n++; if($5+0>=1700 && $3+0<31) b++} END{printf "  brake signature (SM>=1700 MHz, <31 W) in %d of %d power samples\n", b, n}' llama-agent-eval-$L.log.power | tee -a $OUT
+    LABEL=$L SEEDS=1 python3 "$ROOT/bench/llama-agent-eval.py" > runs/llama-agent-eval-$L.log 2>&1 & bp=$!
+    "$ROOT/bench/llama-gpu-power-log.sh" runs/llama-agent-eval-$L.log.power $bp & wait $bp
+    grep -E ' PASS | FAIL ' runs/llama-agent-eval-$L.log | sed 's/^/  /' | tee -a $OUT
+    awk -F'[ ,]+' '{n++; if($5+0>=1700 && $3+0<31) b++} END{printf "  brake signature (SM>=1700 MHz, <31 W) in %d of %d power samples\n", b, n}' runs/llama-agent-eval-$L.log.power | tee -a $OUT
   done
-  ./qwen4-35b-strata-official-serve.sh stop >/dev/null 2>&1
+  "$ROOT/launchers/qwen4-35b-strata-official-serve.sh" stop >/dev/null 2>&1
   labs=""; for arm in $list; do labs+=" qwen4-strata-ab-$arm-$TS"; done
-  python3 llama-agent-eval-summary.py $labs 2>&1 | tail -14 | tee -a $OUT
+  python3 "$ROOT/bench/llama-agent-eval-summary.py" $labs 2>&1 | tail -14 | tee -a $OUT
 fi
 say "# done; summary in $OUT"

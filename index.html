@@ -1,3 +1,52 @@
-<!doctype html><meta charset="utf-8"><title>local-llm-bench</title>
-<meta http-equiv="refresh" content="0; url=reports/patcheval-charts.html">
-<a href="reports/patcheval-charts.html">PatchEval charts</a>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>local-llm-bench — 8 GB Laptop GPU Benchmarks</title>
+<style>
+:root{--bg:#0b0e14;--card:#121722;--border:rgba(255,255,255,.10);--ink:#eef2f8;--muted:#9aa7bd;--accent:#3b82f6;--green:#14b789}
+@media (prefers-color-scheme:light){:root{--bg:#f6f7fb;--card:#fff;--border:rgba(15,23,42,.10);--ink:#0f172a;--muted:#475569;--accent:#2563eb;--green:#10a37f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,sans-serif}
+main{max-width:860px;margin:0 auto;padding:48px 20px}
+h1{font-size:28px;margin:0 0 8px;letter-spacing:-.02em}
+p.sub{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;gap:14px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;transition:border-color .15s,transform .1s}
+a.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+a.card.featured{border-color:var(--accent)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,.16);color:var(--accent);margin-bottom:6px}
+.tag.g{background:rgba(20,183,137,.16);color:var(--green)}
+h2{margin:0 0 4px;font-size:17px}
+.desc{color:var(--muted);font-size:13.5px;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>local-llm-bench</h1>
+  <p class="sub">Big open-weight MoE models on an 8 GB RTX 4070 Laptop GPU + 125 GB RAM (Dell XPS 15 9530) — PatchEval, agent tool-calling, long-context stress tests, and engine tuning.</p>
+  <div class="grid">
+    <a class="card featured" href="reports/2026-12-12_qwen4-gsq-iq3xxs-report.html">
+      <span class="tag">Latest · 2026-12-12</span>
+      <h2>Qwen4-35B-A3B: ISTA-DASLab GSQ-RCO IQ3_XXS, --kv-resident &amp; Native Strata</h2>
+      <p class="desc">75.3 tok/s steady 35 W (+18% vs Dec 9, +57% vs Strata stock), 128k int8 KV (3,183 GPU slots), 69.8 tok/s PatchEval engine decode (+24%), and better Python PPL than UD-Q4_K_XL.</p>
+    </a>
+    <a class="card" href="reports/model-comparison.html">
+      <span class="tag g">2026-12-06</span>
+      <h2>Model Comparison: Pareto Front on an 8 GB Laptop</h2>
+      <p class="desc">Qwen4-35B-A3B vs Qwen3.8-Flash-Next vs Inkling-2-Mini vs hosted DeepSeek V4.1 Flash and Claude Opus 5.5 on PatchEval.</p>
+    </a>
+    <a class="card" href="reports/patcheval-charts.html">
+      <span class="tag g">Charts</span>
+      <h2>PatchEval Interactive Charts (Local vs Hosted)</h2>
+      <p class="desc">Score, runtime, token usage, and per-task outcomes across all tested local and hosted models.</p>
+    </a>
+    <a class="card" href="reports/2026-11-02_PatchEval_Report_local-vs-hosted.html">
+      <span class="tag g">Full Report</span>
+      <h2>PatchEval Detailed Report: Local vs Hosted</h2>
+      <p class="desc">Methodology, re-grades, per-task diagnostics, and historical Qwen3.8 / Bonsai 2 / Ornith-1.5 results.</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>

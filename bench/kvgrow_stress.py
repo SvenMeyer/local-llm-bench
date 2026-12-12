@@ -1,7 +1,8 @@
 
-import json, urllib.request, glob, time, sys
+import json, urllib.request, glob, time, sys, os
+eng = os.environ.get('ENGINES', os.path.expanduser('~/DEV/AI/engines'))
 src = []
-for f in sorted(glob.glob('/home/sum/Downloads/AI-Runtime/benchkit-src/BenchKit/src/benchkit/**/*.py', recursive=True)):
+for f in sorted(glob.glob(f'{eng}/BenchKit/src/benchkit/**/*.py', recursive=True)):
     try: src.append('### ' + f.split('benchkit/')[-1] + '\n' + open(f).read())
     except Exception: pass
 text = '\n\n'.join(src)

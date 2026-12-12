@@ -9,7 +9,7 @@ def rf(p):
 def num(p,d=1):
     v=rf(p)
     return int(v)/d if v and v.lstrip('-').isdigit() else None
-S='benchkit-src/BenchKit/src/benchkit/'
+S=os.path.expanduser('~/DEV/AI/engines/BenchKit/src/benchkit/')
 rd=lambda f:open(S+f).read().rstrip('\n')
 LONG=f"Below are two Python modules from a benchmark harness.\n\n### jobs.py\n{rd('jobs.py')}\n\n### config.py\n{rd('config.py')}\n\nTask: review parse_slice and slice_label in jobs.py. List every input that is handled wrongly or inconsistently, then write a corrected version of both functions and pytest cases that cover the edge cases."
 CODE="Write a Python function parse_iso8601_duration(s) that turns strings like 'P3DT4H5M6.5S' or 'PT0.25S' into seconds as a float. Reject invalid input with ValueError. Then write pytest tests for it."

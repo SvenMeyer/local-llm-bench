@@ -7,7 +7,8 @@ import collections
 import json
 import sys
 
-DIR = "/home/sum/Downloads/AI-Runtime"
+import pathlib
+DIR = str(pathlib.Path(__file__).resolve().parent.parent / "runs")
 
 
 def load(label):

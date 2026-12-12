@@ -1,7 +1,7 @@
 {
   "name": "qwen4-35b-a3b",
   "engine": "strata",
-  "launcher": "/home/sum/Downloads/AI-Runtime/qwen4-35b-strata-official-serve.sh",
+  "launcher": "launchers/qwen4-35b-strata-official-serve.sh",
   "launcher_env": {
     "QUANT": "gsq-iq3xxs",
     "EFFORT": "high"

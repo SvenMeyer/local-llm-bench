@@ -26,13 +26,13 @@ import urllib.request
 PORT = os.environ.get("PORT", "8099")
 URL = f"http://127.0.0.1:{PORT}/v1/chat/completions"
 LABEL = os.environ.get("LABEL", "model")
-TASK_DIR = pathlib.Path(os.environ.get("TASK_DIR", "/home/sum/Downloads/AI-Runtime/eval-data/agent-tasks"))
+TASK_DIR = pathlib.Path(os.environ.get("TASK_DIR", os.path.expanduser("~/DEV/AI/engines/datasets/agent-tasks")))
 TASKS = [t for t in os.environ.get("TASKS", "").split(",") if t] or sorted(p.name for p in TASK_DIR.iterdir() if p.is_dir())
 SEEDS = [int(s) for s in os.environ.get("SEEDS", "1").split(",")]
 MAX_TURNS = int(os.environ.get("MAX_TURNS", "16"))
 MAX_TOKENS = int(os.environ.get("MAX_TOKENS", "8192"))
 TASK_TIMEOUT = int(os.environ.get("TASK_TIMEOUT", "2400"))
-OUT = os.environ.get("OUT", f"/home/sum/Downloads/AI-Runtime/llama-agent-eval-{LABEL}.jsonl")
+OUT = os.environ.get("OUT", str(pathlib.Path(__file__).resolve().parent.parent / "runs" / f"llama-agent-eval-{LABEL}.jsonl"))
 EFFORT = os.environ.get("REASONING_EFFORT")  # unset = chat template default
 
 SYSTEM = ("You are a careful software engineer working in a small repository. Use the provided tools "
