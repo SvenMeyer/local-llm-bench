@@ -1,0 +1,5 @@
+# name        | engine | drafter | spec | extra engine flags                         | engine env
+e74           | 74     | nat     | 4    | --spec-min-p 0.5                           |
+e76           | 76     | nat     | 4    | --spec-min-p 0.5                           |
+e74-kvgrow    | 74     | nat     | 4    | --spec-min-p 0.5 --kv-grow                 |
+e76-kvgrow    | 76     | nat     | 4    | --spec-min-p 0.5 --kv-grow                 |

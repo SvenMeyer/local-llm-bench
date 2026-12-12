@@ -1,0 +1,128 @@
+[08:27:12] # Qwen4 Strata A/B (qwen4-strata-ab-arms-20261212-final.txt)  arms='ud-q4kxl-dec9 ud-q4kxl-opt iq3xxs-kv16k-64k iq3xxs-kv16k-128k ' rounds=2 passes=3  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[08:27:12] ## warm-up 1 (discarded)
+[08:27:12] ## ud-q4kxl-dec9-p0  [ud-q4kxl-dec9 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=60C sen6=55C
+[08:27:21]   ready (PID 685412, log qwen4-strata-ab-20261212-0827.d/serve-ud-q4kxl-dec9-p0.log), VRAM 7550 MiB, smoke: 391 17
+[08:27:25]   greedy: 5954cc81c82a 1399
+  [ud-q4kxl-dec9-p0] r1 code   68.2 t/s  10.3s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p0] r1 prose  78.5 t/s   8.9s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p0] r1 agent  76.2 t/s   9.2s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p0] r2 code   66.4 t/s  10.5s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p0] r2 prose  68.4 t/s  10.2s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p0] r2 agent  70.4 t/s   9.9s  CPU at 400 MHz   0s
+[08:29:10] ## ud-q4kxl-dec9-p1  [ud-q4kxl-dec9 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=64C sen6=58C
+[08:29:20]   ready (PID 687684, log qwen4-strata-ab-20261212-0827.d/serve-ud-q4kxl-dec9-p1.log), VRAM 7550 MiB, smoke: 391 17
+[08:29:25]   greedy: 98f5e4a949e5 1470
+  [ud-q4kxl-dec9-p1] r1 code   61.6 t/s  11.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p1] r1 prose  57.3 t/s  12.2s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p1] r1 agent  73.2 t/s   9.5s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p1] r2 code   53.6 t/s  13.0s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p1] r2 prose  62.6 t/s  11.2s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p1] r2 agent  74.6 t/s   9.4s  CPU at 400 MHz   0s
+[08:32:04] ## ud-q4kxl-opt-p1  [ud-q4kxl-opt | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096]  cpu=60C sen6=57C
+[08:32:14]   ready (PID 689792, log qwen4-strata-ab-20261212-0827.d/serve-ud-q4kxl-opt-p1.log), VRAM 7552 MiB, smoke: 391 16
+[08:32:19]   greedy: 80e03921ec98 1429
+  [ud-q4kxl-opt-p1] r1 code   64.6 t/s  10.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p1] r1 prose  59.1 t/s  11.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p1] r1 agent  75.7 t/s   9.2s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p1] r2 code   63.3 t/s  11.1s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p1] r2 prose  70.6 t/s   9.9s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p1] r2 agent  67.6 t/s  10.3s  CPU at 400 MHz   0s
+[08:34:25] ## iq3xxs-kv16k-64k-p1  [iq3xxs-kv16k-64k | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 16384 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=61C sen6=58C
+[08:34:32]   ready (PID 692260, log qwen4-strata-ab-20261212-0827.d/serve-iq3xxs-kv16k-64k-p1.log), VRAM 7538 MiB, smoke: 391 16
+[08:34:37]   greedy: 399f2079684e 1492
+  [iq3xxs-kv16k-64k-p1] r1 code   70.1 t/s  10.0s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p1] r1 prose  78.8 t/s   8.9s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p1] r1 agent  76.3 t/s   9.2s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p1] r2 code   75.5 t/s   9.2s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p1] r2 prose  80.0 t/s   8.7s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p1] r2 agent  82.8 t/s   8.5s  CPU at 400 MHz   0s
+[08:36:17] ## iq3xxs-kv16k-128k-p1  [iq3xxs-kv16k-128k | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 16384 | PREFILL=4096 CTX=131072 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[08:36:27]   ready (PID 694525, log qwen4-strata-ab-20261212-0827.d/serve-iq3xxs-kv16k-128k-p1.log), VRAM 7538 MiB, smoke: 391 16
+[08:36:30]   greedy: 75614d6eb751 972
+  [iq3xxs-kv16k-128k-p1] r1 code   80.7 t/s   8.7s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p1] r1 prose  74.0 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p1] r1 agent  80.9 t/s   8.7s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p1] r2 code   72.3 t/s   9.7s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p1] r2 prose  79.7 t/s   8.8s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p1] r2 agent  84.9 t/s   8.2s  CPU at 400 MHz   0s
+[08:38:25] ## iq3xxs-kv16k-128k-p2  [iq3xxs-kv16k-128k | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 16384 | PREFILL=4096 CTX=131072 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=61C sen6=57C
+[08:38:35]   ready (PID 696865, log qwen4-strata-ab-20261212-0827.d/serve-iq3xxs-kv16k-128k-p2.log), VRAM 7538 MiB, smoke: 391 16
+[08:38:40]   greedy: fe0285e92243 1514
+  [iq3xxs-kv16k-128k-p2] r1 code   67.7 t/s  10.3s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p2] r1 prose  74.4 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p2] r1 agent  85.9 t/s   8.1s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p2] r2 code   70.5 t/s   9.9s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p2] r2 prose  71.8 t/s   9.7s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p2] r2 agent  75.5 t/s   9.3s  CPU at 400 MHz   0s
+[08:40:23] ## iq3xxs-kv16k-64k-p2  [iq3xxs-kv16k-64k | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 16384 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[08:40:33]   ready (PID 699246, log qwen4-strata-ab-20261212-0827.d/serve-iq3xxs-kv16k-64k-p2.log), VRAM 7538 MiB, smoke: 391 16
+[08:40:37]   greedy: 399f2079684e 1492
+  [iq3xxs-kv16k-64k-p2] r1 code   69.7 t/s  10.1s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p2] r1 prose  71.2 t/s   9.8s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p2] r1 agent  72.7 t/s   9.6s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p2] r2 code   69.3 t/s  10.1s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p2] r2 prose  85.5 t/s   8.2s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p2] r2 agent  80.5 t/s   8.7s  CPU at 400 MHz   0s
+[08:42:20] ## ud-q4kxl-opt-p2  [ud-q4kxl-opt | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096]  cpu=64C sen6=58C
+[08:42:30]   ready (PID 701588, log qwen4-strata-ab-20261212-0827.d/serve-ud-q4kxl-opt-p2.log), VRAM 7552 MiB, smoke: 391 16
+[08:42:35]   greedy: 350870c40b46 1549
+  [ud-q4kxl-opt-p2] r1 code   56.4 t/s  12.3s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p2] r1 prose  65.5 t/s  10.7s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p2] r1 agent  74.2 t/s   9.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p2] r2 code   64.6 t/s  10.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p2] r2 prose  73.8 t/s   9.5s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p2] r2 agent  68.2 t/s  10.2s  CPU at 400 MHz   0s
+[08:44:55] ## ud-q4kxl-dec9-p2  [ud-q4kxl-dec9 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=61C sen6=58C
+[08:45:05]   ready (PID 704011, log qwen4-strata-ab-20261212-0827.d/serve-ud-q4kxl-dec9-p2.log), VRAM 7550 MiB, smoke: 391 16
+[08:45:10]   greedy: c4996faa62e9 1391
+  [ud-q4kxl-dec9-p2] r1 code   61.1 t/s  11.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p2] r1 prose  81.9 t/s   8.5s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p2] r1 agent  62.7 t/s  11.1s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p2] r2 code   60.6 t/s  11.5s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p2] r2 prose  64.1 t/s  10.9s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p2] r2 agent  64.3 t/s  10.9s  CPU at 400 MHz   0s
+[08:47:32] ## ud-q4kxl-dec9-p3  [ud-q4kxl-dec9 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=60C sen6=58C
+[08:47:42]   ready (PID 706196, log qwen4-strata-ab-20261212-0827.d/serve-ud-q4kxl-dec9-p3.log), VRAM 7550 MiB, smoke: 391 16
+[08:47:47]   greedy: 5d9ef62d895f 1496
+  [ud-q4kxl-dec9-p3] r1 code   63.5 t/s  11.0s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p3] r1 prose  60.4 t/s  11.6s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p3] r1 agent  74.1 t/s   9.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p3] r2 code   60.2 t/s  11.6s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p3] r2 prose  67.3 t/s  10.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-dec9-p3] r2 agent  73.4 t/s   9.5s  CPU at 400 MHz   0s
+[08:50:08] ## ud-q4kxl-opt-p3  [ud-q4kxl-opt | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096]  cpu=59C sen6=58C
+[08:50:18]   ready (PID 708197, log qwen4-strata-ab-20261212-0827.d/serve-ud-q4kxl-opt-p3.log), VRAM 7552 MiB, smoke: 391 16
+[08:50:23]   greedy: 80e03921ec98 1429
+  [ud-q4kxl-opt-p3] r1 code   65.6 t/s  10.6s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p3] r1 prose  75.8 t/s   9.2s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p3] r1 agent  68.6 t/s  10.2s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p3] r2 code   70.5 t/s   9.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p3] r2 prose  71.6 t/s   9.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-opt-p3] r2 agent  74.3 t/s   9.4s  CPU at 400 MHz   0s
+[08:52:39] ## iq3xxs-kv16k-64k-p3  [iq3xxs-kv16k-64k | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 16384 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=59C sen6=58C
+[08:52:47]   ready (PID 710498, log qwen4-strata-ab-20261212-0827.d/serve-iq3xxs-kv16k-64k-p3.log), VRAM 7538 MiB, smoke: 391 16
+[08:52:51]   greedy: 399f2079684e 1492
+  [iq3xxs-kv16k-64k-p3] r1 code   77.7 t/s   9.0s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p3] r1 prose  68.2 t/s  10.3s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p3] r1 agent  78.3 t/s   8.9s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p3] r2 code   71.3 t/s   9.8s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p3] r2 prose  69.4 t/s  10.1s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-64k-p3] r2 agent  73.9 t/s   9.4s  CPU at 400 MHz   0s
+[08:54:51] ## iq3xxs-kv16k-128k-p3  [iq3xxs-kv16k-128k | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 16384 | PREFILL=4096 CTX=131072 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=61C sen6=58C
+[08:55:00]   ready (PID 713132, log qwen4-strata-ab-20261212-0827.d/serve-iq3xxs-kv16k-128k-p3.log), VRAM 7538 MiB, smoke: 391 16
+[08:55:03]   greedy: 75614d6eb751 972
+  [iq3xxs-kv16k-128k-p3] r1 code   69.6 t/s  10.1s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p3] r1 prose  72.6 t/s   9.6s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p3] r1 agent  73.2 t/s   9.6s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p3] r2 code   70.4 t/s   9.9s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p3] r2 prose  76.2 t/s   9.2s  CPU at 400 MHz   0s
+  [iq3xxs-kv16k-128k-p3] r2 agent  75.4 t/s   9.3s  CPU at 400 MHz   0s
+
+arm            t/s med   mean   code  prose  agent eng t/s  MTP acc  sfx acc  GPU%  GPU W CPU cores braked   n memMHz  greedy
+ud-q4kxl-dec9     63.1   65.4   60.1   65.6   70.4    65.3    61.6%    80.3%   100   34.7      5.94      0  18   5801  DIFF 5d9ef62d895f,98f5e4a949e5,c4996faa62e9
+ud-q4kxl-opt      68.4   68.3   64.2   69.4   71.4    68.3    63.6%    82.1%   100   34.4      5.90      0  18   5792  DIFF 350870c40b46,80e03921ec98
+iq3xxs-kv16k-64k    74.7   75.1   72.3   75.5   77.4    75.0    61.8%    78.2%   100   34.6      5.90      0  18   5625  DIFF 399f2079684e
+iq3xxs-kv16k-128k    74.2   75.3   71.9   74.8   79.3    75.2    62.5%    83.1%    99   34.4      5.95      0  18   5729  DIFF 75614d6eb751,fe0285e92243
+
+WINNER iq3xxs-kv16k-64k 74.7
+[08:56:18] # done; summary in qwen4-strata-ab-20261212-0827.txt

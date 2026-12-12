@@ -1,0 +1,5 @@
+# name     | engine | drafter | spec | extra engine flags | engine env
+e77        | 77     | nat     | 4    | --spec-min-p 0.5   |
+e76        | 76     | nat     | 4    | --spec-min-p 0.5   |
+e77-df2    | 77     | nat     | 6    | --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |
+e77-nomtp  | 77     | none    | 2    |                    |

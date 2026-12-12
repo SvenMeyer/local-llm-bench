@@ -1,0 +1,8 @@
+qwen4-strata-ab-e77-df2-20261208-2020 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    646      12s  tg 73.04  draft 450/735
+qwen4-strata-ab-e77-df2-20261208-2020 t2-slugify         s1 PASS  turns  9  calls  9 bad 0  tok   1861      28s  tg 81.54  draft 1372/1854
+qwen4-strata-ab-e77-df2-20261208-2020 t3-refactor        s1 PASS  turns  6  calls 12 bad 0  tok    722      14s  tg 73.3  draft 521/836
+qwen4-strata-ab-e77-df2-20261208-2020 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    661      24s  tg 66.94  draft 439/750
+qwen4-strata-ab-e77-df2-20261208-2020 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    379      15s  tg 39.56  draft 246/469
+qwen4-strata-ab-e77-df2-20261208-2020 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1497      64s  tg 34.77  draft 982/1493
+qwen4-strata-ab-e77-df2-20261208-2020 t7-calc            s1 PASS  turns 13  calls 13 bad 0  tok  11036     228s  tg 57.14  draft 7655/10582
+qwen4-strata-ab-e77-df2-20261208-2020 t8-scheduler       s1 PASS  turns  8  calls 10 bad 1  tok   6527     137s  tg 49.53  draft 4391/6218

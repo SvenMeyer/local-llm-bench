@@ -1,0 +1,15 @@
+[12:18:06] # Qwen4 MTP Dec-7 A/B  arms='nat-s3' rounds=1 passes=1  engine q4lite 0.1.74  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[12:18:07] ## nat-s3-p1  drafter=nat spec=3 extra='' spec_cost=0  cpu=51C
+[12:18:24]   ready (PID 50817, log qwen4-mtp-dec7-ab-20261208-1218.d/serve-nat-s3-p1.log), VRAM 7636 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.29 s (1995 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[12:18:29]   greedy: 74a9a55674c6 1562
+  [nat-s3-p1] r1 code   71.5 t/s   9.7s  CPU at 400 MHz   0s
+  [nat-s3-p1] r1 prose  75.0 t/s   9.3s  CPU at 400 MHz   0s
+  [nat-s3-p1] r1 agent  66.4 t/s  10.5s  CPU at 400 MHz   0s
+
+arm            t/s med   mean   code  prose  agent eng t/s  MTP acc  sfx acc  GPU%  GPU W CPU cores braked   n  greedy
+nat-s3            71.5   71.0   71.5   75.0   66.4    71.2    57.8%    59.9%   100   43.5      5.96      0   3  DIFF 74a9a55674c6
+
+WINNER nat-s3 71.5
+[12:19:15] # done; summary in qwen4-mtp-dec7-ab-20261208-1218.txt

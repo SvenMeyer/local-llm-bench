@@ -3,10 +3,11 @@
   "engine": "strata",
   "launcher": "/home/sum/Downloads/AI-Runtime/qwen4-35b-strata-official-serve.sh",
   "launcher_env": {
+    "QUANT": "gsq-iq3xxs",
     "EFFORT": "high"
   },
   "port": 8099,
-  "served_model_name": "qwen4-35b-a3b-udq4kxl-strata",
-  "measured": "55-67 t/s decode, PatchEval 17/20 at high - 2026-12-06_benchmark_model-pick-day.md",
+  "served_model_name": "qwen4-35b-a3b-gsq-iq3xxs-strata",
+  "measured": "2026-12-12: ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) on native strata-next (sm_89 + AVX-VNNI) + DFlash2 (--spec 6 --draft-conf 0.35) + --kv-resident 16384 --prefill 4096, 128k int8 KV (3,183 VRAM expert slots): 75.3 t/s mean / 74.2 med at steady 35 W (64k: 75.1 / 74.7; 63k stress: 70.1 t/s, 0 KV overflows; agent suite 8/8 at 73.16 t/s in 4m 35s; PatchEval 16/20 at 69.8 tok/s engine / 58.9 stream, +24% engine decode vs Dec 9 UD-Q4_K_XL; Python PPL 3.30 vs UD-Q4_K_XL 3.40). Set QUANT=ud-q4kxl for Unsloth UD-Q4_K_XL (68.4 t/s med with --kv-resident 8192 --prefill 4096). Report: 2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md",
   "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
 }

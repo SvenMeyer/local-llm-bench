@@ -1,0 +1,162 @@
+[02:41:47] # Qwen4 Strata A/B (qwen4-strata-ab-arms-20261209-kvres.txt)  arms='df2 df2-kvres4096 df2-kvres8192 df2-kvres4096-pf ' rounds=2 passes=3  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[02:41:47] ## warm-up 1 (discarded)
+[02:41:47] ## df2-p0  [df2 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=61C sen6=52C
+[02:42:04]   ready (PID 10803, log qwen4-strata-ab-20261212-0241.d/serve-df2-p0.log), VRAM 7550 MiB, smoke: 391 16
+[02:42:10]   greedy: f4a2d7dc27b3 1481
+  [df2-p0] r1 code   75.6 t/s   9.2s  CPU at 400 MHz   0s
+  [df2-p0] r1 prose  79.2 t/s   8.8s  CPU at 400 MHz   0s
+  [df2-p0] r1 agent  83.3 t/s   8.4s  CPU at 400 MHz   0s
+  [df2-p0] r2 code   74.3 t/s   9.3s  CPU at 400 MHz   0s
+  [df2-p0] r2 prose  74.5 t/s   9.4s  CPU at 400 MHz   0s
+  [df2-p0] r2 agent  86.1 t/s   8.1s  CPU at 400 MHz   0s
+[02:44:04] ## df2-p1  [df2 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=61C sen6=57C
+[02:44:14]   ready (PID 14911, log qwen4-strata-ab-20261212-0241.d/serve-df2-p1.log), VRAM 7550 MiB, smoke: 391 16
+[02:44:19]   greedy: c4996faa62e9 1391
+  [df2-p1] r1 code   63.4 t/s  11.0s  CPU at 400 MHz   0s
+  [df2-p1] r1 prose  64.1 t/s  10.9s  CPU at 400 MHz   0s
+  [df2-p1] r1 agent  73.5 t/s   9.5s  CPU at 400 MHz   0s
+  [df2-p1] r2 code   62.6 t/s  11.2s  CPU at 400 MHz   0s
+  [df2-p1] r2 prose  55.8 t/s  12.5s  CPU at 400 MHz   0s
+  [df2-p1] r2 agent  70.9 t/s   9.9s  CPU at 400 MHz   0s
+[02:46:41] ## df2-kvres4096-p1  [df2-kvres4096 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 4096 |]  cpu=62C sen6=58C
+[02:46:51]   ready (PID 18153, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres4096-p1.log), VRAM 7554 MiB, smoke: 391 16
+[02:46:56]   greedy: 401d9c021ccf 1404
+  [df2-kvres4096-p1] r1 code   61.0 t/s  11.5s  CPU at 400 MHz   0s
+  [df2-kvres4096-p1] r1 prose  63.5 t/s  11.0s  CPU at 400 MHz   0s
+  [df2-kvres4096-p1] r1 agent  72.8 t/s   9.6s  CPU at 400 MHz   0s
+  [df2-kvres4096-p1] r2 code   61.2 t/s  11.4s  CPU at 400 MHz   0s
+  [df2-kvres4096-p1] r2 prose  59.2 t/s  11.8s  CPU at 400 MHz   0s
+  [df2-kvres4096-p1] r2 agent  70.0 t/s  10.0s  CPU at 400 MHz   0s
+[02:49:33] ## df2-kvres8192-p1  [df2-kvres8192 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 |]  cpu=61C sen6=58C
+[02:49:43]   ready (PID 22231, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres8192-p1.log), VRAM 7554 MiB, smoke: 391 16
+[02:49:48]   greedy: cf80f0a379f2 1487
+  [df2-kvres8192-p1] r1 code   58.1 t/s  12.0s  CPU at 400 MHz   0s
+  [df2-kvres8192-p1] r1 prose  70.1 t/s  10.0s  CPU at 400 MHz   0s
+  [df2-kvres8192-p1] r1 agent  70.3 t/s  10.0s  CPU at 400 MHz   0s
+  [df2-kvres8192-p1] r2 code   72.5 t/s   9.6s  CPU at 400 MHz   0s
+  [df2-kvres8192-p1] r2 prose  63.0 t/s  11.1s  CPU at 400 MHz   0s
+  [df2-kvres8192-p1] r2 agent  64.0 t/s  10.9s  CPU at 400 MHz   0s
+[02:52:24] ## df2-kvres4096-pf-p1  [df2-kvres4096-pf | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 4096 | PREFILL=4096]  cpu=62C sen6=58C
+[02:52:33]   ready (PID 25216, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres4096-pf-p1.log), VRAM 7552 MiB, smoke: 391 17
+[02:52:39]   greedy: 678380a06db5 1418
+  [df2-kvres4096-pf-p1] r1 code   66.4 t/s  10.5s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p1] r1 prose  74.5 t/s   9.4s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p1] r1 agent  72.1 t/s   9.7s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p1] r2 code   72.3 t/s   9.7s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p1] r2 prose  63.6 t/s  11.0s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p1] r2 agent  67.1 t/s  10.4s  CPU at 400 MHz   0s
+[02:55:12] ## df2-kvres4096-pf-p2  [df2-kvres4096-pf | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 4096 | PREFILL=4096]  cpu=61C sen6=58C
+[02:55:22]   ready (PID 28115, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres4096-pf-p2.log), VRAM 7552 MiB, smoke: 391 16
+[02:55:27]   greedy: 98b52f6eee34 1439
+  [df2-kvres4096-pf-p2] r1 code   61.9 t/s  11.3s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p2] r1 prose  75.2 t/s   9.3s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p2] r1 agent  76.0 t/s   9.2s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p2] r2 code   63.5 t/s  10.9s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p2] r2 prose  64.9 t/s  10.8s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p2] r2 agent  73.5 t/s   9.5s  CPU at 400 MHz   0s
+[02:57:46] ## df2-kvres8192-p2  [df2-kvres8192 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 |]  cpu=61C sen6=58C
+[02:57:56]   ready (PID 30474, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres8192-p2.log), VRAM 7554 MiB, smoke: 391 16
+[02:58:01]   greedy: cf80f0a379f2 1487
+  [df2-kvres8192-p2] r1 code   64.7 t/s  10.8s  CPU at 400 MHz   0s
+  [df2-kvres8192-p2] r1 prose  58.1 t/s  12.1s  CPU at 400 MHz   0s
+  [df2-kvres8192-p2] r1 agent  71.1 t/s   9.8s  CPU at 400 MHz   0s
+  [df2-kvres8192-p2] r2 code   61.8 t/s  11.2s  CPU at 400 MHz   0s
+  [df2-kvres8192-p2] r2 prose  75.9 t/s   9.2s  CPU at 400 MHz   0s
+  [df2-kvres8192-p2] r2 agent  77.2 t/s   9.1s  CPU at 400 MHz   0s
+[03:00:05] ## df2-kvres4096-p2  [df2-kvres4096 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 4096 |]  cpu=62C sen6=58C
+[03:00:14]   ready (PID 32814, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres4096-p2.log), VRAM 7554 MiB, smoke: 391 16
+[03:00:19]   greedy: 801b3b5fead8 1409
+  [df2-kvres4096-p2] r1 code   62.3 t/s  11.2s  CPU at 400 MHz   0s
+  [df2-kvres4096-p2] r1 prose  66.2 t/s  10.6s  CPU at 400 MHz   0s
+  [df2-kvres4096-p2] r1 agent  63.1 t/s  11.1s  CPU at 400 MHz   0s
+  [df2-kvres4096-p2] r2 code   60.2 t/s  11.6s  CPU at 400 MHz   0s
+  [df2-kvres4096-p2] r2 prose  63.1 t/s  11.1s  CPU at 400 MHz   0s
+  [df2-kvres4096-p2] r2 agent  69.9 t/s  10.0s  CPU at 400 MHz   0s
+[03:02:42] ## df2-p2  [df2 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=61C sen6=58C
+[03:02:52]   ready (PID 35990, log qwen4-strata-ab-20261212-0241.d/serve-df2-p2.log), VRAM 7550 MiB, smoke: 391 16
+[03:02:57]   greedy: f4a2d7dc27b3 1481
+  [df2-p2] r1 code   62.1 t/s  11.2s  CPU at 400 MHz   0s
+  [df2-p2] r1 prose  59.3 t/s  11.8s  CPU at 400 MHz   0s
+  [df2-p2] r1 agent  71.0 t/s   9.9s  CPU at 400 MHz   0s
+  [df2-p2] r2 code   53.1 t/s  13.1s  CPU at 400 MHz   0s
+  [df2-p2] r2 prose  70.7 t/s   9.9s  CPU at 400 MHz   0s
+  [df2-p2] r2 agent  76.5 t/s   9.2s  CPU at 400 MHz   0s
+[03:05:19] ## df2-p3  [df2 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input |]  cpu=61C sen6=58C
+[03:05:29]   ready (PID 37943, log qwen4-strata-ab-20261212-0241.d/serve-df2-p3.log), VRAM 7550 MiB, smoke: 391 16
+[03:05:34]   greedy: c4996faa62e9 1391
+  [df2-p3] r1 code   61.4 t/s  11.3s  CPU at 400 MHz   0s
+  [df2-p3] r1 prose  62.1 t/s  11.3s  CPU at 400 MHz   0s
+  [df2-p3] r1 agent  71.4 t/s   9.8s  CPU at 400 MHz   0s
+  [df2-p3] r2 code   59.7 t/s  11.7s  CPU at 400 MHz   0s
+  [df2-p3] r2 prose  71.7 t/s   9.8s  CPU at 400 MHz   0s
+  [df2-p3] r2 agent  75.2 t/s   9.3s  CPU at 400 MHz   0s
+[03:07:54] ## df2-kvres4096-p3  [df2-kvres4096 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 4096 |]  cpu=61C sen6=58C
+[03:08:04]   ready (PID 39834, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres4096-p3.log), VRAM 7554 MiB, smoke: 391 16
+[03:08:09]   greedy: 801b3b5fead8 1409
+  [df2-kvres4096-p3] r1 code   61.9 t/s  11.3s  CPU at 400 MHz   0s
+  [df2-kvres4096-p3] r1 prose  74.7 t/s   9.4s  CPU at 400 MHz   0s
+  [df2-kvres4096-p3] r1 agent  73.4 t/s   9.5s  CPU at 400 MHz   0s
+  [df2-kvres4096-p3] r2 code   63.0 t/s  11.1s  CPU at 400 MHz   0s
+  [df2-kvres4096-p3] r2 prose  67.6 t/s  10.3s  CPU at 400 MHz   0s
+  [df2-kvres4096-p3] r2 agent  70.6 t/s   9.9s  CPU at 400 MHz   0s
+[03:10:12] ## df2-kvres8192-p3  [df2-kvres8192 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 |]  cpu=62C sen6=59C
+[03:10:22]   ready (PID 42130, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres8192-p3.log), VRAM 7554 MiB, smoke: 391 16
+[03:10:27]   greedy: fcdac6172cbe 1440
+  [df2-kvres8192-p3] r1 code   69.6 t/s  10.1s  CPU at 400 MHz   0s
+  [df2-kvres8192-p3] r1 prose  62.1 t/s  11.3s  CPU at 400 MHz   0s
+  [df2-kvres8192-p3] r1 agent  75.4 t/s   9.3s  CPU at 400 MHz   0s
+  [df2-kvres8192-p3] r2 code   57.7 t/s  12.1s  CPU at 400 MHz   0s
+  [df2-kvres8192-p3] r2 prose  66.5 t/s  10.5s  CPU at 400 MHz   0s
+  [df2-kvres8192-p3] r2 agent  73.9 t/s   9.5s  CPU at 400 MHz   0s
+[03:12:47] ## df2-kvres4096-pf-p3  [df2-kvres4096-pf | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/lm-studio/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/lm-studio/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 4096 | PREFILL=4096]  cpu=60C sen6=58C
+[03:12:56]   ready (PID 44511, log qwen4-strata-ab-20261212-0241.d/serve-df2-kvres4096-pf-p3.log), VRAM 7552 MiB, smoke: 391 16
+[03:13:01]   greedy: 401d9c021ccf 1404
+  [df2-kvres4096-pf-p3] r1 code   62.1 t/s  11.2s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p3] r1 prose  74.9 t/s   9.3s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p3] r1 agent  70.9 t/s   9.9s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p3] r2 code   60.2 t/s  11.6s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p3] r2 prose  64.0 t/s  10.9s  CPU at 400 MHz   0s
+  [df2-kvres4096-pf-p3] r2 agent  70.1 t/s  10.0s  CPU at 400 MHz   0s
+
+arm            t/s med   mean   code  prose  agent eng t/s  MTP acc  sfx acc  GPU%  GPU W CPU cores braked   n memMHz  greedy
+df2               63.8   65.8   60.4   64.0   73.1    65.7    62.8%    85.5%   100   34.5      5.94      0  18   5876  DIFF c4996faa62e9,f4a2d7dc27b3
+df2-kvres4096     63.3   65.8   61.6   65.7   70.0    65.6    62.0%    80.1%   100   34.2      5.91      0  18   5764  DIFF 401d9c021ccf,801b3b5fead8
+df2-kvres8192     68.0   67.3   64.1   65.9   72.0    67.2    64.0%    81.1%   100   34.4      5.93      0  18   5737  DIFF cf80f0a379f2,fcdac6172cbe
+df2-kvres4096-pf    68.6   68.5   64.4   69.5   71.6    68.4    64.1%    79.6%    99   34.4      5.95      0  18   5801  DIFF 401d9c021ccf,678380a06db5,98b52f6eee34
+
+WINNER df2-kvres4096-pf 68.6
+[03:15:08] ## agent suite df2-kvres4096-pf  cpu=61C sen6=58C
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t1-bugfix-stats    s1 PASS  turns  5  calls  6 bad 0  tok    643      12s  tg 77.88  draft 457/727
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t2-slugify         s1 PASS  turns  5  calls  5 bad 0  tok   1413      22s  tg 75.12  draft 957/1525
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    704      13s  tg 73.29  draft 498/844
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    572      22s  tg 74.13  draft 401/636
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    370       8s  tg 70.91  draft 252/433
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1471      24s  tg 74.18  draft 1010/1603
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t7-calc            s1 PASS  turns  7  calls  7 bad 0  tok   5660     131s  tg 46.43  draft 3799/5619
+  qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 t8-scheduler       s1 PASS  turns  5  calls  8 bad 0  tok   7888     155s  tg 52.17  draft 4985/7606
+  brake signature (SM>=1700 MHz, <31 W) in 13 of 71 power samples
+[03:22:44] ## agent suite df2  cpu=60C sen6=58C
+  qwen4-strata-ab-df2-20261212-0241 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    676      12s  tg 70.9  draft 453/792
+  qwen4-strata-ab-df2-20261212-0241 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   2154      33s  tg 72.83  draft 1431/2253
+  qwen4-strata-ab-df2-20261212-0241 t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    711      13s  tg 74.08  draft 512/844
+  qwen4-strata-ab-df2-20261212-0241 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    715      23s  tg 74.07  draft 504/774
+  qwen4-strata-ab-df2-20261212-0241 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    405       9s  tg 68.7  draft 272/470
+  qwen4-strata-ab-df2-20261212-0241 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1734      32s  tg 61.7  draft 1130/1730
+  qwen4-strata-ab-df2-20261212-0241 t7-calc            s1 PASS  turns 12  calls 12 bad 0  tok   9217     216s  tg 48.39  draft 6927/8761
+  qwen4-strata-ab-df2-20261212-0241 t8-scheduler       s1 PASS  turns 10  calls 13 bad 0  tok   7358     182s  tg 42.9  draft 4924/6955
+  brake signature (SM>=1700 MHz, <31 W) in 44 of 94 power samples
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 | 8/8 | 53 (0) | 0 | 0 | 5.2 | 2340 | 0.8 | 0.1 | 54.66 | 65% |
+| qwen4-strata-ab-df2-20261212-0241 | 8/8 | 64 (0) | 0 | 0 | 6.8 | 2871 | 1.1 | 0.1 | 50.55 | 72% |
+
+| task | qwen4-strata-ab-df2-kvres4096-pf-20261212-0241 pass · min | qwen4-strata-ab-df2-20261212-0241 pass · min |
+|---|---:|---:|
+| t1-bugfix-stats | 1/1 · 0.2 | 1/1 · 0.2 |
+| t2-slugify | 1/1 · 0.4 | 1/1 · 0.6 |
+| t3-refactor | 1/1 · 0.2 | 1/1 · 0.2 |
+| t4-logparse | 1/1 · 0.4 | 1/1 · 0.4 |
+| t5-config | 1/1 · 0.1 | 1/1 · 0.1 |
+| t6-lru | 1/1 · 0.4 | 1/1 · 0.5 |
+| t7-calc | 1/1 · 2.2 | 1/1 · 3.6 |
+| t8-scheduler | 1/1 · 2.6 | 1/1 · 3.0 |
+[03:31:42] # done; summary in qwen4-strata-ab-20261212-0241.txt

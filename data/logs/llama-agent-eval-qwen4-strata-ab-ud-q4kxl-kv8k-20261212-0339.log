@@ -1,0 +1,8 @@
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    702      12s  tg 72.32  draft 481/835
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1584      24s  tg 77.85  draft 1104/1650
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t3-refactor        s1 PASS  turns  6  calls 11 bad 0  tok    758      14s  tg 75.85  draft 546/891
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    722      25s  tg 67.65  draft 483/808
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    410       9s  tg 70.49  draft 279/479
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok    995      16s  tg 78.89  draft 716/1056
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   3044      72s  tg 46.62  draft 2117/3008
+qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t8-scheduler       s1 PASS  turns 10  calls 12 bad 0  tok   9787     209s  tg 55.94  draft 5794/9198

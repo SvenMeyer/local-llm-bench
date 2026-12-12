@@ -1,0 +1,82 @@
+Strata - Qwen Qwen4-35B-A3B on a normal PC (a GPU + system RAM + CPU)
+
+=== Step 1: checking your PC ===
+  [ok] GPU: NVIDIA GeForce RTX 4070 Laptop GPU, 8.0 GB VRAM, compute capability 8.9, driver 620.70.06
+  [!]  less than 12 GB of VRAM: Strata will run, but most experts stay on the CPU and it will be slow
+  [ok] RAM: 125 GB
+  [ok] CPU: 13th Gen Intel(R) Core(TM) i7-13700H (AVX2)
+  [ok] PCIe: 4.0 x8
+
+=== Step 2: your choices ===
+
+  Qwen Qwen4-35B-A3B - Strata's own quantization of Qwen's model: a 35B-A3B mixture-of-experts model (3B active, thinking on or off, reads pictures): three builds, Compact for a 12 to 16 GB card, Balanced for 24 GB, Ultra for 32 GB and more
+  [ok] model: Qwen Qwen4-35B-A3B
+  Its license: Qwen's base model terms (the model card of Qwen/Qwen4-35B-A3B, Hugging Face revision e45bb9529f2e6c3f4c2c91984926a3e1619f296d)
+  [!]  RTX 40 (Ada) (sm_89): the engine is built for it, not run with this model yet
+  [ok] size: UD-Q4_K_XL
+  The draft layer (MTP) is off by default on a card under 6 GB; --mtp on turns it on.
+  [ok] context: 65536 tokens
+
+  Unsloth's UD-Q4_K_XL GGUF of the model, community-supported (the same engine reads it); setup prepares it for the engine, which takes a few minutes.
+  [!]  A card of 0 GB holds only part of UD-Q4_K_XL; the rest of the model is read from RAM, which is slower.
+  The install also writes about 27 GB of prepared files to /home/sum/.cache/lm-studio/models/qwen4-35b-a3b beside the download.
+
+=== Step 3: Python packages ===
+  [ok] numpy, jinja2, regex, pyyaml, tqdm, requests, cmake, ninja, pillow, psutil, textual (the screens): bundled with the app
+
+=== Step 4: the Qwen4-35B-A3B engine ===
+  [ok] gguf-py 3cf0325 (the NVFP4-local converter)
+  [ok] engine for Qwen Qwen4-35B-A3B: 0.1.77 in /home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.77-linux-x86_64-cuda-cuda13
+  [ok] engine: /home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.77-linux-x86_64-cuda-cuda13/strata
+
+=== Step 5: downloading Qwen Qwen4-35B-A3B UD-Q4_K_XL ===
+  [ok] Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf already downloaded
+  checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf (SHA-256, 24.7 GB) ...
+  checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:   0.01 / 24.72 GB (0%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:   2.44 / 24.72 GB (9%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:   5.18 / 24.72 GB (20%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:   8.05 / 24.72 GB (32%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:  10.58 / 24.72 GB (42%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:  13.08 / 24.72 GB (52%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:  15.70 / 24.72 GB (63%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:  18.55 / 24.72 GB (75%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:  21.42 / 24.72 GB (86%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:  24.12 / 24.72 GB (97%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:  24.72 / 24.72 GB (100%)   
+  [ok] Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf already downloaded
+  checking Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf (SHA-256, 11.5 GB) ...
+  checking Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:   0.01 / 11.52 GB (0%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:   2.68 / 11.52 GB (23%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:   5.46 / 11.52 GB (47%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:   8.20 / 11.52 GB (71%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:  10.73 / 11.52 GB (93%)     checking Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:  11.52 / 11.52 GB (100%)   
+  Download source: measuring Hugging Face and ModelScope for a few seconds ...
+  [ok] download source: Hugging Face (Hugging Face 1.0 MB/s; ModelScope did not answer); Automatic measured it just now. Change it with --source huggingface|modelscope or the Download source setting.
+  Waiting for huggingface.co to answer (5 s so far) ...
+  mmproj-BF16.gguf:   0.00 / 0.90 GB (0%)     mmproj-BF16.gguf:   0.01 / 0.90 GB (1%)     mmproj-BF16.gguf:   0.02 / 0.90 GB (2%)     mmproj-BF16.gguf:   0.03 / 0.90 GB (4%)     mmproj-BF16.gguf:   0.05 / 0.90 GB (6%)     mmproj-BF16.gguf:   0.06 / 0.90 GB (7%)     mmproj-BF16.gguf:   0.08 / 0.90 GB (9%)     mmproj-BF16.gguf:   0.10 / 0.90 GB (11%)     mmproj-BF16.gguf:   0.12 / 0.90 GB (14%)     mmproj-BF16.gguf:   0.14 / 0.90 GB (16%)     mmproj-BF16.gguf:   0.16 / 0.90 GB (18%)     mmproj-BF16.gguf:   0.18 / 0.90 GB (20%)     mmproj-BF16.gguf:   0.20 / 0.90 GB (22%)     mmproj-BF16.gguf:   0.22 / 0.90 GB (24%)     mmproj-BF16.gguf:   0.23 / 0.90 GB (26%)     mmproj-BF16.gguf:   0.26 / 0.90 GB (29%)     mmproj-BF16.gguf:   0.28 / 0.90 GB (31%)     mmproj-BF16.gguf:   0.30 / 0.90 GB (34%)     mmproj-BF16.gguf:   0.32 / 0.90 GB (36%)     mmproj-BF16.gguf:   0.35 / 0.90 GB (38%)     mmproj-BF16.gguf:   0.37 / 0.90 GB (41%)     mmproj-BF16.gguf:   0.39 / 0.90 GB (43%)     mmproj-BF16.gguf:   0.41 / 0.90 GB (46%)     mmproj-BF16.gguf:   0.43 / 0.90 GB (48%)     mmproj-BF16.gguf:   0.45 / 0.90 GB (50%)     mmproj-BF16.gguf:   0.47 / 0.90 GB (52%)     mmproj-BF16.gguf:   0.49 / 0.90 GB (54%)     mmproj-BF16.gguf:   0.51 / 0.90 GB (56%)     mmproj-BF16.gguf:   0.53 / 0.90 GB (59%)     mmproj-BF16.gguf:   0.55 / 0.90 GB (61%)     mmproj-BF16.gguf:   0.57 / 0.90 GB (63%)     mmproj-BF16.gguf:   0.59 / 0.90 GB (66%)     mmproj-BF16.gguf:   0.61 / 0.90 GB (68%)     mmproj-BF16.gguf:   0.63 / 0.90 GB (70%)     mmproj-BF16.gguf:   0.66 / 0.90 GB (73%)     mmproj-BF16.gguf:   0.68 / 0.90 GB (75%)     mmproj-BF16.gguf:   0.69 / 0.90 GB (77%)     mmproj-BF16.gguf:   0.71 / 0.90 GB (79%)     mmproj-BF16.gguf:   0.73 / 0.90 GB (81%)     mmproj-BF16.gguf:   0.74 / 0.90 GB (82%)     mmproj-BF16.gguf:   0.76 / 0.90 GB (85%)     mmproj-BF16.gguf:   0.77 / 0.90 GB (86%)     mmproj-BF16.gguf:   0.80 / 0.90 GB (88%)     mmproj-BF16.gguf:   0.81 / 0.90 GB (90%)     mmproj-BF16.gguf:   0.82 / 0.90 GB (91%)     mmproj-BF16.gguf:   0.83 / 0.90 GB (92%)     mmproj-BF16.gguf:   0.85 / 0.90 GB (94%)     mmproj-BF16.gguf:   0.86 / 0.90 GB (95%)     mmproj-BF16.gguf:   0.87 / 0.90 GB (96%)     mmproj-BF16.gguf:   0.88 / 0.90 GB (97%)     mmproj-BF16.gguf:   0.88 / 0.90 GB (98%)     mmproj-BF16.gguf:   0.89 / 0.90 GB (98%)     mmproj-BF16.gguf:   0.89 / 0.90 GB (99%)     mmproj-BF16.gguf:   0.89 / 0.90 GB (99%)     mmproj-BF16.gguf:   0.90 / 0.90 GB (99%)     mmproj-BF16.gguf:   0.90 / 0.90 GB (100%)   
+  checking mmproj-BF16.gguf (SHA-256, 0.9 GB) ...
+  [ok] mmproj-BF16.gguf downloaded
+  [ok] model files: Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf, Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+
+=== Step 6: preparing the model for Strata ===
+  Preparing the trunk view of the model for the engine (a few minutes, one time) ...
+  > /home/sum/.local/share/strata/terminal/0.1.77/python/bin/python3.12 /home/sum/.local/share/strata/terminal/0.1.77/tools/qwen4_split_gguf.py --gguf /home/sum/.cache/lm-studio/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --out /home/sum/.cache/lm-studio/models/qwen4-35b-a3b/trunk40.gguf
+64 tensors
+192 tensors
+256 tensors
+384 tensors
+448 tensors
+512 tensors
+576 tensors
+640 tensors
+704 tensors
+768 tensors
+896 tensors
+960 tensors
+wrote /home/sum/.cache/lm-studio/models/qwen4-35b-a3b/trunk40.gguf: 1021 tensors, trunk 40 (+1 MTP left out), 320 splits
+  > /home/sum/.local/share/strata/terminal/0.1.77/python/bin/python3.12 /home/sum/.local/share/strata/terminal/0.1.77/tools/iq_pack.py --gguf /home/sum/.cache/lm-studio/models/qwen4-35b-a3b/trunk40.gguf --out /home/sum/.cache/lm-studio/packs/qwen4-35b-a3b-ud-q4_k_xl --compat-bf16
+tokenizer/: vocab 248320, merges 247587, pre qwen4, specials {'tokenizer.ggml.eos_token_id': 248046, 'tokenizer.ggml.padding_token_id': 248044}
+index.txt: 901 tensors, 252 served natively, 0 in extra.bin, arena 0.75 GiB
+conversions.json: 382 tensors converted to the engine's form (80 exact, 302 rounded; max |err| 0.00781)
+compat-bf16: 302 tensors, 0.65 GiB; expert and PLE table bytes unchanged
+  [ok] model prepared: /home/sum/.cache/lm-studio/models/qwen4-35b-a3b/trunk40.gguf
+  [ok] tokenizer: /home/sum/.cache/lm-studio/packs/qwen4-35b-a3b-ud-q4_k_xl/tokenizer
+
+=== Step 7: writing the start script ===
+  [ok] Loop: off. Looped transformer loops over each word twice. Performance will be slower but the quality of response will be higher with much less thinking. (--loop on turns it on)
+  [ok] MTP: off
+  [ok] pictures: off
+  [ok] start script: run-qwen4-35b-a3b-ud-q4_k_xl.sh
+
+All set.
+  API (OpenAI):     http://127.0.0.1:8080/v1   (any API key; model name: qwen4-35b-a3b)
+  API (Anthropic):  http://127.0.0.1:8080/v1/messages
+  Loop:             off. Looped transformer loops over each word twice. Performance will be slower but the quality of response will be higher with much less thinking. Change it with --loop on|off
+  Effort:           High by default (how much it thinks; a request can ask the other way); change it with --effort off|low|high|xhigh
+  Next time:        just run ./setup.sh (or run-qwen4-35b-a3b-ud-q4_k_xl.sh) - it starts right away

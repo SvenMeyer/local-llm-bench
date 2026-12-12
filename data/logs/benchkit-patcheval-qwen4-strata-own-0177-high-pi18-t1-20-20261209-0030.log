@@ -1,0 +1,36 @@
+BenchKit http://localhost:8099/v1
+1 job · 1 model · 1 benchmark · 20 tasks
+[03:20:13] job 1/1 patcheval on qwen4-35b-a3b-ud-q4_k_xl via Pi agent · 20 tasks · 1 concurrent · all tasks
+[03:26:35]  ✓  1/20  PASS       sqlit-246  147.9s · 42 stream tok/s
+[03:33:36]  ✗  2/20  FAIL       sqlit-260  208.4s · 44 stream tok/s
+[03:46:11]  ✗  3/20  FAIL       narwhals-3864  652.7s · 45 stream tok/s
+[04:02:57]  ✓  4/20  PASS       city2graph-121  776.2s · 41 stream tok/s
+[04:20:02]  ✓  5/20  PASS       json-repair-207  951.4s · 41 stream tok/s
+[04:26:22]  ✓  6/20  PASS       json-repair-191  312.2s · 41 stream tok/s
+[04:38:32]  ✓  7/20  PASS       json-repair-205  653.1s · 41 stream tok/s
+[04:46:12]  ✓  8/20  PASS       click-3572  410.4s · 39 stream tok/s
+[04:49:24]  ✗  9/20  FAIL       click-3360  151.0s · 40 stream tok/s
+[04:52:24]  ✓ 10/20  PASS       click-2790  139.4s · 40 stream tok/s
+[05:13:55]  ✓ 11/20  PASS       pypdf-3982  1194.0s · 38 stream tok/s
+[05:39:55]  ✓ 12/20  PASS       pypdf-3878  1458.4s · 43 stream tok/s
+[05:51:44]  ✓ 13/20  PASS       pypdf-3587  625.6s · 44 stream tok/s
+[05:56:35]  ✓ 14/20  PASS       attrs-1575  212.9s · 43 stream tok/s
+[06:08:03]  ✓ 15/20  PASS       typeguard-499  613.4s · 41 stream tok/s
+[06:20:27]  ✓ 16/20  PASS       structlog-710  673.6s · 38 stream tok/s
+[06:39:52]  ✗ 17/20  FAIL       pygments-2816  1082.6s · 38 stream tok/s
+[06:44:11]  ✓ 18/20  PASS       pygments-2828  179.5s · 40 stream tok/s
+[06:55:26]  ✓ 19/20  PASS       tomlkit-440  635.7s · 38 stream tok/s
+[07:01:45]  ✓ 20/20  PASS       tomlkit-542  334.2s · 39 stream tok/s
+[07:01:45] ✓ patcheval · qwen4-35b-a3b-ud-q4_k_xl · Pi agent   80.0%  PASS 16  FAIL 4  ERR 0  LOOP 0  20 tasks · 40.5 tok/s · 0 killed · 3h 41m
+Finished 1 job · 20 tasks · 3h 41m
+
+         ╷        ╷        ╷       ╷        ╷        ╷       ╷        ╷         
+         │        │ Benchm │       │        │        │       │    Avg │         
+ Model   │ Harne… │ ark    │ Score │ Pass/… │ Fail/… │ Tok/s │   Time │    Wall 
+╶────────┼────────┼────────┼───────┼────────┼────────┼───────┼────────┼────────╴
+ qwen4-3 │ Pi     │ patche │ 80.0% │  16/20 │ 4/0/0… │  40.5 │ 570.6s │    221m 
+ 5b-a3b- │ agent  │ val    │       │        │        │       │        │     33s 
+ ud-q4_k │        │        │       │        │        │       │        │         
+ _xl     │        │        │       │        │        │       │        │         
+         ╵        ╵        ╵       ╵        ╵        ╵       ╵        ╵         
+Saved: results/2026-12-09_07-01-45

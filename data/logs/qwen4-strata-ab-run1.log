@@ -1,0 +1,340 @@
+[14:50:11] # Qwen4 Strata A/B (qwen4-strata-ab-arms-20261208.txt)  arms='base74old e74 e76 e76-nv8211 e76-s3 e76-mp07 e76-pcie02 e76-pcie0 e76-adapt09 e76-w4 e76-w6 e76-r100 e76-kvgrow e76-hostlast ' rounds=2 passes=2  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[14:50:11] ## warm-up (discarded)
+[14:50:12] ## base74old-p0  [base74old | 74old | nat | 4 | --spec-min-p 0.5 |]  cpu=57C sen6=49C
+[14:50:20]   ready (PID 635237, log qwen4-strata-ab-20261208-1450.d/serve-base74old-p0.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4420 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[14:50:25]   greedy: 68020cd3a90f 1402
+  [base74old-p0] r1 code   72.7 t/s   9.6s  CPU at 400 MHz   0s
+  [base74old-p0] r1 prose  74.5 t/s   9.4s  CPU at 400 MHz   0s
+  [base74old-p0] r1 agent  69.6 t/s  10.0s  CPU at 400 MHz   0s
+  [base74old-p0] r2 code   69.6 t/s  10.0s  CPU at 400 MHz   0s
+  [base74old-p0] r2 prose  77.9 t/s   9.0s  CPU at 400 MHz   0s
+  [base74old-p0] r2 agent  78.6 t/s   8.9s  CPU at 400 MHz   0s
+[14:52:10] ## base74old-p1  [base74old | 74old | nat | 4 | --spec-min-p 0.5 |]  cpu=62C sen6=55C
+[14:52:20]   ready (PID 642811, log qwen4-strata-ab-20261208-1450.d/serve-base74old-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.14 s (4225 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[14:52:25]   greedy: 68020cd3a90f 1402
+  [base74old-p1] r1 code   67.9 t/s  10.3s  CPU at 400 MHz   0s
+  [base74old-p1] r1 prose  72.1 t/s   9.7s  CPU at 400 MHz   0s
+  [base74old-p1] r1 agent  82.5 t/s   8.5s  CPU at 400 MHz   0s
+  [base74old-p1] r2 code   64.4 t/s  10.9s  CPU at 400 MHz   0s
+  [base74old-p1] r2 prose  71.8 t/s   9.7s  CPU at 400 MHz   0s
+  [base74old-p1] r2 agent  63.1 t/s  11.1s  CPU at 400 MHz   0s
+[14:54:12] ## e74-p1  [e74 | 74 | nat | 4 | --spec-min-p 0.5 |]  cpu=62C sen6=57C
+[14:54:22]   ready (PID 650652, log qwen4-strata-ab-20261208-1450.d/serve-e74-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4405 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[14:54:28]   greedy: 68020cd3a90f 1402
+  [e74-p1] r1 code   64.1 t/s  10.9s  CPU at 400 MHz   0s
+  [e74-p1] r1 prose  60.1 t/s  11.7s  CPU at 400 MHz   0s
+  [e74-p1] r1 agent  72.6 t/s   9.6s  CPU at 400 MHz   0s
+  [e74-p1] r2 code   59.4 t/s  11.7s  CPU at 400 MHz   0s
+  [e74-p1] r2 prose  56.8 t/s  12.3s  CPU at 400 MHz   0s
+  [e74-p1] r2 agent  67.9 t/s  10.3s  CPU at 400 MHz   0s
+[14:56:22] ## e76-p1  [e76 | 76 | nat | 4 | --spec-min-p 0.5 |]  cpu=61C sen6=57C
+[14:56:32]   ready (PID 658767, log qwen4-strata-ab-20261208-1450.d/serve-e76-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4404 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[14:56:37]   greedy: 21c1b765fbd0 1511
+  [e76-p1] r1 code   63.5 t/s  11.0s  CPU at 400 MHz   0s
+  [e76-p1] r1 prose  55.6 t/s  12.6s  CPU at 400 MHz   0s
+  [e76-p1] r1 agent  70.1 t/s  10.0s  CPU at 400 MHz   0s
+  [e76-p1] r2 code   55.4 t/s  12.6s  CPU at 400 MHz   0s
+  [e76-p1] r2 prose  59.5 t/s  11.8s  CPU at 400 MHz   0s
+  [e76-p1] r2 agent  71.4 t/s   9.8s  CPU at 400 MHz   0s
+[14:58:33] ## e76-nv8211-p1  [e76-nv8211 | 76 | nat | 4 | --spec-min-p 0.5 | STRATA_NV8211=1]  cpu=61C sen6=57C
+[14:58:43]   ready (PID 667003, log qwen4-strata-ab-20261208-1450.d/serve-e76-nv8211-p1.log), VRAM 7648 MiB, smoke: 391 59
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4410 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[14:58:49]   greedy: d6f2c2af8462 1575
+  [e76-nv8211-p1] r1 code   61.9 t/s  11.3s  CPU at 400 MHz   0s
+  [e76-nv8211-p1] r1 prose  60.2 t/s  11.6s  CPU at 400 MHz   0s
+  [e76-nv8211-p1] r1 agent  58.4 t/s  12.0s  CPU at 400 MHz   0s
+  [e76-nv8211-p1] r2 code   62.5 t/s  11.2s  CPU at 400 MHz   0s
+  [e76-nv8211-p1] r2 prose  59.5 t/s  11.8s  CPU at 400 MHz   0s
+  [e76-nv8211-p1] r2 agent  57.1 t/s  12.3s  CPU at 400 MHz   0s
+[15:00:46] ## e76-s3-p1  [e76-s3 | 76 | nat | 3 | --spec-min-p 0.5 |]  cpu=62C sen6=58C
+[15:00:55]   ready (PID 675340, log qwen4-strata-ab-20261208-1450.d/serve-e76-s3-p1.log), VRAM 7634 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4421 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[15:01:01]   greedy: 7f6c89f57d19 1501
+  [e76-s3-p1] r1 code   60.9 t/s  11.4s  CPU at 400 MHz   0s
+  [e76-s3-p1] r1 prose  63.7 t/s  11.0s  CPU at 400 MHz   0s
+  [e76-s3-p1] r1 agent  64.9 t/s  10.8s  CPU at 400 MHz   0s
+  [e76-s3-p1] r2 code   54.6 t/s  12.8s  CPU at 400 MHz   0s
+  [e76-s3-p1] r2 prose  53.7 t/s  13.0s  CPU at 400 MHz   0s
+  [e76-s3-p1] r2 agent  67.1 t/s  10.4s  CPU at 400 MHz   0s
+[15:02:58] ## e76-mp07-p1  [e76-mp07 | 76 | nat | 4 | --spec-min-p 0.7 |]  cpu=61C sen6=58C
+[15:03:08]   ready (PID 683864, log qwen4-strata-ab-20261208-1450.d/serve-e76-mp07-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4403 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:03:14]   greedy: 4c103d619767 1515
+  [e76-mp07-p1] r1 code   61.5 t/s  11.3s  CPU at 400 MHz   0s
+  [e76-mp07-p1] r1 prose  62.3 t/s  11.2s  CPU at 400 MHz   0s
+  [e76-mp07-p1] r1 agent  68.5 t/s  10.2s  CPU at 400 MHz   0s
+  [e76-mp07-p1] r2 code   56.1 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-mp07-p1] r2 prose  56.7 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-mp07-p1] r2 agent  64.1 t/s  10.9s  CPU at 400 MHz   0s
+[15:05:10] ## e76-pcie02-p1  [e76-pcie02 | 76 | nat | 4 | --spec-min-p 0.5 --pcie-frac 0.2 |]  cpu=61C sen6=58C
+[15:05:19]   ready (PID 692180, log qwen4-strata-ab-20261208-1450.d/serve-e76-pcie02-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.14 s (4346 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:05:25]   greedy: 14a4680b49c0 1395
+  [e76-pcie02-p1] r1 code   56.0 t/s  12.5s  CPU at 400 MHz   0s
+  [e76-pcie02-p1] r1 prose  69.1 t/s  10.1s  CPU at 400 MHz   0s
+  [e76-pcie02-p1] r1 agent  60.8 t/s  11.5s  CPU at 400 MHz   0s
+  [e76-pcie02-p1] r2 code   58.5 t/s  11.8s  CPU at 400 MHz   0s
+  [e76-pcie02-p1] r2 prose  51.7 t/s  13.5s  CPU at 400 MHz   0s
+  [e76-pcie02-p1] r2 agent  60.1 t/s  11.7s  CPU at 400 MHz   0s
+[15:07:24] ## e76-pcie0-p1  [e76-pcie0 | 76 | nat | 4 | --spec-min-p 0.5 --pcie-frac 0 |]  cpu=61C sen6=58C
+[15:07:34]   ready (PID 700674, log qwen4-strata-ab-20261208-1450.d/serve-e76-pcie0-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4421 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:07:39]   greedy: b4f6d32a46b1 1525
+  [e76-pcie0-p1] r1 code   56.3 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-pcie0-p1] r1 prose  60.7 t/s  11.5s  CPU at 400 MHz   0s
+  [e76-pcie0-p1] r1 agent  65.6 t/s  10.7s  CPU at 400 MHz   0s
+  [e76-pcie0-p1] r2 code   57.7 t/s  12.1s  CPU at 400 MHz   0s
+  [e76-pcie0-p1] r2 prose  57.3 t/s  12.2s  CPU at 400 MHz   0s
+  [e76-pcie0-p1] r2 agent  60.4 t/s  11.6s  CPU at 400 MHz   0s
+[15:09:37] ## e76-adapt09-p1  [e76-adapt09 | 76 | nat | 4 | --spec-min-p 0.5 --adapt-decay 0.9 |]  cpu=64C sen6=58C
+[15:09:47]   ready (PID 709298, log qwen4-strata-ab-20261208-1450.d/serve-e76-adapt09-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4427 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:09:53]   greedy: 7a7025111ef0 1413
+  [e76-adapt09-p1] r1 code   62.8 t/s  11.1s  CPU at 400 MHz   0s
+  [e76-adapt09-p1] r1 prose  70.5 t/s   9.9s  CPU at 400 MHz   0s
+  [e76-adapt09-p1] r1 agent  63.5 t/s  11.0s  CPU at 400 MHz   0s
+  [e76-adapt09-p1] r2 code   56.5 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-adapt09-p1] r2 prose  60.0 t/s  11.7s  CPU at 400 MHz   0s
+  [e76-adapt09-p1] r2 agent  59.5 t/s  11.7s  CPU at 400 MHz   0s
+[15:11:48] ## e76-w4-p1  [e76-w4 | 76 | nat | 4 | --spec-min-p 0.5 --pool-workers 4 |]  cpu=61C sen6=58C
+[15:11:58]   ready (PID 717628, log qwen4-strata-ab-20261208-1450.d/serve-e76-w4-p1.log), VRAM 7648 MiB, smoke: 391 17
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4415 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:12:04]   greedy: 8d85206d397e 1569
+  [e76-w4-p1] r1 code   64.2 t/s  10.9s  CPU at 400 MHz   0s
+  [e76-w4-p1] r1 prose  61.5 t/s  11.4s  CPU at 400 MHz   0s
+  [e76-w4-p1] r1 agent  65.4 t/s  10.7s  CPU at 400 MHz   0s
+  [e76-w4-p1] r2 code   56.0 t/s  12.5s  CPU at 400 MHz   0s
+  [e76-w4-p1] r2 prose  61.1 t/s  11.5s  CPU at 400 MHz   0s
+  [e76-w4-p1] r2 agent  66.6 t/s  10.5s  CPU at 400 MHz   0s
+[15:13:59] ## e76-w6-p1  [e76-w6 | 76 | nat | 4 | --spec-min-p 0.5 --pool-workers 6 |]  cpu=61C sen6=58C
+[15:14:09]   ready (PID 725773, log qwen4-strata-ab-20261208-1450.d/serve-e76-w6-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4410 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:14:15]   greedy: 568f35eebab0 1498
+  [e76-w6-p1] r1 code   61.8 t/s  11.3s  CPU at 400 MHz   0s
+  [e76-w6-p1] r1 prose  67.8 t/s  10.3s  CPU at 400 MHz   0s
+  [e76-w6-p1] r1 agent  64.8 t/s  10.8s  CPU at 400 MHz   0s
+  [e76-w6-p1] r2 code   58.9 t/s  11.7s  CPU at 400 MHz   0s
+  [e76-w6-p1] r2 prose  53.9 t/s  13.0s  CPU at 400 MHz   0s
+  [e76-w6-p1] r2 agent  63.8 t/s  11.0s  CPU at 400 MHz   0s
+[15:16:26] ## e76-r100-p1  [e76-r100 | 76 | nat | 4 | --spec-min-p 0.5 --vram-reserve-mib 100 |]  cpu=61C sen6=57C
+[15:16:35]   ready (PID 734934, log qwen4-strata-ab-20261208-1450.d/serve-e76-r100-p1.log), VRAM 7708 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4401 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:16:41]   greedy: 65b6dd3797a6 1495
+  [e76-r100-p1] r1 code   55.8 t/s  12.5s  CPU at 400 MHz   0s
+  [e76-r100-p1] r1 prose  62.6 t/s  11.2s  CPU at 400 MHz   0s
+  [e76-r100-p1] r1 agent  67.6 t/s  10.4s  CPU at 400 MHz   0s
+  [e76-r100-p1] r2 code   58.0 t/s  12.0s  CPU at 400 MHz   0s
+  [e76-r100-p1] r2 prose  56.2 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-r100-p1] r2 agent  64.8 t/s  10.8s  CPU at 400 MHz   0s
+[15:18:37] ## e76-kvgrow-p1  [e76-kvgrow | 76 | nat | 4 | --spec-min-p 0.5 --kv-grow |]  cpu=64C sen6=58C
+[15:18:47]   ready (PID 743265, log qwen4-strata-ab-20261208-1450.d/serve-e76-kvgrow-p1.log), VRAM 7650 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 613 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4414 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:18:52]   greedy: a4bf78f7c919 1293
+  [e76-kvgrow-p1] r1 code   62.0 t/s  11.2s  CPU at 400 MHz   0s
+  [e76-kvgrow-p1] r1 prose  65.9 t/s  10.6s  CPU at 400 MHz   0s
+  [e76-kvgrow-p1] r1 agent  66.0 t/s  10.6s  CPU at 400 MHz   0s
+  [e76-kvgrow-p1] r2 code   60.3 t/s  11.6s  CPU at 400 MHz   0s
+  [e76-kvgrow-p1] r2 prose  65.1 t/s  10.8s  CPU at 400 MHz   0s
+  [e76-kvgrow-p1] r2 agent  66.5 t/s  10.5s  CPU at 400 MHz   0s
+[15:20:44] ## e76-hostlast-p1  [e76-hostlast | 76 | nat | 4 | --spec-min-p 0.5 --host-core last |]  cpu=62C sen6=58C
+[15:20:54]   ready (PID 751256, log qwen4-strata-ab-20261208-1450.d/serve-e76-hostlast-p1.log), VRAM 7648 MiB, smoke: 391 51
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4409 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:21:00]   greedy: 9d3642a6292c 1437
+  [e76-hostlast-p1] r1 code   61.7 t/s  11.3s  CPU at 400 MHz   0s
+  [e76-hostlast-p1] r1 prose  68.9 t/s  10.2s  CPU at 400 MHz   0s
+  [e76-hostlast-p1] r1 agent  71.0 t/s   9.9s  CPU at 400 MHz   0s
+  [e76-hostlast-p1] r2 code   56.1 t/s  12.5s  CPU at 400 MHz   0s
+  [e76-hostlast-p1] r2 prose  60.6 t/s  11.5s  CPU at 400 MHz   0s
+  [e76-hostlast-p1] r2 agent  67.8 t/s  10.3s  CPU at 400 MHz   0s
+[15:22:53] ## e76-hostlast-p2  [e76-hostlast | 76 | nat | 4 | --spec-min-p 0.5 --host-core last |]  cpu=62C sen6=58C
+[15:23:03]   ready (PID 759360, log qwen4-strata-ab-20261208-1450.d/serve-e76-hostlast-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4408 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:23:09]   greedy: 21c1b765fbd0 1511
+  [e76-hostlast-p2] r1 code   57.9 t/s  11.9s  CPU at 400 MHz   0s
+  [e76-hostlast-p2] r1 prose  56.3 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-hostlast-p2] r1 agent  67.2 t/s  10.4s  CPU at 400 MHz   0s
+  [e76-hostlast-p2] r2 code   57.9 t/s  12.1s  CPU at 400 MHz   0s
+  [e76-hostlast-p2] r2 prose  61.5 t/s  11.4s  CPU at 400 MHz   0s
+  [e76-hostlast-p2] r2 agent  56.3 t/s  12.4s  CPU at 400 MHz   0s
+[15:25:07] ## e76-kvgrow-p2  [e76-kvgrow | 76 | nat | 4 | --spec-min-p 0.5 --kv-grow |]  cpu=61C sen6=58C
+[15:25:17]   ready (PID 767860, log qwen4-strata-ab-20261208-1450.d/serve-e76-kvgrow-p2.log), VRAM 7650 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 613 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4375 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:25:21]   greedy: a4bf78f7c919 1293
+  [e76-kvgrow-p2] r1 code   61.7 t/s  11.3s  CPU at 400 MHz   0s
+  [e76-kvgrow-p2] r1 prose  56.2 t/s  12.5s  CPU at 400 MHz   0s
+  [e76-kvgrow-p2] r1 agent  68.9 t/s  10.2s  CPU at 400 MHz   0s
+  [e76-kvgrow-p2] r2 code   62.1 t/s  11.3s  CPU at 400 MHz   0s
+  [e76-kvgrow-p2] r2 prose  65.4 t/s  10.7s  CPU at 400 MHz   0s
+  [e76-kvgrow-p2] r2 agent  70.3 t/s   9.9s  CPU at 400 MHz   0s
+[15:27:14] ## e76-r100-p2  [e76-r100 | 76 | nat | 4 | --spec-min-p 0.5 --vram-reserve-mib 100 |]  cpu=62C sen6=58C
+[15:27:24]   ready (PID 775836, log qwen4-strata-ab-20261208-1450.d/serve-e76-r100-p2.log), VRAM 7708 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4411 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:27:29]   greedy: d26d185787ad 1458
+  [e76-r100-p2] r1 code   57.4 t/s  12.1s  CPU at 400 MHz   0s
+  [e76-r100-p2] r1 prose  71.7 t/s   9.8s  CPU at 400 MHz   0s
+  [e76-r100-p2] r1 agent  71.9 t/s   9.7s  CPU at 400 MHz   0s
+  [e76-r100-p2] r2 code   53.5 t/s  13.0s  CPU at 400 MHz   0s
+  [e76-r100-p2] r2 prose  58.9 t/s  11.9s  CPU at 400 MHz   0s
+  [e76-r100-p2] r2 agent  69.1 t/s  10.1s  CPU at 400 MHz   0s
+[15:29:24] ## e76-w6-p2  [e76-w6 | 76 | nat | 4 | --spec-min-p 0.5 --pool-workers 6 |]  cpu=61C sen6=58C
+[15:29:33]   ready (PID 784182, log qwen4-strata-ab-20261208-1450.d/serve-e76-w6-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4407 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:29:39]   greedy: 568f35eebab0 1498
+  [e76-w6-p2] r1 code   57.3 t/s  12.2s  CPU at 400 MHz   0s
+  [e76-w6-p2] r1 prose  62.3 t/s  11.2s  CPU at 400 MHz   0s
+  [e76-w6-p2] r1 agent  67.5 t/s  10.4s  CPU at 400 MHz   0s
+  [e76-w6-p2] r2 code   56.4 t/s  12.3s  CPU at 400 MHz   0s
+  [e76-w6-p2] r2 prose  56.3 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-w6-p2] r2 agent  67.9 t/s  10.3s  CPU at 400 MHz   0s
+[15:31:51] ## e76-w4-p2  [e76-w4 | 76 | nat | 4 | --spec-min-p 0.5 --pool-workers 4 |]  cpu=59C sen6=58C
+[15:32:01]   ready (PID 793329, log qwen4-strata-ab-20261208-1450.d/serve-e76-w4-p2.log), VRAM 7648 MiB, smoke: 391 17
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4364 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:32:07]   greedy: 8d85206d397e 1569
+  [e76-w4-p2] r1 code   58.8 t/s  11.9s  CPU at 400 MHz   0s
+  [e76-w4-p2] r1 prose  62.7 t/s  11.2s  CPU at 400 MHz   0s
+  [e76-w4-p2] r1 agent  66.0 t/s  10.5s  CPU at 400 MHz   0s
+  [e76-w4-p2] r2 code   55.5 t/s  12.6s  CPU at 400 MHz   0s
+  [e76-w4-p2] r2 prose  58.6 t/s  11.9s  CPU at 400 MHz   0s
+  [e76-w4-p2] r2 agent  62.3 t/s  11.2s  CPU at 400 MHz   0s
+[15:34:04] ## e76-adapt09-p2  [e76-adapt09 | 76 | nat | 4 | --spec-min-p 0.5 --adapt-decay 0.9 |]  cpu=61C sen6=58C
+[15:34:14]   ready (PID 801681, log qwen4-strata-ab-20261208-1450.d/serve-e76-adapt09-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4415 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:34:19]   greedy: 2057f5fa122a 1421
+  [e76-adapt09-p2] r1 code   64.9 t/s  10.6s  CPU at 400 MHz   0s
+  [e76-adapt09-p2] r1 prose  68.4 t/s  10.2s  CPU at 400 MHz   0s
+  [e76-adapt09-p2] r1 agent  64.3 t/s  10.9s  CPU at 400 MHz   0s
+  [e76-adapt09-p2] r2 code   53.7 t/s  13.0s  CPU at 400 MHz   0s
+  [e76-adapt09-p2] r2 prose  59.4 t/s  11.8s  CPU at 400 MHz   0s
+  [e76-adapt09-p2] r2 agent  72.4 t/s   9.7s  CPU at 400 MHz   0s
+[15:36:13] ## e76-pcie0-p2  [e76-pcie0 | 76 | nat | 4 | --spec-min-p 0.5 --pcie-frac 0 |]  cpu=61C sen6=58C
+[15:36:23]   ready (PID 809814, log qwen4-strata-ab-20261208-1450.d/serve-e76-pcie0-p2.log), VRAM 7646 MiB, smoke: 391 17
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4408 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:36:28]   greedy: f1148d01b915 1599
+  [e76-pcie0-p2] r1 code   55.6 t/s  12.6s  CPU at 400 MHz   0s
+  [e76-pcie0-p2] r1 prose  60.9 t/s  11.5s  CPU at 400 MHz   0s
+  [e76-pcie0-p2] r1 agent  73.3 t/s   9.5s  CPU at 400 MHz   0s
+  [e76-pcie0-p2] r2 code   53.1 t/s  13.2s  CPU at 400 MHz   0s
+  [e76-pcie0-p2] r2 prose  57.9 t/s  12.1s  CPU at 400 MHz   0s
+  [e76-pcie0-p2] r2 agent  69.4 t/s  10.1s  CPU at 400 MHz   0s
+[15:38:40] ## e76-pcie02-p2  [e76-pcie02 | 76 | nat | 4 | --spec-min-p 0.5 --pcie-frac 0.2 |]  cpu=59C sen6=58C
+[15:38:50]   ready (PID 819071, log qwen4-strata-ab-20261208-1450.d/serve-e76-pcie02-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.14 s (4254 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:38:55]   greedy: 14a4680b49c0 1395
+  [e76-pcie02-p2] r1 code   59.4 t/s  11.8s  CPU at 400 MHz   0s
+  [e76-pcie02-p2] r1 prose  70.7 t/s   9.9s  CPU at 400 MHz   0s
+  [e76-pcie02-p2] r1 agent  63.9 t/s  11.0s  CPU at 400 MHz   0s
+  [e76-pcie02-p2] r2 code   59.7 t/s  11.7s  CPU at 400 MHz   0s
+  [e76-pcie02-p2] r2 prose  49.6 t/s  14.1s  CPU at 400 MHz   0s
+  [e76-pcie02-p2] r2 agent  54.3 t/s  12.8s  CPU at 400 MHz   0s
+[15:40:54] ## e76-mp07-p2  [e76-mp07 | 76 | nat | 4 | --spec-min-p 0.7 |]  cpu=61C sen6=58C
+[15:41:04]   ready (PID 827486, log qwen4-strata-ab-20261208-1450.d/serve-e76-mp07-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4412 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:41:10]   greedy: 4c103d619767 1515
+  [e76-mp07-p2] r1 code   57.3 t/s  12.2s  CPU at 400 MHz   0s
+  [e76-mp07-p2] r1 prose  60.7 t/s  11.5s  CPU at 400 MHz   0s
+  [e76-mp07-p2] r1 agent  67.8 t/s  10.3s  CPU at 400 MHz   0s
+  [e76-mp07-p2] r2 code   55.4 t/s  12.6s  CPU at 400 MHz   0s
+  [e76-mp07-p2] r2 prose  59.0 t/s  11.9s  CPU at 400 MHz   0s
+  [e76-mp07-p2] r2 agent  66.7 t/s  10.5s  CPU at 400 MHz   0s
+[15:43:21] ## e76-s3-p2  [e76-s3 | 76 | nat | 3 | --spec-min-p 0.5 |]  cpu=60C sen6=57C
+[15:43:31]   ready (PID 836718, log qwen4-strata-ab-20261208-1450.d/serve-e76-s3-p2.log), VRAM 7634 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4415 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[15:43:37]   greedy: 7f6c89f57d19 1501
+  [e76-s3-p2] r1 code   58.4 t/s  12.0s  CPU at 400 MHz   0s
+  [e76-s3-p2] r1 prose  64.1 t/s  10.9s  CPU at 400 MHz   0s
+  [e76-s3-p2] r1 agent  63.2 t/s  11.1s  CPU at 400 MHz   0s
+  [e76-s3-p2] r2 code   62.0 t/s  11.2s  CPU at 400 MHz   0s
+  [e76-s3-p2] r2 prose  58.5 t/s  12.0s  CPU at 400 MHz   0s
+  [e76-s3-p2] r2 agent  65.0 t/s  10.8s  CPU at 400 MHz   0s
+[15:45:32] ## e76-nv8211-p2  [e76-nv8211 | 76 | nat | 4 | --spec-min-p 0.5 | STRATA_NV8211=1]  cpu=61C sen6=58C
+[15:45:42]   ready (PID 845023, log qwen4-strata-ab-20261208-1450.d/serve-e76-nv8211-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4403 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:45:48]   greedy: 973a51fae652 1433
+  [e76-nv8211-p2] r1 code   65.9 t/s  10.4s  CPU at 400 MHz   0s
+  [e76-nv8211-p2] r1 prose  63.5 t/s  11.0s  CPU at 400 MHz   0s
+  [e76-nv8211-p2] r1 agent  64.0 t/s  10.9s  CPU at 400 MHz   0s
+  [e76-nv8211-p2] r2 code   56.5 t/s  12.4s  CPU at 400 MHz   0s
+  [e76-nv8211-p2] r2 prose  62.1 t/s  11.3s  CPU at 400 MHz   0s
+  [e76-nv8211-p2] r2 agent  67.5 t/s  10.4s  CPU at 400 MHz   0s
+[15:47:41] ## e76-p2  [e76 | 76 | nat | 4 | --spec-min-p 0.5 |]  cpu=61C sen6=58C
+[15:47:51]   ready (PID 853245, log qwen4-strata-ab-20261208-1450.d/serve-e76-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4407 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:47:56]   greedy: 21c1b765fbd0 1511
+  [e76-p2] r1 code   67.0 t/s  10.5s  CPU at 400 MHz   0s
+  [e76-p2] r1 prose  68.3 t/s  10.2s  CPU at 400 MHz   0s
+  [e76-p2] r1 agent  65.2 t/s  10.7s  CPU at 400 MHz   0s
+  [e76-p2] r2 code   56.0 t/s  12.5s  CPU at 400 MHz   0s
+  [e76-p2] r2 prose  53.6 t/s  13.1s  CPU at 400 MHz   0s
+  [e76-p2] r2 agent  66.2 t/s  10.6s  CPU at 400 MHz   0s
+[15:50:06] ## e74-p2  [e74 | 74 | nat | 4 | --spec-min-p 0.5 |]  cpu=60C sen6=57C
+[15:50:16]   ready (PID 862285, log qwen4-strata-ab-20261208-1450.d/serve-e74-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4414 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:50:22]   greedy: 68020cd3a90f 1402
+  [e74-p2] r1 code   60.1 t/s  11.5s  CPU at 400 MHz   0s
+  [e74-p2] r1 prose  67.4 t/s  10.4s  CPU at 400 MHz   0s
+  [e74-p2] r1 agent  73.5 t/s   9.5s  CPU at 400 MHz   0s
+  [e74-p2] r2 code   62.0 t/s  11.1s  CPU at 400 MHz   0s
+  [e74-p2] r2 prose  63.0 t/s  11.1s  CPU at 400 MHz   0s
+  [e74-p2] r2 agent  69.9 t/s  10.0s  CPU at 400 MHz   0s
+[15:52:13] ## base74old-p2  [base74old | 74old | nat | 4 | --spec-min-p 0.5 |]  cpu=61C sen6=58C
+[15:52:23]   ready (PID 870267, log qwen4-strata-ab-20261208-1450.d/serve-base74old-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4378 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[15:52:28]   greedy: 6da1e3cc7a63 1436
+  [base74old-p2] r1 code   58.7 t/s  11.9s  CPU at 400 MHz   0s
+  [base74old-p2] r1 prose  70.2 t/s  10.0s  CPU at 400 MHz   0s
+  [base74old-p2] r1 agent  64.8 t/s  10.8s  CPU at 400 MHz   0s
+  [base74old-p2] r2 code   53.5 t/s  13.0s  CPU at 400 MHz   0s
+  [base74old-p2] r2 prose  65.9 t/s  10.6s  CPU at 400 MHz   0s
+  [base74old-p2] r2 agent  65.9 t/s  10.6s  CPU at 400 MHz   0s
+
+arm            t/s med   mean   code  prose  agent eng t/s  MTP acc  sfx acc  GPU%  GPU W CPU cores braked   n memMHz  greedy
+base74old         65.9   66.7   61.1   70.0   69.1    66.7    64.8%    74.3%   100   37.7      5.95      0  12   6469  DIFF 68020cd3a90f,6da1e3cc7a63
+e74               63.6   64.7   61.4   61.8   71.0    64.8    66.4%    84.6%   100   34.5      5.98      0  12   6130  DIFF 68020cd3a90f
+e76               64.4   62.6   60.5   59.2   68.2    62.6    64.3%    84.0%   100   34.2      5.94      0  12   5967  DIFF 21c1b765fbd0
+e76-nv8211        62.0   61.6   61.7   61.3   61.8    61.6    63.8%    74.3%   100   34.3      5.93      0  12   5989  DIFF 973a51fae652,d6f2c2af8462
+e76-s3            62.6   61.4   59.0   60.0   65.1    61.4    69.7%    60.3%    99   34.4      5.92      0  12   6191  DIFF 7f6c89f57d19
+e76-mp07          61.1   61.3   57.6   59.6   66.8    61.3    77.3%    83.5%   100   34.5      5.90      0  12   5955  DIFF 4c103d619767
+e76-pcie02        59.5   59.5   58.4   60.3   59.8    59.4    63.4%    85.0%   100   34.6      5.95      0  12   6300  DIFF 14a4680b49c0
+e76-pcie0         59.1   60.7   55.7   59.2   67.2    60.6    62.4%    80.2%    99   34.2      5.92      0  12   6086  DIFF b4f6d32a46b1,f1148d01b915
+e76-adapt09       63.2   63.0   59.5   64.6   64.9    62.9    64.3%    69.0%   100   34.6      5.91      0  12   6031  DIFF 2057f5fa122a,7a7025111ef0
+e76-w4            61.9   61.5   58.6   61.0   65.1    61.5    64.5%    67.6%   100   34.5      4.96      0  12   6386  DIFF 8d85206d397e
+e76-w6            62.0   61.6   58.6   60.1   66.0    61.6    64.8%    82.6%   100   34.5      6.96      0  12   5832  DIFF 568f35eebab0
+e76-r100          60.8   62.3   56.2   62.4   68.3    62.3    64.6%    85.1%   100   34.3      5.93      0  12   5989  DIFF 65b6dd3797a6,d26d185787ad
+e76-kvgrow        65.3   64.2   61.5   63.2   67.9    64.1    66.6%    84.3%    99   34.3      5.91      0  12   5777  DIFF a4bf78f7c919
+e76-hostlast      61.0   61.9   58.4   61.8   65.6    61.9    63.9%    89.2%   100   34.6      5.95      0  12   5967  DIFF 21c1b765fbd0,9d3642a6292c
+
+WINNER base74old 65.9
+[15:53:54] # done; summary in qwen4-strata-ab-20261208-1450.txt

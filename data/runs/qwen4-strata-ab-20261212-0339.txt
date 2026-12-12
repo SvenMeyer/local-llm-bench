@@ -1,0 +1,183 @@
+[03:39:44] # Qwen4 Strata A/B (qwen4-strata-ab-arms-20261212-iq3xxs.txt)  arms='ud-q4kxl-kv8k iq3xxs-fullkv iq3xxs-kv8k iq3xxs-s8-c35 iq3xxs-s8-c25 iq3xxs-s8-c30-r64 iq3xxs-s8-c30-w6 ' rounds=2 passes=2  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[03:39:44] ## warm-up 1 (discarded)
+[03:39:44] ## ud-q4kxl-kv8k-p0  [ud-q4kxl-kv8k | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096]  cpu=58C sen6=55C
+[03:39:53]   ready (PID 72771, log qwen4-strata-ab-20261212-0339.d/serve-ud-q4kxl-kv8k-p0.log), VRAM 7552 MiB, smoke: 391 16
+[03:39:58]   greedy: fcdac6172cbe 1440
+  [ud-q4kxl-kv8k-p0] r1 code   56.4 t/s  12.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p0] r1 prose  69.6 t/s  10.0s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p0] r1 agent  74.4 t/s   9.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p0] r2 code   65.2 t/s  10.7s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p0] r2 prose  70.0 t/s  10.0s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p0] r2 agent  68.8 t/s  10.2s  CPU at 400 MHz   0s
+[03:41:48] ## ud-q4kxl-kv8k-p1  [ud-q4kxl-kv8k | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096]  cpu=61C sen6=58C
+[03:41:58]   ready (PID 75972, log qwen4-strata-ab-20261212-0339.d/serve-ud-q4kxl-kv8k-p1.log), VRAM 7552 MiB, smoke: 391 16
+[03:42:03]   greedy: e5652baac168 1445
+  [ud-q4kxl-kv8k-p1] r1 code   73.3 t/s   9.6s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p1] r1 prose  79.0 t/s   8.9s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p1] r1 agent  74.8 t/s   9.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p1] r2 code   64.1 t/s  10.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p1] r2 prose  72.1 t/s   9.7s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p1] r2 agent  74.7 t/s   9.4s  CPU at 400 MHz   0s
+[03:44:03] ## iq3xxs-fullkv-p1  [iq3xxs-fullkv | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=61C sen6=58C
+[03:44:11]   ready (PID 78164, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-fullkv-p1.log), VRAM 7538 MiB, smoke: 391 16
+[03:44:16]   greedy: b201e513d5b7 1611
+  [iq3xxs-fullkv-p1] r1 code   72.3 t/s   9.6s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p1] r1 prose  76.2 t/s   9.2s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p1] r1 agent  78.7 t/s   8.9s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p1] r2 code   71.4 t/s   9.8s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p1] r2 prose  75.4 t/s   9.3s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p1] r2 agent  86.1 t/s   8.1s  CPU at 400 MHz   0s
+[03:45:57] ## iq3xxs-kv8k-p1  [iq3xxs-kv8k | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[03:46:07]   ready (PID 80497, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-kv8k-p1.log), VRAM 7538 MiB, smoke: 391 16
+[03:46:12]   greedy: 317ad7c8e7af 1551
+  [iq3xxs-kv8k-p1] r1 code   76.5 t/s   9.2s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p1] r1 prose  66.9 t/s  10.5s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p1] r1 agent  78.7 t/s   8.9s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p1] r2 code   82.0 t/s   8.4s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p1] r2 prose  73.8 t/s   9.5s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p1] r2 agent  86.1 t/s   8.1s  CPU at 400 MHz   0s
+[03:47:52] ## iq3xxs-s8-c35-p1  [iq3xxs-s8-c35 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-cap 8 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[03:48:00]   ready (PID 82841, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c35-p1.log), VRAM 7538 MiB, smoke: 391 16
+[03:48:05]   greedy: e877c3d02024 1475
+  [iq3xxs-s8-c35-p1] r1 code   77.2 t/s   9.1s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p1] r1 prose  73.4 t/s   9.5s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p1] r1 agent  68.9 t/s  10.2s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p1] r2 code   74.3 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p1] r2 prose  77.3 t/s   9.1s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p1] r2 agent  84.9 t/s   8.2s  CPU at 400 MHz   0s
+[03:49:46] ## iq3xxs-s8-c25-p1  [iq3xxs-s8-c25 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.25 --draft-cap 8 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=61C sen6=58C
+[03:49:56]   ready (PID 85164, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c25-p1.log), VRAM 7538 MiB, smoke: 391 16
+[03:49:59]   greedy: 2dae29f6e98b 987
+  [iq3xxs-s8-c25-p1] r1 code   73.4 t/s   9.5s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p1] r1 prose  71.4 t/s   9.8s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p1] r1 agent  80.5 t/s   8.7s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p1] r2 code   72.0 t/s   9.7s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p1] r2 prose  72.3 t/s   9.7s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p1] r2 agent  68.2 t/s  10.2s  CPU at 400 MHz   0s
+[03:51:43] ## iq3xxs-s8-c30-r64-p1  [iq3xxs-s8-c30-r64 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.30 --draft-cap 8 --draft-tap block-input --kv-resident 8192 --vram-reserve-mib 64 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=61C sen6=58C
+[03:51:53]   ready (PID 87461, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c30-r64-p1.log), VRAM 7634 MiB, smoke: 391 17
+[03:51:56]   greedy: 525742baab6e 976
+  [iq3xxs-s8-c30-r64-p1] r1 code   70.0 t/s  10.0s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p1] r1 prose  74.3 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p1] r1 agent  75.1 t/s   9.3s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p1] r2 code   70.0 t/s  10.0s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p1] r2 prose  72.3 t/s   9.7s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p1] r2 agent  71.7 t/s   9.8s  CPU at 400 MHz   0s
+[03:53:40] ## iq3xxs-s8-c30-w6-p1  [iq3xxs-s8-c30-w6 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.30 --draft-cap 8 --draft-tap block-input --kv-resident 8192 --vram-reserve-mib 64 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[03:53:50]   ready (PID 89942, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c30-w6-p1.log), VRAM 7634 MiB, smoke: 391 16
+[03:53:55]   greedy: 20809e173603 1507
+  [iq3xxs-s8-c30-w6-p1] r1 code   76.2 t/s   9.1s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p1] r1 prose  74.2 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p1] r1 agent  84.6 t/s   8.3s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p1] r2 code   75.1 t/s   9.3s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p1] r2 prose  78.4 t/s   8.9s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p1] r2 agent  82.9 t/s   8.4s  CPU at 400 MHz   0s
+[03:55:35] ## iq3xxs-s8-c30-w6-p2  [iq3xxs-s8-c30-w6 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.30 --draft-cap 8 --draft-tap block-input --kv-resident 8192 --vram-reserve-mib 64 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=64C sen6=58C
+[03:55:42]   ready (PID 92167, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c30-w6-p2.log), VRAM 7634 MiB, smoke: 391 16
+[03:55:47]   greedy: 20809e173603 1507
+  [iq3xxs-s8-c30-w6-p2] r1 code   77.4 t/s   9.0s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p2] r1 prose  81.0 t/s   8.6s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p2] r1 agent  69.7 t/s  10.0s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p2] r2 code   73.8 t/s   9.5s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p2] r2 prose  72.2 t/s   9.7s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-w6-p2] r2 agent  82.1 t/s   8.5s  CPU at 400 MHz   0s
+[03:57:29] ## iq3xxs-s8-c30-r64-p2  [iq3xxs-s8-c30-r64 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.30 --draft-cap 8 --draft-tap block-input --kv-resident 8192 --vram-reserve-mib 64 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[03:57:39]   ready (PID 94443, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c30-r64-p2.log), VRAM 7634 MiB, smoke: 391 16
+[03:57:42]   greedy: 0c349e2464f6 960
+  [iq3xxs-s8-c30-r64-p2] r1 code   76.4 t/s   9.2s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p2] r1 prose  80.4 t/s   8.7s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p2] r1 agent  74.5 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p2] r2 code   74.1 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p2] r2 prose  79.4 t/s   8.8s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c30-r64-p2] r2 agent  75.6 t/s   9.2s  CPU at 400 MHz   0s
+[03:59:23] ## iq3xxs-s8-c25-p2  [iq3xxs-s8-c25 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.25 --draft-cap 8 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[03:59:30]   ready (PID 96699, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c25-p2.log), VRAM 7538 MiB, smoke: 391 16
+[03:59:35]   greedy: 4c53e74a08e8 1560
+  [iq3xxs-s8-c25-p2] r1 code   66.6 t/s  10.5s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p2] r1 prose  66.6 t/s  10.5s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p2] r1 agent  76.6 t/s   9.1s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p2] r2 code   73.0 t/s   9.6s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p2] r2 prose  62.7 t/s  11.2s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c25-p2] r2 agent  75.7 t/s   9.2s  CPU at 400 MHz   0s
+[04:01:22] ## iq3xxs-s8-c35-p2  [iq3xxs-s8-c35 | 77 | nat | 8 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-cap 8 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[04:01:29]   ready (PID 99781, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-s8-c35-p2.log), VRAM 7538 MiB, smoke: 391 16
+[04:01:34]   greedy: e877c3d02024 1475
+  [iq3xxs-s8-c35-p2] r1 code   75.5 t/s   9.3s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p2] r1 prose  76.1 t/s   9.2s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p2] r1 agent  74.9 t/s   9.3s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p2] r2 code   74.8 t/s   9.4s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p2] r2 prose  68.0 t/s  10.3s  CPU at 400 MHz   0s
+  [iq3xxs-s8-c35-p2] r2 agent  80.4 t/s   8.7s  CPU at 400 MHz   0s
+[04:03:16] ## iq3xxs-kv8k-p2  [iq3xxs-kv8k | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=61C sen6=58C
+[04:03:24]   ready (PID 102120, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-kv8k-p2.log), VRAM 7538 MiB, smoke: 391 16
+[04:03:29]   greedy: 317ad7c8e7af 1551
+  [iq3xxs-kv8k-p2] r1 code   63.2 t/s  11.1s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p2] r1 prose  80.4 t/s   8.7s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p2] r1 agent  74.8 t/s   9.3s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p2] r2 code   71.6 t/s   9.8s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p2] r2 prose  79.1 t/s   8.9s  CPU at 400 MHz   0s
+  [iq3xxs-kv8k-p2] r2 agent  85.0 t/s   8.2s  CPU at 400 MHz   0s
+[04:05:11] ## iq3xxs-fullkv-p2  [iq3xxs-fullkv | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[04:05:19]   ready (PID 104490, log qwen4-strata-ab-20261212-0339.d/serve-iq3xxs-fullkv-p2.log), VRAM 7538 MiB, smoke: 391 24
+[04:05:24]   greedy: c7eef8da3f72 1617
+  [iq3xxs-fullkv-p2] r1 code   69.5 t/s  10.1s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p2] r1 prose  73.4 t/s   9.5s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p2] r1 agent  73.9 t/s   9.5s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p2] r2 code   71.2 t/s   9.8s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p2] r2 prose  78.6 t/s   8.9s  CPU at 400 MHz   0s
+  [iq3xxs-fullkv-p2] r2 agent  76.7 t/s   9.1s  CPU at 400 MHz   0s
+[04:07:07] ## ud-q4kxl-kv8k-p2  [ud-q4kxl-kv8k | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096]  cpu=62C sen6=58C
+[04:07:17]   ready (PID 106843, log qwen4-strata-ab-20261212-0339.d/serve-ud-q4kxl-kv8k-p2.log), VRAM 7552 MiB, smoke: 391 16
+[04:07:21]   greedy: cf80f0a379f2 1487
+  [ud-q4kxl-kv8k-p2] r1 code   61.4 t/s  11.4s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p2] r1 prose  64.9 t/s  10.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p2] r1 agent  78.5 t/s   8.9s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p2] r2 code   59.4 t/s  11.8s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p2] r2 prose  65.8 t/s  10.6s  CPU at 400 MHz   0s
+  [ud-q4kxl-kv8k-p2] r2 agent  71.2 t/s   9.8s  CPU at 400 MHz   0s
+
+arm            t/s med   mean   code  prose  agent eng t/s  MTP acc  sfx acc  GPU%  GPU W CPU cores braked   n memMHz  greedy
+ud-q4kxl-kv8k     71.6   69.9   64.6   70.4   74.8    69.8    65.0%    85.1%   100   34.5      5.89      0  12   5761  DIFF cf80f0a379f2,e5652baac168
+iq3xxs-fullkv     74.6   75.3   71.1   75.9   78.9    75.2    62.7%    74.4%   100   34.1      5.93      0  12   5833  DIFF b201e513d5b7,c7eef8da3f72
+iq3xxs-kv8k       77.6   76.5   73.3   75.0   81.2    76.5    63.3%    89.3%   100   34.4      5.96      0  12   5722  DIFF 317ad7c8e7af
+iq3xxs-s8-c35     75.2   75.5   75.5   73.7   77.3    75.3    62.3%    86.0%   100   34.5      5.97      0  12   5648  DIFF e877c3d02024
+iq3xxs-s8-c25     72.2   71.6   71.2   68.3   75.3    71.5    51.6%    85.7%   100   34.4      5.98      0  12   5650  DIFF 2dae29f6e98b,4c53e74a08e8
+iq3xxs-s8-c30-r64    74.4   74.5   72.6   76.6   74.2    74.4    57.1%    40.3%   100   34.6      5.92      0  12   5657  DIFF 0c349e2464f6,525742baab6e
+iq3xxs-s8-c30-w6    76.8   77.3   75.6   76.4   79.8    77.3    60.3%    87.5%   100   34.6      6.83      0  12   5648  DIFF 20809e173603
+
+WINNER iq3xxs-kv8k 77.6
+[04:09:28] ## agent suite iq3xxs-kv8k  cpu=61C sen6=58C
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t1-bugfix-stats    s1 PASS  turns  5  calls  6 bad 0  tok    503       9s  tg 81.05  draft 359/592
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   2095      29s  tg 82.83  draft 1394/2074
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    731      12s  tg 76.17  draft 515/863
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    555      19s  tg 78.33  draft 385/602
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    328       7s  tg 76.56  draft 227/383
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   2553      34s  tg 81.91  draft 1699/2491
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   3103      41s  tg 84.46  draft 2086/3073
+  qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 t8-scheduler       s1 PASS  turns  7  calls 10 bad 0  tok   7654     124s  tg 64.25  draft 4895/7403
+  brake signature (SM>=1700 MHz, <31 W) in 2 of 52 power samples
+[04:14:58] ## agent suite ud-q4kxl-kv8k  cpu=61C sen6=58C
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    702      12s  tg 72.32  draft 481/835
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1584      24s  tg 77.85  draft 1104/1650
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t3-refactor        s1 PASS  turns  6  calls 11 bad 0  tok    758      14s  tg 75.85  draft 546/891
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    722      25s  tg 67.65  draft 483/808
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    410       9s  tg 70.49  draft 279/479
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok    995      16s  tg 78.89  draft 716/1056
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   3044      72s  tg 46.62  draft 2117/3008
+  qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 t8-scheduler       s1 PASS  turns 10  calls 12 bad 0  tok   9787     209s  tg 55.94  draft 5794/9198
+  brake signature (SM>=1700 MHz, <31 W) in 15 of 71 power samples
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 | 8/8 | 55 (0) | 0 | 0 | 5.5 | 2190 | 0.6 | 0.1 | 73.16 | 66% |
+| qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 | 8/8 | 55 (0) | 0 | 0 | 6.0 | 2250 | 0.8 | 0.1 | 58.18 | 64% |
+
+| task | qwen4-strata-ab-iq3xxs-kv8k-20261212-0339 pass · min | qwen4-strata-ab-ud-q4kxl-kv8k-20261212-0339 pass · min |
+|---|---:|---:|
+| t1-bugfix-stats | 1/1 · 0.2 | 1/1 · 0.2 |
+| t2-slugify | 1/1 · 0.5 | 1/1 · 0.4 |
+| t3-refactor | 1/1 · 0.2 | 1/1 · 0.2 |
+| t4-logparse | 1/1 · 0.3 | 1/1 · 0.4 |
+| t5-config | 1/1 · 0.1 | 1/1 · 0.1 |
+| t6-lru | 1/1 · 0.6 | 1/1 · 0.3 |
+| t7-calc | 1/1 · 0.7 | 1/1 · 1.2 |
+| t8-scheduler | 1/1 · 2.1 | 1/1 · 3.5 |
+[04:21:31] # done; summary in qwen4-strata-ab-20261212-0339.txt

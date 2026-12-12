@@ -1,0 +1,7 @@
+[13:06:51] # Qwen4 MTP Dec-7 A/B  arms='old-s2 nat-s2 nat-s3 nat-s4 nat-s3-p05 nat-s4-p05 new-s3-p05' rounds=2 passes=2  engine q4lite 0.1.74  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[13:06:51] ## warm-up (discarded)
+[13:07:07] ## old-s2-p0  drafter=old spec=2 extra='' spec_cost=0  cpu=62C
+[13:07:16]   ready (PID 238618, log qwen4-mtp-dec7-ab-20261208-1306.d/serve-old-s2-p0.log), VRAM 7624 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (Q2_0 S2), 367 MiB of VRAM (experts 216, dense 64), files read in 0.07 s (3971 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[13:07:23]   greedy: 842204f0050a 1400

@@ -1,0 +1,3 @@
+# name           | engine | drafter | spec | extra engine flags            | engine env
+e76              | 76     | nat     | 4    | --spec-min-p 0.5              |
+e76-kvgrow-pf4096| 76     | nat     | 4    | --spec-min-p 0.5 --kv-grow    | PREFILL=4096

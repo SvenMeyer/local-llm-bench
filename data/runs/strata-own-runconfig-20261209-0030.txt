@@ -1,0 +1,1 @@
+strata: model ID must be a setup config name without a path

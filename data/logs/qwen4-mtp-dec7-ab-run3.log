@@ -1,0 +1,201 @@
+[13:10:15] # Qwen4 MTP Dec-7 A/B  arms='old-s2 nat-s2 nat-s3 nat-s4 nat-s3-p05 nat-s4-p05 new-s3-p05' rounds=2 passes=2  engine q4lite 0.1.74  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[13:10:15] ## warm-up (discarded)
+[13:11:17] ## old-s2-p0  drafter=old spec=2 extra='' spec_cost=0  cpu=56C sen6=58C
+[13:11:26]   ready (PID 254796, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-old-s2-p0.log), VRAM 7624 MiB, smoke: 391 17
+    strata mtp: draft layer loaded (Q2_0 S2), 367 MiB of VRAM (experts 216, dense 64), files read in 0.07 s (3840 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[13:11:32]   greedy: 809b913395a6 1312
+  [old-s2-p0] r1 code   54.8 t/s  12.8s  CPU at 400 MHz   0s
+  [old-s2-p0] r1 prose  53.5 t/s  13.1s  CPU at 400 MHz   0s
+  [old-s2-p0] r1 agent  61.8 t/s  11.3s  CPU at 400 MHz   0s
+  [old-s2-p0] r2 code   51.7 t/s  13.5s  CPU at 400 MHz   0s
+  [old-s2-p0] r2 prose  55.3 t/s  12.7s  CPU at 400 MHz   0s
+  [old-s2-p0] r2 agent  64.1 t/s  10.9s  CPU at 400 MHz   0s
+[13:14:19] ## old-s2-p1  drafter=old spec=2 extra='' spec_cost=0  cpu=56C sen6=58C
+[13:14:29]   ready (PID 266300, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-old-s2-p1.log), VRAM 7624 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (Q2_0 S2), 367 MiB of VRAM (experts 216, dense 64), files read in 0.07 s (3907 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[13:14:35]   greedy: 842204f0050a 1400
+  [old-s2-p1] r1 code   57.1 t/s  12.2s  CPU at 400 MHz   0s
+  [old-s2-p1] r1 prose  58.0 t/s  12.1s  CPU at 400 MHz   0s
+  [old-s2-p1] r1 agent  63.2 t/s  11.1s  CPU at 400 MHz   0s
+  [old-s2-p1] r2 code   55.0 t/s  12.7s  CPU at 400 MHz   0s
+  [old-s2-p1] r2 prose  53.7 t/s  13.0s  CPU at 400 MHz   0s
+  [old-s2-p1] r2 agent  61.7 t/s  11.3s  CPU at 400 MHz   0s
+[13:17:05] ## nat-s2-p1  drafter=nat spec=2 extra='' spec_cost=0  cpu=57C sen6=58C
+[13:17:15]   ready (PID 276613, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s2-p1.log), VRAM 7622 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.14 s (4220 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[13:17:22]   greedy: 15479274e667 1398
+  [nat-s2-p1] r1 code   63.1 t/s  11.1s  CPU at 400 MHz   0s
+  [nat-s2-p1] r1 prose  56.6 t/s  12.4s  CPU at 400 MHz   0s
+  [nat-s2-p1] r1 agent  64.4 t/s  10.9s  CPU at 400 MHz   0s
+  [nat-s2-p1] r2 code   54.5 t/s  12.8s  CPU at 400 MHz   0s
+  [nat-s2-p1] r2 prose  56.6 t/s  12.4s  CPU at 400 MHz   0s
+  [nat-s2-p1] r2 agent  55.7 t/s  12.6s  CPU at 400 MHz   0s
+[13:19:52] ## nat-s3-p1  drafter=nat spec=3 extra='' spec_cost=0  cpu=57C sen6=58C
+[13:20:02]   ready (PID 287512, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s3-p1.log), VRAM 7636 MiB, smoke: 391 17
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.14 s (4225 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[13:20:07]   greedy: 31e848fa2b53 1256
+  [nat-s3-p1] r1 code   61.6 t/s  11.4s  CPU at 400 MHz   0s
+  [nat-s3-p1] r1 prose  56.1 t/s  12.5s  CPU at 400 MHz   0s
+  [nat-s3-p1] r1 agent  55.8 t/s  12.5s  CPU at 400 MHz   0s
+  [nat-s3-p1] r2 code   57.7 t/s  11.9s  CPU at 400 MHz   0s
+  [nat-s3-p1] r2 prose  64.7 t/s  10.8s  CPU at 400 MHz   0s
+  [nat-s3-p1] r2 agent  58.2 t/s  12.0s  CPU at 400 MHz   0s
+[13:22:36] ## nat-s4-p1  drafter=nat spec=4 extra='' spec_cost=0  cpu=59C sen6=58C
+[13:22:46]   ready (PID 300627, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s4-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4382 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[13:22:52]   greedy: b4f6d32a46b1 1525
+  [nat-s4-p1] r1 code   55.9 t/s  12.4s  CPU at 400 MHz   0s
+  [nat-s4-p1] r1 prose  57.8 t/s  12.1s  CPU at 400 MHz   0s
+  [nat-s4-p1] r1 agent  57.7 t/s  12.1s  CPU at 400 MHz   0s
+  [nat-s4-p1] r2 code   51.9 t/s  13.5s  CPU at 400 MHz   0s
+  [nat-s4-p1] r2 prose  59.2 t/s  11.8s  CPU at 400 MHz   0s
+  [nat-s4-p1] r2 agent  65.8 t/s  10.6s  CPU at 400 MHz   0s
+[13:25:37] ## nat-s3-p05-p1  drafter=nat spec=3 extra='--spec-min-p 0.5' spec_cost=0  cpu=59C sen6=58C
+[13:25:47]   ready (PID 315112, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s3-p05-p1.log), VRAM 7636 MiB, smoke: 391 17
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.14 s (4257 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[13:25:52]   greedy: b0148b236f15 1293
+  [nat-s3-p05-p1] r1 code   62.2 t/s  11.2s  CPU at 400 MHz   0s
+  [nat-s3-p05-p1] r1 prose  68.5 t/s  10.2s  CPU at 400 MHz   0s
+  [nat-s3-p05-p1] r1 agent  58.2 t/s  12.0s  CPU at 400 MHz   0s
+  [nat-s3-p05-p1] r2 code   60.1 t/s  11.6s  CPU at 400 MHz   0s
+  [nat-s3-p05-p1] r2 prose  62.1 t/s  11.3s  CPU at 400 MHz   0s
+  [nat-s3-p05-p1] r2 agent  67.4 t/s  10.4s  CPU at 400 MHz   0s
+[13:28:17] ## nat-s4-p05-p1  drafter=nat spec=4 extra='--spec-min-p 0.5' spec_cost=0  cpu=59C sen6=58C
+[13:28:27]   ready (PID 326610, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s4-p05-p1.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4389 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[13:28:33]   greedy: 68020cd3a90f 1402
+  [nat-s4-p05-p1] r1 code   58.4 t/s  12.0s  CPU at 400 MHz   0s
+  [nat-s4-p05-p1] r1 prose  59.2 t/s  11.8s  CPU at 400 MHz   0s
+  [nat-s4-p05-p1] r1 agent  61.9 t/s  11.3s  CPU at 400 MHz   0s
+  [nat-s4-p05-p1] r2 code   58.5 t/s  12.0s  CPU at 400 MHz   0s
+  [nat-s4-p05-p1] r2 prose  55.1 t/s  12.7s  CPU at 400 MHz   0s
+  [nat-s4-p05-p1] r2 agent  70.2 t/s  10.0s  CPU at 400 MHz   0s
+[13:30:45] ## new-s3-p05-p1  drafter=new spec=3 extra='--spec-min-p 0.5' spec_cost=0  cpu=61C sen6=58C
+[13:30:55]   ready (PID 338220, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-new-s3-p05-p1.log), VRAM 7638 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (Q2_0 S2), 367 MiB of VRAM (experts 216, dense 64), files read in 0.08 s (3717 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[13:31:01]   greedy: c22ba1b83130 1485
+  [new-s3-p05-p1] r1 code   52.0 t/s  13.3s  CPU at 400 MHz   0s
+  [new-s3-p05-p1] r1 prose  54.8 t/s  12.8s  CPU at 400 MHz   0s
+  [new-s3-p05-p1] r1 agent  61.9 t/s  11.3s  CPU at 400 MHz   0s
+  [new-s3-p05-p1] r2 code   52.0 t/s  13.4s  CPU at 400 MHz   0s
+  [new-s3-p05-p1] r2 prose  58.6 t/s  11.9s  CPU at 400 MHz   0s
+  [new-s3-p05-p1] r2 agent  59.1 t/s  11.8s  CPU at 400 MHz   0s
+[13:33:18] ## new-s3-p05-p2  drafter=new spec=3 extra='--spec-min-p 0.5' spec_cost=0  cpu=61C sen6=58C
+[13:33:28]   ready (PID 349123, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-new-s3-p05-p2.log), VRAM 7638 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (Q2_0 S2), 367 MiB of VRAM (experts 216, dense 64), files read in 0.08 s (3643 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[13:33:34]   greedy: c22ba1b83130 1485
+  [new-s3-p05-p2] r1 code   56.5 t/s  12.4s  CPU at 400 MHz   0s
+  [new-s3-p05-p2] r1 prose  57.6 t/s  12.1s  CPU at 400 MHz   0s
+  [new-s3-p05-p2] r1 agent  56.7 t/s  12.3s  CPU at 400 MHz   0s
+  [new-s3-p05-p2] r2 code   51.9 t/s  13.5s  CPU at 400 MHz   0s
+  [new-s3-p05-p2] r2 prose  53.7 t/s  13.0s  CPU at 400 MHz   0s
+  [new-s3-p05-p2] r2 agent  58.9 t/s  11.9s  CPU at 400 MHz   0s
+[13:36:07] ## nat-s4-p05-p2  drafter=nat spec=4 extra='--spec-min-p 0.5' spec_cost=0  cpu=60C sen6=58C
+[13:36:17]   ready (PID 359737, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s4-p05-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4382 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[13:36:22]   greedy: 68020cd3a90f 1402
+  [nat-s4-p05-p2] r1 code   63.6 t/s  10.9s  CPU at 400 MHz   0s
+  [nat-s4-p05-p2] r1 prose  63.7 t/s  11.0s  CPU at 400 MHz   0s
+  [nat-s4-p05-p2] r1 agent  71.3 t/s   9.8s  CPU at 400 MHz   0s
+  [nat-s4-p05-p2] r2 code   61.2 t/s  11.4s  CPU at 400 MHz   0s
+  [nat-s4-p05-p2] r2 prose  63.1 t/s  11.1s  CPU at 400 MHz   0s
+  [nat-s4-p05-p2] r2 agent  59.0 t/s  11.9s  CPU at 400 MHz   0s
+[13:38:31] ## nat-s3-p05-p2  drafter=nat spec=3 extra='--spec-min-p 0.5' spec_cost=0  cpu=61C sen6=58C
+[13:38:41]   ready (PID 368739, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s3-p05-p2.log), VRAM 7636 MiB, smoke: 391 17
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4398 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[13:38:46]   greedy: b0148b236f15 1293
+  [nat-s3-p05-p2] r1 code   58.5 t/s  12.0s  CPU at 400 MHz   0s
+  [nat-s3-p05-p2] r1 prose  56.3 t/s  12.4s  CPU at 400 MHz   0s
+  [nat-s3-p05-p2] r1 agent  67.5 t/s  10.4s  CPU at 400 MHz   0s
+  [nat-s3-p05-p2] r2 code   53.5 t/s  13.0s  CPU at 400 MHz   0s
+  [nat-s3-p05-p2] r2 prose  57.5 t/s  12.2s  CPU at 400 MHz   0s
+  [nat-s3-p05-p2] r2 agent  59.7 t/s  11.7s  CPU at 400 MHz   0s
+[13:41:01] ## nat-s4-p2  drafter=nat spec=4 extra='' spec_cost=0  cpu=61C sen6=58C
+[13:41:10]   ready (PID 378118, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s4-p2.log), VRAM 7648 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4388 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+[13:41:17]   greedy: f3e2a80ad325 1570
+  [nat-s4-p2] r1 code   55.9 t/s  12.5s  CPU at 400 MHz   0s
+  [nat-s4-p2] r1 prose  65.3 t/s  10.7s  CPU at 400 MHz   0s
+  [nat-s4-p2] r1 agent  61.9 t/s  11.3s  CPU at 400 MHz   0s
+  [nat-s4-p2] r2 code   53.7 t/s  12.8s  CPU at 400 MHz   0s
+  [nat-s4-p2] r2 prose  51.9 t/s  13.5s  CPU at 400 MHz   0s
+  [nat-s4-p2] r2 agent  56.7 t/s  12.4s  CPU at 400 MHz   0s
+[13:43:33] ## nat-s3-p2  drafter=nat spec=3 extra='' spec_cost=0  cpu=74C sen6=58C
+[13:43:43]   ready (PID 387613, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s3-p2.log), VRAM 7636 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4401 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 3 tokens, window sizes 1,2,3,4,5,12
+[13:43:48]   greedy: 74a9a55674c6 1562
+  [nat-s3-p2] r1 code   51.1 t/s  13.7s  CPU at 400 MHz   0s
+  [nat-s3-p2] r1 prose  65.3 t/s  10.7s  CPU at 400 MHz   0s
+  [nat-s3-p2] r1 agent  66.1 t/s  10.6s  CPU at 400 MHz   0s
+  [nat-s3-p2] r2 code   58.8 t/s  11.9s  CPU at 400 MHz   0s
+  [nat-s3-p2] r2 prose  56.1 t/s  12.5s  CPU at 400 MHz   0s
+  [nat-s3-p2] r2 agent  57.1 t/s  12.2s  CPU at 400 MHz   0s
+[13:46:03] ## nat-s2-p2  drafter=nat spec=2 extra='' spec_cost=0  cpu=61C sen6=58C
+[13:46:13]   ready (PID 396984, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-nat-s2-p2.log), VRAM 7622 MiB, smoke: 391 16
+    strata mtp: draft layer loaded (native Q5_K/Q5_K), 679 MiB of VRAM (experts 528, dense 61), files read in 0.13 s (4385 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[13:46:19]   greedy: 15479274e667 1398
+  [nat-s2-p2] r1 code   56.6 t/s  12.4s  CPU at 400 MHz   0s
+  [nat-s2-p2] r1 prose  60.5 t/s  11.6s  CPU at 400 MHz   0s
+  [nat-s2-p2] r1 agent  82.0 t/s   8.5s  CPU at 400 MHz   0s
+  [nat-s2-p2] r2 code   54.3 t/s  12.9s  CPU at 400 MHz   0s
+  [nat-s2-p2] r2 prose  54.4 t/s  12.9s  CPU at 400 MHz   0s
+  [nat-s2-p2] r2 agent  64.4 t/s  10.9s  CPU at 400 MHz   0s
+[13:48:31] ## old-s2-p2  drafter=old spec=2 extra='' spec_cost=0  cpu=61C sen6=58C
+[13:48:42]   ready (PID 406377, log qwen4-mtp-dec7-ab-20261208-1310.d/serve-old-s2-p2.log), VRAM 7624 MiB, smoke: 391 54
+    strata mtp: draft layer loaded (Q2_0 S2), 367 MiB of VRAM (experts 216, dense 64), files read in 0.07 s (3960 MiB/s)
+    strata serve: --lookup-max-t 12: MTP windows up to 2 tokens, window sizes 1,2,3,4,12
+[13:48:48]   greedy: ef2a087a6e44 1461
+  [old-s2-p2] r1 code   52.5 t/s  13.3s  CPU at 400 MHz   0s
+  [old-s2-p2] r1 prose  53.4 t/s  13.1s  CPU at 400 MHz   0s
+  [old-s2-p2] r1 agent  54.7 t/s  12.8s  CPU at 400 MHz   0s
+  [old-s2-p2] r2 code   50.0 t/s  13.9s  CPU at 400 MHz   0s
+  [old-s2-p2] r2 prose  52.8 t/s  13.3s  CPU at 400 MHz   0s
+  [old-s2-p2] r2 agent  53.0 t/s  13.2s  CPU at 400 MHz   0s
+
+arm            t/s med   mean   code  prose  agent eng t/s  MTP acc  sfx acc  GPU%  GPU W CPU cores braked   n memMHz  greedy
+old-s2            54.2   55.4   53.7   54.5   58.2    55.4    66.6%    69.1%   100   34.6      5.93      0  12   5799  DIFF 842204f0050a,ef2a087a6e44
+nat-s2            56.6   60.3   57.1   57.1   66.6    60.2    69.4%    78.1%   100   34.6      5.90      0  12   6180  DIFF 15479274e667
+nat-s3            57.9   59.1   57.3   60.6   59.3    59.1    55.5%    64.6%   100   34.3      5.93      0  12   6025  DIFF 31e848fa2b53,74a9a55674c6
+nat-s4            57.2   57.8   54.4   58.6   60.5    57.8    47.4%    71.9%   100   34.4      5.93      0  12   5997  DIFF b4f6d32a46b1,f3e2a80ad325
+nat-s3-p05        59.9   61.0   58.6   61.1   63.2    61.0    69.9%    68.8%   100   34.5      5.92      0  12   6074  DIFF b0148b236f15
+nat-s4-p05        61.5   62.1   60.4   60.3   65.6    62.0    64.8%    72.6%   100   34.5      5.95      0  12   5993  DIFF 68020cd3a90f
+new-s3-p05        56.6   56.1   53.1   56.2   59.1    56.1    71.5%    81.5%   100   34.7      5.95      0  12   5669  DIFF c22ba1b83130
+
+WINNER nat-s4-p05 61.5
+[13:50:56] ## agent suite nat-s4-p05  cpu=62C
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    700      12s  tg 77.42  draft 473/606
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t2-slugify         s1 PASS  turns  9  calls  9 bad 0  tok   1905      30s  tg 75.81  draft 1349/1742
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t3-refactor        s1 PASS  turns  5  calls 12 bad 0  tok    722      12s  tg 82.35  draft 527/614
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    591      22s  tg 77.9  draft 422/508
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    382       8s  tg 74.21  draft 272/348
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1602      27s  tg 68.73  draft 1043/1413
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   3202      84s  tg 40.7  draft 2092/2896
+  qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 t8-scheduler       s1 PASS  turns 13  calls 17 bad 0  tok  10537     235s  tg 50.64  draft 6541/8980
+  max CPU 100C over 80 power samples
+| qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 | 8/8 | 63 (0) | 0 | 0 | 6.5 | 2455 | 0.9 | 0.1 | 53.70 | 74% |
+
+| task | qwen4-35b-official0174-mtpdec7-nat-s4-p05-20261208-1310 pass · min |
+|---|---:|
+| t1-bugfix-stats | 1/1 · 0.2 |
+| t2-slugify | 1/1 · 0.5 |
+| t3-refactor | 1/1 · 0.2 |
+| t4-logparse | 1/1 · 0.4 |
+| t5-config | 1/1 · 0.1 |
+| t6-lru | 1/1 · 0.5 |
+| t7-calc | 1/1 · 1.4 |
+| t8-scheduler | 1/1 · 3.9 |
+[13:58:16] # done; summary in qwen4-mtp-dec7-ab-20261208-1310.txt

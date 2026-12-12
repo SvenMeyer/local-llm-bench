@@ -1,0 +1,8 @@
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t1-bugfix-stats    s1 PASS  turns  5  calls  5 bad 0  tok    584      10s  tg 81.51  draft 406/496
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t2-slugify         s1 PASS  turns 13  calls 12 bad 1  tok   2955      41s  tg 84.72  draft 2305/2782
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t3-refactor        s1 PASS  turns  6  calls 12 bad 0  tok    743      14s  tg 80.45  draft 552/665
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    770      25s  tg 74.07  draft 529/660
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    336       7s  tg 73.53  draft 232/300
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1565      25s  tg 72.81  draft 1045/1335
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   3139      76s  tg 43.29  draft 2091/2823
+qwen4-strata-ab-e74-kvgrow-20261208-1554 t8-scheduler       s1 PASS  turns 10  calls 13 bad 0  tok  12303     274s  tg 59.25  draft 7668/10840

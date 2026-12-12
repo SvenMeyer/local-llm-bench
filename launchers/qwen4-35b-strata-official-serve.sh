@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Qwen4-35B-A3B on Strata (native sm_89 + AVX-VNNI build from main 7db50583b, or official q4lite-0.1.77).
+# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-12):
+#   QUANT=gsq-iq3xxs (default): ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) + DFlash2 + --kv-resident 16384 --prefill 4096,
+#     128k int8 KV (3,183 VRAM expert slots, 75.3 t/s steady 35W trace, 70+ t/s at 63k, 69.8 t/s engine decode on PatchEval).
+#   QUANT=ud-q4kxl: Unsloth UD-Q4_K_XL (24 GB) + DFlash2 + --kv-resident 8192 --prefill 4096, 64k int8 KV (1,612 slots, 68.4 t/s).
+# Starts the OpenAI-compatible server on :8099 and leaves it running.   Usage: [QUANT=gsq-iq3xxs|ud-q4kxl] ./qwen4-35b-strata-official-serve.sh [stop]
+# Optional env overrides:
+#   PORT=8099   EFFORT=off|low|high   CTX=<tokens>   PREFILL=<chunk>   SPEC=<window>   EXTRA="<engine flags>"
+#   EXE=<engine bin>      SRV=<server dir>   TPY=<python>   OP=<pack dir>   MODEL_NAME=<served id>
+#   MTPRT=<drafter dir>   NOMTP=1   SPEC_COST=1   ENGINE_ENV="K=V ..."   LOG=<server log>
+#   LOOP=<Loop .safetensors> [LOOP_PASSES=2|3] [LOOP_CODA=universal|none] [LOOP_CD_OMEGA=F]
+set -uo pipefail
+cd /home/sum/Downloads/AI-Runtime
+QUANT=${QUANT:-gsq-iq3xxs}
+PORT=${PORT:-8099}
+EXE=${EXE:-/home/sum/Downloads/AI-Runtime/strata-next/build-q4-native/strata}
+[[ -x "$EXE" ]] || EXE=/home/sum/Downloads/AI-Runtime/strata-official/q4lite-0.1.77/strata
+SRV=${SRV:-/home/sum/.local/share/strata/terminal/0.1.77}
+TPY=${TPY:-/home/sum/.local/share/strata/terminal/0.1.77/python/bin/python3.12}
+M=/home/sum/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF
+S2=${S2:-$M/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf}                # PLE / n-gram table (IQ4_NL, 11 GB in RAM)
+DF2=/home/sum/.cache/huggingface/dflash2                                 # DFlash2 drafter (RadixArk/Qwen4-35B-A3B-Dflash2, 399 MiB VRAM)
+MTPRT=${MTPRT:-/home/sum/.cache/huggingface/packs/qwen4-35b-udq4kxl-mtp-rt-dec7-native}
+
+if [[ "$QUANT" == "ud-q4kxl" || "$QUANT" == "unsloth" ]]; then
+  OP=${OP:-/home/sum/.cache/huggingface/packs/qwen4-35b-udq4kxl-official}
+  MODEL_NAME=${MODEL_NAME:-qwen4-35b-a3b-udq4kxl-strata}
+  CTX=${CTX:-65536}
+  KV_RES_DEFAULT="--kv-resident 8192"
+else
+  OP=${OP:-/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official}
+  MODEL_NAME=${MODEL_NAME:-qwen4-35b-a3b-gsq-iq3xxs-strata}
+  CTX=${CTX:-131072}
+  KV_RES_DEFAULT="--kv-resident 16384"
+fi
+
+PREFILL=${PREFILL:-4096}
+SPEC=${SPEC:-6}
+EXTRA=${EXTRA---spec-min-p 0.5 --draft dflash2 --draft-model $DF2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab $DF2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input $KV_RES_DEFAULT}
+CFG=$OP/strata-qwen4-35b-official.json
+LOG=${LOG:-strata-serve-qwen4-35b-${QUANT}${LOOP:+-loop${LOOP_PASSES:-2}}-$(date +%Y%m%d-%H%M).log}
+stop() { pkill -TERM -f "serve/server.py --engine strata --config "; pkill -TERM -x strata-host
+         for i in $(seq 1 30); do pgrep -x strata-host >/dev/null || break; sleep 1; done; pkill -KILL -x strata-host; }
+[[ "${1:-}" == stop ]] && { stop; echo stopped; exit 0; }
+stop
+args=(--pack $OP/pack --native $OP/trunk40.gguf --native-dense-gguf $OP/trunk40.gguf --ple-gguf $S2 --ple-io ram
+      --expert-cache auto --prefill "$PREFILL" --max-context $CTX --kv int8
+      --expert-profile $OP/pack/expert-profile-learned-snap.bin --expert-profile-save $OP/pack/expert-profile-learned.bin
+      )
+# tuned defaults (2026-12-12); a flag given in EXTRA replaces its default here
+for kv in "--vram-reserve-mib 160" "--pool-affinity p-cores" "--pool-workers 5"; do [[ " ${EXTRA:-} " == *" ${kv%% *} "* ]] || args+=($kv); done
+if [[ "${NOMTP:-0}" == 1 ]]; then args+=(--spec 2); else args+=(--spec "$SPEC" --mtp $MTPRT); fi
+[[ -n "${EXTRA:-}" ]] && read -r -a _extra <<< "$EXTRA" && args+=("${_extra[@]}")
+[[ -n "${LOOP:-}" ]] && args+=(--loop-adapter "$LOOP" --loop-passes "${LOOP_PASSES:-2}")
+[[ -n "${LOOP:-}" && "${LOOP_CODA:-universal}" != none ]] && args+=(--loop-coda "${LOOP_CODA:-universal}")
+[[ -n "${LOOP:-}" && -n "${LOOP_CD_OMEGA:-}" ]] && args+=(--loop-cd-omega "$LOOP_CD_OMEGA")
+EFFORT="${EFFORT:-}" SPEC_COST="${SPEC_COST:-}" ENGINE_ENV="${ENGINE_ENV:-}" MODEL_NAME="$MODEL_NAME" PORT="$PORT" python3 -I - "$CFG" "$EXE" "$OP/pack/tokenizer" "$PWD/$LOG" "$SRV" "${args[@]}" <<'EOF'
+import json,os,sys
+cfg,exe,tok,log,srv,*args=sys.argv[1:]
+eff={"off":"none"}.get(os.environ.get("EFFORT") or "", os.environ.get("EFFORT") or None)
+if eff not in (None,"none","low","medium","high"): sys.exit(f"EFFORT must be off|low|medium|high, not {eff}")
+json.dump({"exe":exe,"args":args,"args_written":args,"cwd":srv,"tokenizer":tok,"model_name":os.environ.get("MODEL_NAME","qwen4-35b-a3b-gsq-iq3xxs-strata"),
+           "log":log+".engine","lib_dirs":[],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
+EOF
+( cd $SRV && exec $TPY serve/server.py --engine strata --config "$CFG" --port "$PORT" --no-api-key ) > "$LOG" 2>&1 < /dev/null &
+SPID=$!
+for i in $(seq 1 150); do
+  curl -s -m3 localhost:$PORT/health 2>/dev/null | grep -q '"ok"' && break
+  kill -0 $SPID 2>/dev/null || { echo "server died:"; tail -20 "$LOG"; exit 1; }
+  sleep 2
+done
+out=$(curl -s -m 600 localhost:$PORT/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"x","messages":[{"role":"user","content":"What is 17*23? Reply with just the number."}],"max_tokens":4096}' \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print((d["choices"][0]["message"].get("content") or "")[:40], d.get("usage",{}).get("completion_tokens"))' 2>&1)
+echo "listening on http://127.0.0.1:${PORT}/v1 (port ${PORT}, model ${MODEL_NAME}, quant ${QUANT}, ctx ${CTX}, PID ${SPID}, log ${LOG}), VRAM $(nvidia-smi --query-gpu=memory.used --format=csv,noheader), smoke: $out"
+[[ "$out" == *391* ]]

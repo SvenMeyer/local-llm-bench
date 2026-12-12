@@ -1,0 +1,55 @@
+[12-09 00:30:57] # overnight start, phases 'A B', SEN6 49C, 26 MiB used, gpu-unlock: loaded (gpu_unlock.targets=0000:01:00.0)
+[12-09 00:30:57] ## A: our default
+ready (PID 2780566, log strata-serve-qwen4-35b-official-20261209-0030.log), VRAM 7550 MiB, smoke: 391 17
+[01:32:46]  ✓ 10/20  PASS       click-2790  144.6s · 54 stream tok/s
+[02:00:26]  ✓ 11/20  PASS       pypdf-3982  1555.9s · 63 stream tok/s
+[02:14:26]  ✓ 12/20  PASS       pypdf-3878  758.3s · 51 stream tok/s
+[02:21:46]  ✓ 13/20  PASS       pypdf-3587  359.3s · 57 stream tok/s
+[02:26:01]  ✓ 14/20  PASS       attrs-1575  179.6s · 52 stream tok/s
+[02:33:35]  ✓ 15/20  PASS       typeguard-499  377.7s · 51 stream tok/s
+[02:43:50]  ✓ 16/20  PASS       structlog-710  542.7s · 47 stream tok/s
+[02:57:31]  ✗ 17/20  FAIL       pygments-2816  738.2s · 49 stream tok/s
+[03:01:07]  ✓ 18/20  PASS       pygments-2828  137.4s · 50 stream tok/s
+[03:11:17]  ✓ 19/20  PASS       tomlkit-440  575.3s · 48 stream tok/s
+[03:14:27]  ✓ 20/20  PASS       tomlkit-542  153.6s · 54 stream tok/s
+[03:14:27] ✓ patcheval · qwen4-35b-a3b-udq4kxl-strata · Pi agent   85.0%  PASS 17  FAIL 3  ERR 0  LOOP 0  20 tasks · 52.6 tok/s · 0 killed · 2h 43m
+Saved: results/2026-12-09_03-14-27
+[12-09 03:14:35] ## B: Strata's own setup (strata 0.2.29 (build 0.1.77; python 3.12.15 at /home/sum/.local/share/strata/terminal/0.1.77/python/bin/python3.12))
+  download  Nothing to download: the model is already on this computer.
+  drafting  MTP sidecar (on; --mtp off turns it off)
+    Measuring your current settings
+    Trying settings that need no restart
+    Tuning result: already fastest. Your computer already runs at its best with the standard settings. Nothing needed changing.
+    Starting the engine and loading the model. The first start can take a few minutes.
+    The model is loaded and answering.
+    Ready: http://127.0.0.1:8099
+    Strata is serving.
+
+Strata is serving.
+  This computer  http://127.0.0.1:8099/v1
+  Anthropic apps http://127.0.0.1:8099   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     /home/sum/.local/state/strata/launch/ud-q4_k_xl-64k.engine.log   (follow it: strata logs --follow)
+  Watch it:    strata monitor --url http://127.0.0.1:8099
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.
+[12-09 03:17:58] B: serving: {"object": "list", "data": [{"id": "qwen4-35b-a3b-ud-q4_k_xl", "object": "model", "created": 1796746677, "owned_by": "strata", "status": {"value": "loaded"}, "max_model_len": 65536, "context_length": 
+[strata-own] r1 code   47.4 t/s  14.7s  CPU at 400 MHz   0s
+[strata-own] r1 prose  47.3 t/s  14.8s  CPU at 400 MHz   0s
+[strata-own] r1 agent  51.8 t/s  13.5s  CPU at 400 MHz   0s
+[strata-own] r2 code   45.6 t/s  15.3s  CPU at 400 MHz   0s
+[strata-own] r2 prose  44.9 t/s  15.6s  CPU at 400 MHz   0s
+[strata-own] r2 agent  50.6 t/s  13.8s  CPU at 400 MHz   0s
+[04:52:24]  ✓ 10/20  PASS       click-2790  139.4s · 40 stream tok/s
+[05:13:55]  ✓ 11/20  PASS       pypdf-3982  1194.0s · 38 stream tok/s
+[05:39:55]  ✓ 12/20  PASS       pypdf-3878  1458.4s · 43 stream tok/s
+[05:51:44]  ✓ 13/20  PASS       pypdf-3587  625.6s · 44 stream tok/s
+[05:56:35]  ✓ 14/20  PASS       attrs-1575  212.9s · 43 stream tok/s
+[06:08:03]  ✓ 15/20  PASS       typeguard-499  613.4s · 41 stream tok/s
+[06:20:27]  ✓ 16/20  PASS       structlog-710  673.6s · 38 stream tok/s
+[06:39:52]  ✗ 17/20  FAIL       pygments-2816  1082.6s · 38 stream tok/s
+[06:44:11]  ✓ 18/20  PASS       pygments-2828  179.5s · 40 stream tok/s
+[06:55:26]  ✓ 19/20  PASS       tomlkit-440  635.7s · 38 stream tok/s
+[07:01:45]  ✓ 20/20  PASS       tomlkit-542  334.2s · 39 stream tok/s
+[07:01:45] ✓ patcheval · qwen4-35b-a3b-ud-q4_k_xl · Pi agent   80.0%  PASS 16  FAIL 4  ERR 0  LOOP 0  20 tasks · 40.5 tok/s · 0 killed · 3h 41m
+Saved: results/2026-12-09_07-01-45
+[12-09 07:01:47] # overnight done

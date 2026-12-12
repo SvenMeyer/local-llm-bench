@@ -1,0 +1,8 @@
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t1-bugfix-stats    s1 PASS  turns  5  calls  6 bad 0  tok    652      13s  tg 67.42  draft 353/420
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t2-slugify         s1 PASS  turns  7  calls  7 bad 0  tok   1473      26s  tg 66.42  draft 857/1086
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t3-refactor        s1 PASS  turns  6  calls 12 bad 0  tok    739      14s  tg 71.41  draft 476/573
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t4-logparse        s1 PASS  turns  5  calls  5 bad 0  tok    517      23s  tg 61.85  draft 286/390
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t5-config          s1 PASS  turns  5  calls  5 bad 0  tok    330       8s  tg 59.96  draft 187/276
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t6-lru             s1 PASS  turns  5  calls  5 bad 0  tok   1564      29s  tg 62.2  draft 863/1140
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t7-calc            s1 PASS  turns  5  calls  5 bad 0  tok   2818      50s  tg 60.67  draft 1446/1797
+qwen4-35b-official0174-mtpdec7-old-s2-20261208-1219 t8-scheduler       s1 PASS  turns 10  calls 14 bad 0  tok   7658     171s  tg 47.51  draft 4308/5680

@@ -3,7 +3,7 @@
   "engine": "llama.cpp",
   "binary": "/home/sum/.unsloth/llama.cpp/build/bin/llama-server",
   "studio_model_id": "unsloth/medgemma-2-26B-A4B-it-GGUF:UD-Q4_K_XL",
-  "gguf": "/home/sum/.cache/lm-studio/models/hub/models--unsloth--medgemma-2-26B-A4B-it-GGUF/snapshots/355d36e82e0e1758b3c956f283d9352ea75d6d15/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf",
+  "gguf": "/home/sum/.cache/huggingface/hub/models--unsloth--medgemma-2-26B-A4B-it-GGUF/snapshots/355d36e82e0e1758b3c956f283d9352ea75d6d15/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf",
   "port": 8097,
   "ctx": 65536,
   "kv": "q8_0",

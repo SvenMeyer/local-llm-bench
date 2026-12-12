@@ -1,0 +1,130 @@
+[04:31:56] # Qwen4 Strata A/B (qwen4-strata-ab-arms-20261212-next.txt)  arms='e77-w5 e77-w6 next-base next-exact next-fast next-fast-c40 ' rounds=2 passes=2  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[04:31:56] ## warm-up 1 (discarded)
+[04:31:57] ## e77-w5-p0  [e77-w5 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=57C sen6=55C
+[04:32:05]   ready (PID 142741, log qwen4-strata-ab-20261212-0431.d/serve-e77-w5-p0.log), VRAM 7538 MiB, smoke: 391 17
+[04:32:10]   greedy: f7b96fb4a80c 1520
+  [e77-w5-p0] r1 code   73.8 t/s   9.4s  CPU at 400 MHz   0s
+  [e77-w5-p0] r1 prose  70.3 t/s  10.0s  CPU at 400 MHz   0s
+  [e77-w5-p0] r1 agent  85.6 t/s   8.2s  CPU at 400 MHz   0s
+  [e77-w5-p0] r2 code   69.0 t/s  10.1s  CPU at 400 MHz   0s
+  [e77-w5-p0] r2 prose  70.5 t/s   9.9s  CPU at 400 MHz   0s
+  [e77-w5-p0] r2 agent  72.3 t/s   9.7s  CPU at 400 MHz   0s
+[04:33:38] ## e77-w5-p1  [e77-w5 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=64C sen6=57C
+[04:33:46]   ready (PID 145634, log qwen4-strata-ab-20261212-0431.d/serve-e77-w5-p1.log), VRAM 7538 MiB, smoke: 391 16
+[04:33:51]   greedy: 317ad7c8e7af 1551
+  [e77-w5-p1] r1 code   66.7 t/s  10.5s  CPU at 400 MHz   0s
+  [e77-w5-p1] r1 prose  77.4 t/s   9.0s  CPU at 400 MHz   0s
+  [e77-w5-p1] r1 agent  72.5 t/s   9.6s  CPU at 400 MHz   0s
+  [e77-w5-p1] r2 code   74.7 t/s   9.4s  CPU at 400 MHz   0s
+  [e77-w5-p1] r2 prose  69.8 t/s  10.0s  CPU at 400 MHz   0s
+  [e77-w5-p1] r2 agent  89.9 t/s   7.8s  CPU at 400 MHz   0s
+[04:35:33] ## e77-w6-p1  [e77-w6 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=57C
+[04:35:43]   ready (PID 148018, log qwen4-strata-ab-20261212-0431.d/serve-e77-w6-p1.log), VRAM 7538 MiB, smoke: 391 16
+[04:35:48]   greedy: 5c6b9f65ef1c 1614
+  [e77-w6-p1] r1 code   71.3 t/s   9.8s  CPU at 400 MHz   0s
+  [e77-w6-p1] r1 prose  84.2 t/s   8.3s  CPU at 400 MHz   0s
+  [e77-w6-p1] r1 agent  75.0 t/s   9.3s  CPU at 400 MHz   0s
+  [e77-w6-p1] r2 code   74.6 t/s   9.3s  CPU at 400 MHz   0s
+  [e77-w6-p1] r2 prose  72.8 t/s   9.6s  CPU at 400 MHz   0s
+  [e77-w6-p1] r2 agent  80.0 t/s   8.7s  CPU at 400 MHz   0s
+[04:37:29] ## next-base-p1  [next-base | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=64C sen6=58C
+[04:37:37]   ready (PID 150373, log qwen4-strata-ab-20261212-0431.d/serve-next-base-p1.log), VRAM 7538 MiB, smoke: 391 16
+[04:37:40]   greedy: 622771a46832 983
+  [next-base-p1] r1 code   70.7 t/s   9.9s  CPU at 400 MHz   0s
+  [next-base-p1] r1 prose  71.9 t/s   9.7s  CPU at 400 MHz   0s
+  [next-base-p1] r1 agent  74.0 t/s   9.5s  CPU at 400 MHz   0s
+  [next-base-p1] r2 code   78.4 t/s   8.8s  CPU at 400 MHz   0s
+  [next-base-p1] r2 prose  83.1 t/s   8.4s  CPU at 400 MHz   0s
+  [next-base-p1] r2 agent  80.0 t/s   8.7s  CPU at 400 MHz   0s
+[04:39:21] ## next-exact-p1  [next-exact | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official STRATA_Q4_ARCH=1 STRATA_Q4_ARCH_EXACT=1]  cpu=61C sen6=58C
+[04:39:29]   ready (PID 152680, log qwen4-strata-ab-20261212-0431.d/serve-next-exact-p1.log), VRAM 7550 MiB, smoke: 391 16
+[04:39:34]   greedy: 0b43e7ca78c6 1556
+  [next-exact-p1] r1 code   69.7 t/s  10.0s  CPU at 400 MHz   0s
+  [next-exact-p1] r1 prose  78.0 t/s   9.0s  CPU at 400 MHz   0s
+  [next-exact-p1] r1 agent  73.0 t/s   9.6s  CPU at 400 MHz   0s
+  [next-exact-p1] r2 code   69.3 t/s  10.1s  CPU at 400 MHz   0s
+  [next-exact-p1] r2 prose  73.7 t/s   9.5s  CPU at 400 MHz   0s
+  [next-exact-p1] r2 agent  76.9 t/s   9.1s  CPU at 400 MHz   0s
+[04:41:17] ## next-fast-p1  [next-fast | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official STRATA_Q4_ARCH=1]  cpu=64C sen6=58C
+[04:41:25]   ready (PID 154991, log qwen4-strata-ab-20261212-0431.d/serve-next-fast-p1.log), VRAM 7538 MiB, smoke: 391 16
+[04:41:30]   greedy: 71249594372e 1552
+  [next-fast-p1] r1 code   75.6 t/s   9.3s  CPU at 400 MHz   0s
+  [next-fast-p1] r1 prose  79.6 t/s   8.8s  CPU at 400 MHz   0s
+  [next-fast-p1] r1 agent  77.1 t/s   9.1s  CPU at 400 MHz   0s
+  [next-fast-p1] r2 code   76.8 t/s   9.1s  CPU at 400 MHz   0s
+  [next-fast-p1] r2 prose  77.2 t/s   9.1s  CPU at 400 MHz   0s
+  [next-fast-p1] r2 agent  74.4 t/s   9.4s  CPU at 400 MHz   0s
+[04:43:11] ## next-fast-c40-p1  [next-fast-c40 | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.40 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official STRATA_Q4_ARCH=1]  cpu=62C sen6=58C
+[04:43:21]   ready (PID 157293, log qwen4-strata-ab-20261212-0431.d/serve-next-fast-c40-p1.log), VRAM 7538 MiB, smoke: 391 16
+[04:43:25]   greedy: b7427a82e4d6 1327
+  [next-fast-c40-p1] r1 code   73.0 t/s   9.6s  CPU at 400 MHz   0s
+  [next-fast-c40-p1] r1 prose  80.0 t/s   8.8s  CPU at 400 MHz   0s
+  [next-fast-c40-p1] r1 agent  81.6 t/s   8.6s  CPU at 400 MHz   0s
+  [next-fast-c40-p1] r2 code   73.2 t/s   9.6s  CPU at 400 MHz   0s
+  [next-fast-c40-p1] r2 prose  75.0 t/s   9.3s  CPU at 400 MHz   0s
+  [next-fast-c40-p1] r2 agent  75.2 t/s   9.3s  CPU at 400 MHz   0s
+[04:45:06] ## next-fast-c40-p2  [next-fast-c40 | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.40 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official STRATA_Q4_ARCH=1]  cpu=64C sen6=58C
+[04:45:14]   ready (PID 159657, log qwen4-strata-ab-20261212-0431.d/serve-next-fast-c40-p2.log), VRAM 7538 MiB, smoke: 391 53
+[04:45:18]   greedy: 5463e38d87d0 1424
+  [next-fast-c40-p2] r1 code   74.0 t/s   9.5s  CPU at 400 MHz   0s
+  [next-fast-c40-p2] r1 prose  71.9 t/s   9.7s  CPU at 400 MHz   0s
+  [next-fast-c40-p2] r1 agent  72.7 t/s   9.6s  CPU at 400 MHz   0s
+  [next-fast-c40-p2] r2 code   72.6 t/s   9.6s  CPU at 400 MHz   0s
+  [next-fast-c40-p2] r2 prose  73.9 t/s   9.5s  CPU at 400 MHz   0s
+  [next-fast-c40-p2] r2 agent  72.8 t/s   9.6s  CPU at 400 MHz   0s
+[04:47:03] ## next-fast-p2  [next-fast | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official STRATA_Q4_ARCH=1]  cpu=64C sen6=58C
+[04:47:13]   ready (PID 162088, log qwen4-strata-ab-20261212-0431.d/serve-next-fast-p2.log), VRAM 7538 MiB, smoke: 391 68
+[04:47:17]   greedy: fb660efd7fb6 1480
+  [next-fast-p2] r1 code   67.1 t/s  10.4s  CPU at 400 MHz   0s
+  [next-fast-p2] r1 prose  74.4 t/s   9.4s  CPU at 400 MHz   0s
+  [next-fast-p2] r1 agent  76.9 t/s   9.1s  CPU at 400 MHz   0s
+  [next-fast-p2] r2 code   72.1 t/s   9.7s  CPU at 400 MHz   0s
+  [next-fast-p2] r2 prose  74.4 t/s   9.4s  CPU at 400 MHz   0s
+  [next-fast-p2] r2 agent  71.0 t/s   9.8s  CPU at 400 MHz   0s
+[04:49:02] ## next-exact-p2  [next-exact | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official STRATA_Q4_ARCH=1 STRATA_Q4_ARCH_EXACT=1]  cpu=64C sen6=58C
+[04:49:09]   ready (PID 164521, log qwen4-strata-ab-20261212-0431.d/serve-next-exact-p2.log), VRAM 7550 MiB, smoke: 391 16
+[04:49:14]   greedy: 0b43e7ca78c6 1556
+  [next-exact-p2] r1 code   66.6 t/s  10.5s  CPU at 400 MHz   0s
+  [next-exact-p2] r1 prose  81.6 t/s   8.6s  CPU at 400 MHz   0s
+  [next-exact-p2] r1 agent  68.7 t/s  10.1s  CPU at 400 MHz   0s
+  [next-exact-p2] r2 code   67.1 t/s  10.4s  CPU at 400 MHz   0s
+  [next-exact-p2] r2 prose  68.0 t/s  10.3s  CPU at 400 MHz   0s
+  [next-exact-p2] r2 agent  67.8 t/s  10.3s  CPU at 400 MHz   0s
+[04:51:01] ## next-base-p2  [next-base | next | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=64C sen6=58C
+[04:51:08]   ready (PID 166938, log qwen4-strata-ab-20261212-0431.d/serve-next-base-p2.log), VRAM 7538 MiB, smoke: 391 16
+[04:51:11]   greedy: 622771a46832 983
+  [next-base-p2] r1 code   77.0 t/s   9.1s  CPU at 400 MHz   0s
+  [next-base-p2] r1 prose  78.1 t/s   9.0s  CPU at 400 MHz   0s
+  [next-base-p2] r1 agent  75.3 t/s   9.3s  CPU at 400 MHz   0s
+  [next-base-p2] r2 code   72.4 t/s   9.7s  CPU at 400 MHz   0s
+  [next-base-p2] r2 prose  67.9 t/s  10.3s  CPU at 400 MHz   0s
+  [next-base-p2] r2 agent  78.1 t/s   8.9s  CPU at 400 MHz   0s
+[04:52:54] ## e77-w6-p2  [e77-w6 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 --pool-workers 6 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=62C sen6=58C
+[04:53:02]   ready (PID 169674, log qwen4-strata-ab-20261212-0431.d/serve-e77-w6-p2.log), VRAM 7538 MiB, smoke: 391 17
+[04:53:05]   greedy: 5048cffb1706 975
+  [e77-w6-p2] r1 code   74.6 t/s   9.4s  CPU at 400 MHz   0s
+  [e77-w6-p2] r1 prose  68.1 t/s  10.3s  CPU at 400 MHz   0s
+  [e77-w6-p2] r1 agent  76.8 t/s   9.1s  CPU at 400 MHz   0s
+  [e77-w6-p2] r2 code   72.5 t/s   9.6s  CPU at 400 MHz   0s
+  [e77-w6-p2] r2 prose  67.6 t/s  10.4s  CPU at 400 MHz   0s
+  [e77-w6-p2] r2 agent  80.4 t/s   8.7s  CPU at 400 MHz   0s
+[04:54:48] ## e77-w5-p2  [e77-w5 | 77 | nat | 6 | --spec-min-p 0.5 --draft dflash2 --draft-model /home/sum/.cache/huggingface/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /home/sum/.cache/huggingface/dflash2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input --kv-resident 8192 | PREFILL=4096 OP=/home/sum/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official]  cpu=64C sen6=58C
+[04:54:59]   ready (PID 172179, log qwen4-strata-ab-20261212-0431.d/serve-e77-w5-p2.log), VRAM 7538 MiB, smoke: 391 108
+[04:55:04]   greedy: 7a6505b45538 1329
+  [e77-w5-p2] r1 code   70.8 t/s   9.9s  CPU at 400 MHz   0s
+  [e77-w5-p2] r1 prose  72.5 t/s   9.7s  CPU at 400 MHz   0s
+  [e77-w5-p2] r1 agent  84.4 t/s   8.3s  CPU at 400 MHz   0s
+  [e77-w5-p2] r2 code   72.8 t/s   9.6s  CPU at 400 MHz   0s
+  [e77-w5-p2] r2 prose  69.0 t/s  10.2s  CPU at 400 MHz   0s
+  [e77-w5-p2] r2 agent  86.2 t/s   8.1s  CPU at 400 MHz   0s
+
+arm            t/s med   mean   code  prose  agent eng t/s  MTP acc  sfx acc  GPU%  GPU W CPU cores braked   n memMHz  greedy
+e77-w5            72.6   75.5   71.2   72.2   83.2    75.4    62.5%    88.4%   100   34.2      5.92      0  12   5748  DIFF 317ad7c8e7af,7a6505b45538
+e77-w6            74.6   74.8   73.2   73.2   78.0    74.8    62.3%    83.7%   100   34.5      6.95      0  12   5643  DIFF 5048cffb1706,5c6b9f65ef1c
+next-base         76.2   75.6   74.6   75.3   76.9    75.5    61.5%    72.6%    99   34.3      6.96      0  12   5687  DIFF 622771a46832
+next-exact        69.5   71.7   68.2   75.3   71.6    71.6    62.9%    78.8%   100   34.7      6.94      0  12   6062  DIFF 0b43e7ca78c6
+next-fast         75.0   74.7   72.9   76.4   74.8    74.6    60.5%    67.7%   100   34.6      6.85      0  12   5657  DIFF 71249594372e,fb660efd7fb6
+next-fast-c40     73.6   74.7   73.2   75.2   75.6    74.5    65.4%    72.2%   100   34.2      6.84      0  12   5653  DIFF 5463e38d87d0,b7427a82e4d6
+
+WINNER next-base 76.2
+[04:56:17] # done; summary in qwen4-strata-ab-20261212-0431.txt

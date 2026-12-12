@@ -1,0 +1,15 @@
+# name        | engine | drafter | spec | extra engine flags                         | engine env
+base74old     | 74old  | nat     | 4    | --spec-min-p 0.5                           |
+e74           | 74     | nat     | 4    | --spec-min-p 0.5                           |
+e76           | 76     | nat     | 4    | --spec-min-p 0.5                           |
+e76-nv8211    | 76     | nat     | 4    | --spec-min-p 0.5                           | STRATA_NV8211=1
+e76-s3        | 76     | nat     | 3    | --spec-min-p 0.5                           |
+e76-mp07      | 76     | nat     | 4    | --spec-min-p 0.7                           |
+e76-pcie02    | 76     | nat     | 4    | --spec-min-p 0.5 --pcie-frac 0.2           |
+e76-pcie0     | 76     | nat     | 4    | --spec-min-p 0.5 --pcie-frac 0             |
+e76-adapt09   | 76     | nat     | 4    | --spec-min-p 0.5 --adapt-decay 0.9         |
+e76-w4        | 76     | nat     | 4    | --spec-min-p 0.5 --pool-workers 4          |
+e76-w6        | 76     | nat     | 4    | --spec-min-p 0.5 --pool-workers 6          |
+e76-r100      | 76     | nat     | 4    | --spec-min-p 0.5 --vram-reserve-mib 100    |
+e76-kvgrow    | 76     | nat     | 4    | --spec-min-p 0.5 --kv-grow                 |
+e76-hostlast  | 76     | nat     | 4    | --spec-min-p 0.5 --host-core last          |
