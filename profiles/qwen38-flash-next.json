@@ -1,0 +1,12 @@
+{
+  "name": "qwen38-flash-next",
+  "engine": "strata",
+  "launcher": "launchers/qwen38-flash-next-strata-serve.sh",
+  "launcher_env": {
+    "ENGINE_ENV": "STRATA_NATIVE_DENSE_ARENA=1 STRATA_CUDA_STACK_BYTES=256 STRATA_HC_SOA128=1 STRATA_GDN_PIPE_T8=1 STRATA_KV_STREAM_FAST=1"
+  },
+  "port": 8099,
+  "served_model_name": "qwen3.8-flash-next-iq3_xxs",
+  "measured": "2026-12-16: ISTA-DASLab Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS on native Strata v0.2.32 (5b5df5c20, engine 0.1.81, flash_next, sm_89 + AVX-VNNI) + DFlash2 (--spec 6 --draft-conf 0.8) + --kv-resident 16384 --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5 + 5 0-ULP env flags, 64k int8 KV (1,222 VRAM expert slots, +56.5% vs 0.1.67's 781; 82.0% expert hit rate): 38.45 t/s on 5.3k agent (+11.2%), 602.8 t/s prefill (+15.8%), Dell 400 MHz brake samples cut 18% -> 1.8% (1/55); PatchEval 15/20, agent suite 24/24.",
+  "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
+}

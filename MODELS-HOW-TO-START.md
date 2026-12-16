@@ -8,7 +8,7 @@ Stop any running server before starting another (one model fits on the GPU at a 
 | **Qwen4-35B-A3B** GSQ-RCO IQ3_XXS | Strata native `v0.2.32` (`5b5df5c20`, engine `0.1.81`, `sm_89` + AVX-VNNI) / Terminal 0.1.77 | `./serve.sh qwen4-35b-a3b` | `./serve.sh qwen4-35b-a3b stop` | 8099 | **~79 t/s** (34.4 W steady, 84.5 t/s 5.3k agent, 69.8 t/s at 63k) | **Daily pick** (256k int8 KV, 3,532 GPU slots; `QUANT=ud-q4kxl` for Unsloth) |
 | **MedGemma-2 26B-A4B** UD-Q4_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-26b-a4b` | `./serve.sh medgemma2-26b-a4b stop` | 8097 | ~33 t/s | Medical Q&A |
 | **MedGemma-2 E4B** UD-Q6_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-e4b` | `./serve.sh medgemma2-e4b stop` | 8096 | 65-74 t/s text, 110-126 t/s page copy | PDF page -> Markdown (vision) |
-| Qwen3.8-Flash-Next GSQ IQ3_S | Strata (`strata launch`) | see below | `strata launch --stop` | 8099 | ~20-29 t/s | Previous daily pick |
+| **Qwen3.8-Flash-Next** GSQ-RCO IQ3_XXS | Strata native `v0.2.32` (`flash_next`, `sm_89` + AVX-VNNI) | `./serve.sh qwen38-flash-next` | `./serve.sh qwen38-flash-next stop` | 8099 | **33–38 t/s** (38.5 t/s 5.3k agent, 603 t/s prefill) | Previous daily pick (125B, 64k int8 KV, 1,222 GPU slots) |
 | TwIL-8B i1-Q4_K_M | llama.cpp (stock build) | `./launchers/llama-serve-twil8b.sh` | Ctrl-C / kill PID | 8080 | ~30 t/s empty ctx | Chat only (agent suite 5/8) |
 
 Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-122B (9/20, 7 t/s), Bonsai 2.
@@ -32,12 +32,8 @@ Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-
 - E4B MTP drafter (`mtp-gemma-4-E4B-it-Q8_0.gguf`), **4 tokens per step** (on an all-GPU model 4 beats 2); 5-8 s per PDF page
 - Report: `2026-12-08_benchmark_medgemma2-e4b.md`. PDF folder -> Markdown: `~/Scripts/pdf2md-vision.sh [DIR]` (starts/stops this server itself, flags pages whose numbers differ from the PDF text layer)
 
-**Qwen3.8-Flash-Next IQ3_S** (Strata saved config `~/.local/state/strata/launch/iq3_s-64k.json`)
-```bash
-strata launch --model iq3_s --context 64k --vision off --access local --port 8099 --no-api-key --yes --no-tui --restart \
-  --set STRATA_ROUTE_TAIL_SKIP=0 --set STRATA_ROUTE_PRIOR=1.5
-```
-- int8 KV, MTP `--spec 4`, SSD conversation cache off (`conversation-spill-mib 0`). Tail skip off is required for quality.
+**Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS** (`launchers/qwen38-flash-next-strata-serve.sh`, called by `./serve.sh qwen38-flash-next`)
+- Native Strata `v0.2.32` (`flash_next`, `~/DEV/AI/engines/Strata/build-fn-native/strata`), 64k `int8` KV, DFlash2 (`--spec 6 --draft-conf 0.8`), `--kv-resident 16384 --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5`, `STRATA_ROUTE_TAIL_SKIP=0 STRATA_ROUTE_PRIOR=1.5` + the 5 winning 0-ULP env flags (`1,222` GPU expert slots, +56.5% vs `0.1.67`, 82.0% expert hit rate, 38.45 t/s on 5.3k agent, 602.8 t/s prefill, 400 MHz thermal brakes cut 18% → 1.8%).
 
 **TwIL-8B**: everything on the GPU, KV q8_0 fits 24k context.
 
