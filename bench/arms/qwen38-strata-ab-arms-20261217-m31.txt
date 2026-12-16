@@ -1,0 +1,3 @@
+# name   | prefill | workers | spec | conf | extra_flags | engine_env
+static   | auto | 5 | 6 | 0.8 | |
+learned  | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |

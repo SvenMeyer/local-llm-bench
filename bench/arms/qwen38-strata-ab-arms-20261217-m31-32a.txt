@@ -1,0 +1,8 @@
+# name        | prefill | workers | spec | conf | extra_flags | engine_env
+# 2026-12-17 Tier 2 M3.1 + M3.2a: Qwen3.8-Flash-Next (125B GSQ-RCO IQ3_XXS) static vs learned expert profile + prefill chunk (auto/2048/4096) + P-core workers (4/5/6)
+static        | auto | 5 | 6 | 0.8 | |
+learned       | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |
+pf2048        | 2048 | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |
+pf4096        | 4096 | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |
+w6            | auto | 6 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |
+w4            | auto | 4 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |

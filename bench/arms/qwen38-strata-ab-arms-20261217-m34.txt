@@ -1,0 +1,6 @@
+# name          | prefill | workers | spec | conf | extra_flags | engine_env
+# 2026-12-17 Tier 2 M3.4: Qwen3.8-Flash-Next final stacked confirmation (original static baseline vs learned + kv8k + res128 + conf 0.8/0.5 + workers 5/4)
+static-base     | auto | 5 | 6 | 0.8 | |
+q38-r128-c08    | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin KV_RES=8192 --vram-reserve-mib 128 |
+q38-r128-c05    | auto | 5 | 6 | 0.5 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin KV_RES=8192 --vram-reserve-mib 128 |
+q38-r128-c05-w4 | auto | 4 | 6 | 0.5 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin KV_RES=8192 --vram-reserve-mib 128 |

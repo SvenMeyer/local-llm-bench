@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Qwen4-35B-A3B on Strata (native sm_89 + AVX-VNNI build from v0.2.32 / 5b5df5c20, engine 0.1.81, or official q4lite-0.1.77).
-# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-16):
+# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-17):
 #   QUANT=gsq-iq3xxs (default): ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) + DFlash2 + --kv-resident 16384 --prefill 4096,
-#     256k int8 KV + 5 winning 0-ULP env flags (3,532 VRAM expert slots, 79.4 t/s mean / 77.1 med steady 35W trace, 84.5 t/s 5.3k agent, 69.8 t/s at 63k with 0 KV overflows).
+#     256k int8 KV + 7 winning env flags (+STRATA_QSA_SPLIT_ATTN=2 +STRATA_PROMPT_ATTN_P2=3): 3,532 VRAM expert slots,
+#     79.7 t/s short ABBA mean (82.2 agent), +6.4% 10-63k decode (80.1 t/s at 63k, 70.0 t/s at 159k, 4/4 recall, 0 KV overflows),
+#     16/16 2-seed agent suite @ 69.15 t/s (+6.0%, 10.6% brake rate).
 #   QUANT=ud-q4kxl: Unsloth UD-Q4_K_XL (24 GB) + DFlash2 + --kv-resident 8192 --prefill 4096, 64k int8 KV (1,612 slots, 68.4 t/s).
 # Starts the OpenAI-compatible server on :8099 and leaves it running.   Usage: [QUANT=gsq-iq3xxs|ud-q4kxl] ./qwen4-35b-strata-official-serve.sh [stop]
 # Optional env overrides:
@@ -64,7 +66,7 @@ cfg,exe,tok,log,srv,*args=sys.argv[1:]
 eff={"off":"none"}.get(os.environ.get("EFFORT") or "", os.environ.get("EFFORT") or None)
 if eff not in (None,"none","low","medium","high"): sys.exit(f"EFFORT must be off|low|medium|high, not {eff}")
 json.dump({"exe":exe,"args":args,"args_written":args,"cwd":srv,"tokenizer":tok,"model_name":os.environ.get("MODEL_NAME","qwen4-35b-a3b-gsq-iq3xxs-strata"),
-           "log":log+".engine","lib_dirs":[],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0","STRATA_NATIVE_DENSE_ARENA":"1","STRATA_CUDA_STACK_BYTES":"256","STRATA_HC_SOA128":"1","STRATA_GDN_PIPE_T8":"1","STRATA_KV_STREAM_FAST":"1",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
+           "log":log+".engine","lib_dirs":[],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0","STRATA_NATIVE_DENSE_ARENA":"1","STRATA_CUDA_STACK_BYTES":"256","STRATA_HC_SOA128":"1","STRATA_GDN_PIPE_T8":"1","STRATA_KV_STREAM_FAST":"1","STRATA_QSA_SPLIT_ATTN":"2","STRATA_PROMPT_ATTN_P2":"3",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
 EOF
 ( cd $SRV && exec $TPY serve/server.py --engine strata --config "$CFG" --port "$PORT" --no-api-key ) > "$LOG" 2>&1 < /dev/null &
 SPID=$!

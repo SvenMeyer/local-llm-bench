@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Qwen3.8-Flash-Next (125B) on Strata (native sm_89 + AVX-VNNI flash_next build from v0.2.32 / 5b5df5c20, engine 0.1.81).
-# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-16):
-#   ISTA-DASLab GSQ-RCO IQ3_XXS + DFlash2 (--spec 6 --draft-conf 0.8) + --kv-resident 16384 --vram-reserve-mib 160
-#   --pool-affinity p-cores --pool-workers 5 + winning 0-ULP env flags:
-#     1,222 VRAM expert slots (+56.5% vs 0.1.67's 781), 82.0% expert hit rate, 38.45 t/s 5.3k agent (+11.2%),
-#     602.8 t/s prefill (+15.8%), 400 MHz thermal brake samples cut 18% -> 1.8%.
+# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-17):
+#   ISTA-DASLab GSQ-RCO IQ3_XXS + learned expert profile (+ --expert-profile-save) + DFlash2 (--spec 6 --draft-conf 0.5)
+#   + --kv-resident 8192 --vram-reserve-mib 128 --pool-affinity p-cores --pool-workers 5 + winning 0-ULP env flags:
+#     1,303 VRAM expert slots (+81 vs Dec 16's 1,222; +66.8% vs 0.1.67's 781; 342 MiB post-load / 308+ MiB post-graph free),
+#     84.0% expert hit rate (+2.8 pp), 33.6 t/s median decode (+3.4%), 608.7 t/s 5.3k agent prefill (+3.8%),
+#     63k stress +4.1% PP (502.1 vs 482.3 t/s, 0 KV overflows), 8/8 agent suite (0 bad calls, 83% DFlash2 accept, peak 45.91 t/s).
 # Starts the OpenAI-compatible server on :8099 and leaves it running.   Usage: ./qwen38-flash-next-strata-serve.sh [stop]
 # Optional env overrides:
-#   PORT=8099   CTX=65536   KV_RES=16384   SPEC=6   DRAFT_CONF=0.8   WORKERS=5   EXTRA="<engine flags>"
+#   PORT=8099   CTX=65536   KV_RES=8192   SPEC=6   DRAFT_CONF=0.5   WORKERS=5   EXTRA="<engine flags>"
 #   EXE=<engine bin>   SRV=<server dir>   TPY=<python>   PACK=<pack dir>   MODEL_DIR=<gguf dir>
 #   MODEL_NAME=<served id>   ENGINE_ENV="K=V ..."   LOG=<server log>
 set -uo pipefail
@@ -31,15 +32,18 @@ PACK=${PACK:-$HF/packs/iq3_xxs}
 MODEL_DIR=${MODEL_DIR:-$HF/models/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-GGUF}
 S1=${S1:-$MODEL_DIR/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf}
 S2=${S2:-$MODEL_DIR/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf}
-PROF=${PROF:-/home/sum/.local/share/strata/components/control/0.1.67/data/expert-profile.bin}
+PROF_DEFAULT="$PACK/expert-profile-learned-snap.bin"
+[[ -f "$PROF_DEFAULT" ]] || PROF_DEFAULT=/home/sum/.local/share/strata/components/control/0.1.67/data/expert-profile.bin
+PROF=${PROF:-$PROF_DEFAULT}
+PROF_SAVE=${PROF_SAVE:-$PACK/expert-profile-learned.bin}
 DF2=${DF2:-$HF/dflash2}
 MODEL_NAME=${MODEL_NAME:-qwen3.8-flash-next-iq3_xxs}
 
 CTX=${CTX:-65536}
-KV_RES=${KV_RES:-16384}
+KV_RES=${KV_RES:-8192}
 PREFILL=${PREFILL:-auto}
 SPEC=${SPEC:-6}
-DRAFT_CONF=${DRAFT_CONF:-0.8}
+DRAFT_CONF=${DRAFT_CONF:-0.5}
 WORKERS=${WORKERS:-5}
 EXTRA=${EXTRA---draft dflash2 --draft-model $DF2/qwen3.8-flash-next-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab $DF2/draft_vocab.bin --spec $SPEC --draft-conf $DRAFT_CONF --kv-resident $KV_RES}
 
@@ -52,9 +56,9 @@ stop() { pkill -TERM -f "serve/server.py --engine strata --config "; pkill -TERM
 stop
 
 args=(--pack "$PACK" --native "$S1" --ple-gguf "$S2" --ple-io ram
-      --expert-profile "$PROF" --expert-cache auto --prefill "$PREFILL"
+      --expert-profile "$PROF" --expert-profile-save "$PROF_SAVE" --expert-cache auto --prefill "$PREFILL"
       --max-context "$CTX" --kv int8)
-for kv in "--vram-reserve-mib 160" "--pool-affinity p-cores" "--pool-workers $WORKERS"; do
+for kv in "--vram-reserve-mib 128" "--pool-affinity p-cores" "--pool-workers $WORKERS"; do
   [[ " ${EXTRA:-} " == *" ${kv%% *} "* ]] || args+=($kv)
 done
 [[ -n "${EXTRA:-}" ]] && read -r -a _extra <<< "$EXTRA" && args+=("${_extra[@]}")

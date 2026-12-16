@@ -1,24 +1,24 @@
 # How to start each model (tuned defaults from our benchmarks)
 
-As of 2026-12-16. Box: RTX 4070 Laptop 8 GB + 125 GB RAM. House rules in every config: **8-bit KV**, flash attention on.
+As of 2026-12-17. Box: RTX 4070 Laptop 8 GB + 125 GB RAM. House rules in every config: **8-bit KV**, flash attention on.
 Stop any running server before starting another (one model fits on the GPU at a time).
 
 | Model | Engine | Start | Stop | Port | Speed (decode) | Use |
 |---|---|---|---|---|---|---|
-| **Qwen4-35B-A3B** GSQ-RCO IQ3_XXS | Strata native `v0.2.32` (`5b5df5c20`, engine `0.1.81`, `sm_89` + AVX-VNNI) / Terminal 0.1.77 | `./serve.sh qwen4-35b-a3b` | `./serve.sh qwen4-35b-a3b stop` | 8099 | **~79 t/s** (34.4 W steady, 84.5 t/s 5.3k agent, 69.8 t/s at 63k) | **Daily pick** (256k int8 KV, 3,532 GPU slots; `QUANT=ud-q4kxl` for Unsloth) |
+| **Qwen4-35B-A3B** GSQ-RCO IQ3_XXS | Strata native `v0.2.32` (`5b5df5c20`, engine `0.1.81`, `sm_89` + AVX-VNNI) / Terminal 0.1.77 | `./serve.sh qwen4-35b-a3b` | `./serve.sh qwen4-35b-a3b stop` | 8099 | **~80 t/s** (82.2 t/s 5.3k agent, **80.1 t/s at 63k**, **70.0 t/s at 159k**) | **Daily pick** (256k int8 KV, 3,532 GPU slots; `QUANT=ud-q4kxl` for Unsloth) |
 | **MedGemma-2 26B-A4B** UD-Q4_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-26b-a4b` | `./serve.sh medgemma2-26b-a4b stop` | 8097 | ~33 t/s | Medical Q&A |
 | **MedGemma-2 E4B** UD-Q6_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-e4b` | `./serve.sh medgemma2-e4b stop` | 8096 | 65-74 t/s text, 110-126 t/s page copy | PDF page -> Markdown (vision) |
-| **Qwen3.8-Flash-Next** GSQ-RCO IQ3_XXS | Strata native `v0.2.32` (`flash_next`, `sm_89` + AVX-VNNI) | `./serve.sh qwen38-flash-next` | `./serve.sh qwen38-flash-next stop` | 8099 | **33–38 t/s** (38.5 t/s 5.3k agent, 603 t/s prefill) | Previous daily pick (125B, 64k int8 KV, 1,222 GPU slots) |
+| **Qwen3.8-Flash-Next** GSQ-RCO IQ3_XXS | Strata native `v0.2.32` (`flash_next`, `sm_89` + AVX-VNNI) | `./serve.sh qwen38-flash-next` | `./serve.sh qwen38-flash-next stop` | 8099 | **33.6–39 t/s** (609 t/s 5.3k PP, 84.0% hit rate) | Previous daily pick (125B, 64k int8 KV, **1,303 GPU slots**) |
 | TwIL-8B i1-Q4_K_M | llama.cpp (stock build) | `./launchers/llama-serve-twil8b.sh` | Ctrl-C / kill PID | 8080 | ~30 t/s empty ctx | Chat only (agent suite 5/8) |
 
 Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-122B (9/20, 7 t/s), Bonsai 2.
 
 ## What each start uses
 
-**Qwen4-35B-A3B** (`launchers/qwen4-35b-strata-official-serve.sh`, called by `serve.sh` with `QUANT=gsq-iq3xxs EFFORT=high` and the 5 winning 0-ULP env flags)
-- **Default (`QUANT=gsq-iq3xxs`)**: ISTA-DASLab `GSQ-RCO IQ3_XXS` (15.5 GB, 3.25 bpw, reusing `IQ4_NL` PLE shard 2) on native `Strata v0.2.32` (`5b5df5c20`, engine `0.1.81`, `sm_89` + AVX-VNNI), **256k context**, `int8` KV with **`--kv-resident 16384 --prefill 4096`** (2.58 GiB pinned RAM), learned expert profile (**3,532 GPU expert slots**, +530 vs `0.1.78`, 91.8–94.8% hit rate), **DFlash2 drafter** (`--spec 6 --draft-conf 0.35`): **79.4 t/s** mean (77.1 med) at steady 34.4 W (**84.5 t/s** on 5.3k agent, **69.8 t/s** at 63k with +2.3% prefill and 0 KV overflows; agent suite 8/8 peaking at 88.21 t/s; PatchEval 16/20; Python PPL 3.30 vs Unsloth 3.40). Reports: [`docs/2026-12-16_benchmark_strata-v0232.md`](docs/2026-12-16_benchmark_strata-v0232.md) · [`docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md`](docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md) · HTML: [`reports/2026-12-12_qwen4-gsq-iq3xxs-report.html`](reports/2026-12-12_qwen4-gsq-iq3xxs-report.html)
+**Qwen4-35B-A3B** (`launchers/qwen4-35b-strata-official-serve.sh`, called by `serve.sh` with `QUANT=gsq-iq3xxs EFFORT=high` and 7 winning env flags)
+- **Default (`QUANT=gsq-iq3xxs`)**: ISTA-DASLab `GSQ-RCO IQ3_XXS` (15.5 GB, 3.25 bpw, reusing `IQ4_NL` PLE shard 2) on native `Strata v0.2.32` (`5b5df5c20`, engine `0.1.81`, `sm_89` + AVX-VNNI), **256k context**, `int8` KV with **`--kv-resident 16384 --prefill 4096`** (2.58 GiB pinned RAM), learned expert profile (**3,532 GPU expert slots**, +530 vs `0.1.78`, 91.8–94.5% hit rate), **DFlash2 drafter** (`--spec 6 --draft-conf 0.35`): **79.7 t/s** short ABBA mean (**82.2 t/s** on 5.3k agent), **76.7 t/s** 10–63k stress mean (**80.1 t/s** at 63k, +1.65% prefill on 6/6 steps, **70.0 t/s at 159k** with 4/4 recall & 0 KV overflows), **16/16** 2-seed agent suite @ **69.15 t/s** (+6.0%, peaking at 90.79 t/s, 10.6% brake rate); PatchEval 16/20; Python PPL 3.30 vs Unsloth 3.40. Reports: [`docs/2026-12-17_benchmark_lossless-speed-sweep.md`](docs/2026-12-17_benchmark_lossless-speed-sweep.md) · [`docs/2026-12-16_benchmark_strata-v0232.md`](docs/2026-12-16_benchmark_strata-v0232.md) · [`docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md`](docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md) · HTML: [`reports/2026-12-12_qwen4-gsq-iq3xxs-report.html`](reports/2026-12-12_qwen4-gsq-iq3xxs-report.html)
 - **Unsloth option (`QUANT=ud-q4kxl`)**: `UD-Q4_K_XL` (24 GB), 64k `int8` KV with `--kv-resident 8192 --prefill 4096` (1,612 slots, 68.4 t/s med vs 63.1 without `--kv-resident`).
-- `--vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5`, `STRATA_ROUTE_TAIL_SKIP=0`, `STRATA_NATIVE_DENSE_ARENA=1`, `STRATA_CUDA_STACK_BYTES=256`, `STRATA_HC_SOA128=1`, `STRATA_GDN_PIPE_T8=1`, `STRATA_KV_STREAM_FAST=1`
+- `--vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5`, `STRATA_ROUTE_TAIL_SKIP=0`, `STRATA_NATIVE_DENSE_ARENA=1`, `STRATA_CUDA_STACK_BYTES=256`, `STRATA_HC_SOA128=1`, `STRATA_GDN_PIPE_T8=1`, `STRATA_KV_STREAM_FAST=1`, `STRATA_QSA_SPLIT_ATTN=2`, `STRATA_PROMPT_ATTN_P2=3`
 - Thinking level: `EFFORT=off|low|high` (high = default; xhigh only per request). Report: [`docs/2026-12-06_benchmark_model-pick-day.md`](docs/2026-12-06_benchmark_model-pick-day.md)
 
 **MedGemma-2 26B-A4B** (`profiles/medgemma2-26b-a4b.json`)
@@ -33,7 +33,7 @@ Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-
 - Report: `2026-12-08_benchmark_medgemma2-e4b.md`. PDF folder -> Markdown: `~/Scripts/pdf2md-vision.sh [DIR]` (starts/stops this server itself, flags pages whose numbers differ from the PDF text layer)
 
 **Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS** (`launchers/qwen38-flash-next-strata-serve.sh`, called by `./serve.sh qwen38-flash-next`)
-- Native Strata `v0.2.32` (`flash_next`, `~/DEV/AI/engines/Strata/build-fn-native/strata`), 64k `int8` KV, DFlash2 (`--spec 6 --draft-conf 0.8`), `--kv-resident 16384 --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5`, `STRATA_ROUTE_TAIL_SKIP=0 STRATA_ROUTE_PRIOR=1.5` + the 5 winning 0-ULP env flags (`1,222` GPU expert slots, +56.5% vs `0.1.67`, 82.0% expert hit rate, 38.45 t/s on 5.3k agent, 602.8 t/s prefill, 400 MHz thermal brakes cut 18% → 1.8%).
+- Native Strata `v0.2.32` (`flash_next`, `~/DEV/AI/engines/Strata/build-fn-native/strata`), 64k `int8` KV, workload-learned expert profile (`expert-profile-learned-snap.bin` + `--expert-profile-save`), DFlash2 (`--spec 6 --draft-conf 0.5`), `--kv-resident 8192 --vram-reserve-mib 128 --pool-affinity p-cores --pool-workers 5`, `STRATA_ROUTE_TAIL_SKIP=0 STRATA_ROUTE_PRIOR=1.5` + the 5 winning 0-ULP env flags (**1,303 GPU expert slots**, +81 vs Dec 16 / +66.8% vs `0.1.67`, 342 MiB post-load / 308+ MiB post-graph free, **84.0% hit rate**, **33.6 t/s** med decode, **608.7 t/s** 5.3k agent PP, **+4.1%** 63k PP with 0 KV overflows, **8/8** agent suite with 0 bad calls & 83% DFlash2 accept). Report: [`docs/2026-12-17_benchmark_lossless-speed-sweep.md`](docs/2026-12-17_benchmark_lossless-speed-sweep.md).
 
 **TwIL-8B**: everything on the GPU, KV q8_0 fits 24k context.
 

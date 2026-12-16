@@ -5,10 +5,10 @@
   "launcher_env": {
     "QUANT": "gsq-iq3xxs",
     "EFFORT": "high",
-    "ENGINE_ENV": "STRATA_NATIVE_DENSE_ARENA=1 STRATA_CUDA_STACK_BYTES=256 STRATA_HC_SOA128=1 STRATA_GDN_PIPE_T8=1 STRATA_KV_STREAM_FAST=1"
+    "ENGINE_ENV": "STRATA_NATIVE_DENSE_ARENA=1 STRATA_CUDA_STACK_BYTES=256 STRATA_HC_SOA128=1 STRATA_GDN_PIPE_T8=1 STRATA_KV_STREAM_FAST=1 STRATA_QSA_SPLIT_ATTN=2 STRATA_PROMPT_ATTN_P2=3"
   },
   "port": 8099,
   "served_model_name": "qwen4-35b-a3b-gsq-iq3xxs-strata",
-  "measured": "2026-12-16: ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) on native Strata v0.2.32 (5b5df5c20, engine 0.1.81, sm_89 + AVX-VNNI) + 5 0-ULP env flags (STRATA_NATIVE_DENSE_ARENA=1 STRATA_CUDA_STACK_BYTES=256 STRATA_HC_SOA128=1 STRATA_GDN_PIPE_T8=1 STRATA_KV_STREAM_FAST=1) + DFlash2 (--spec 6 --draft-conf 0.35) + --kv-resident 16384 --prefill 4096, 256k int8 KV (3,532 VRAM expert slots, +530 vs 0.1.78, 2.58 GiB pinned RAM): 79.4 t/s mean / 77.1 med at steady 34.4 W (5.3k agent 84.5 t/s, +10.9%; 63k stress: +2.3% prefill, 91.8% expert hit rate, 69.8 t/s at 63k, 0 KV overflows, 97.35% KV VRAM hit rate; agent suite 8/8 with 0 bad calls, peaking at 88.21 t/s; PatchEval 16/20; Python PPL 3.30 vs UD-Q4_K_XL 3.40). Set QUANT=ud-q4kxl for Unsloth UD-Q4_K_XL (68.4 t/s med with --kv-resident 8192 --prefill 4096). Reports: 2026-12-16_benchmark_strata-v0232.md, 2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md",
+  "measured": "2026-12-17: ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) on native Strata v0.2.32 (5b5df5c20, engine 0.1.81, sm_89 + AVX-VNNI) + 7 winning env flags (NATIVE_DENSE_ARENA=1, CUDA_STACK_BYTES=256, HC_SOA128=1, GDN_PIPE_T8=1, KV_STREAM_FAST=1, QSA_SPLIT_ATTN=2, PROMPT_ATTN_P2=3) + DFlash2 (--spec 6 --draft-conf 0.35) + --kv-resident 16384 --prefill 4096 --vram-reserve-mib 160, 256k int8 KV (3,532 VRAM expert slots, 2.58 GiB pinned RAM, keeping ADAPT_FETCH=2 for sustained thermal health): 79.7 t/s short ABBA mean (82.2 t/s 5.3k agent), 63k stress +1.65% prefill (6/6 steps) & +6.4% mean decode (76.7 vs 72.1 t/s, 80.1 t/s at 63k, 0 KV overflows), 159k multi-turn 4/4 recall @ 70.0 t/s decode / 1,255.3 t/s PP, 2-seed agent suite 16/16 PASS @ 69.15 t/s (+6.0%, peaking at 90.79 t/s, 10.6% brake rate); PatchEval 16/20; Python PPL 3.30 vs UD-Q4_K_XL 3.40. Set QUANT=ud-q4kxl for Unsloth UD-Q4_K_XL (68.4 t/s med). Reports: 2026-12-17_benchmark_lossless-speed-sweep.md, 2026-12-16_benchmark_strata-v0232.md",
   "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
 }

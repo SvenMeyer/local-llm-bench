@@ -1,0 +1,33 @@
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index ca16f2c7b..325f365ad 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -6524,6 +6524,18 @@ bool Verifier::run_tree16(int T, const strata::spec::TreePlan16& tree, int64_t p
+     return false;
+ #else
+     if (!strata::core::r9700_q4_active()) {
++        if (T >= 2 && T <= strata::spec::TreePlan::kMaxT && T <= max_t_ && T <= tree.T) {
++            strata::spec::TreePlan t8{};
++            t8.T = T;
++            for (int i = 0; i < T; ++i) {
++                t8.tok[i] = tree.tok[i];
++                t8.parent[i] = tree.parent[i];
++                t8.depth[i] = tree.depth[i];
++                t8.anc_mask[i] = tree.anc_mask[i];
++                t8.reach[i] = tree.reach[i];
++            }
++            return run_tree(T, t8, pos0, pool, user, out, err);
++        }
+         err = "verify: run_tree16 requires STRATA_R9700_Q4=1 on gfx1201";
+         return false;
+     }
+@@ -6554,6 +6566,9 @@ bool Verifier::commit_tree16(const int32_t* path, int n_keep, std::string& err)
+ #else
+     const OnDevice on_device(device_);
+     if (!strata::core::r9700_q4_active()) {
++        if (n_keep >= 1 && n_keep <= last_t_ && n_keep <= strata::spec::TreePlan::kMaxT && path != nullptr) {
++            return commit_tree(path, n_keep, err);
++        }
+         err = "verify: commit_tree16 requires STRATA_R9700_Q4=1 on gfx1201";
+         return false;
+     }

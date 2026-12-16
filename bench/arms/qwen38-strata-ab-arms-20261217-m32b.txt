@@ -1,0 +1,8 @@
+# name        | prefill | workers | spec | conf | extra_flags | engine_env
+# 2026-12-17 Tier 2 M3.2b + M3.3: Qwen3.8-Flash-Next (125B GSQ-RCO IQ3_XXS) kernel flags (SPLIT_ATTN=1+P2=2, VERIFY_DEVICE_HITS=1), VRAM slot stretch (kv-resident 8192, vram-reserve 128), and draft-conf 0.5
+base          | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |
+split1-p2     | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin | STRATA_QSA_SPLIT_ATTN=1 STRATA_PROMPT_ATTN_P2=2
+devhits       | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin | STRATA_ADAPT_FETCH=0 STRATA_VERIFY_DEVICE_HITS=1
+kv8k          | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin KV_RES=8192 |
+kv8k-res128   | auto | 5 | 6 | 0.8 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin KV_RES=8192 --vram-reserve-mib 128 |
+conf05        | auto | 5 | 6 | 0.5 | PROF=/home/sum/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin |

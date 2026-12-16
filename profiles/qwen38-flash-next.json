@@ -7,6 +7,6 @@
   },
   "port": 8099,
   "served_model_name": "qwen3.8-flash-next-iq3_xxs",
-  "measured": "2026-12-16: ISTA-DASLab Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS on native Strata v0.2.32 (5b5df5c20, engine 0.1.81, flash_next, sm_89 + AVX-VNNI) + DFlash2 (--spec 6 --draft-conf 0.8) + --kv-resident 16384 --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5 + 5 0-ULP env flags, 64k int8 KV (1,222 VRAM expert slots, +56.5% vs 0.1.67's 781; 82.0% expert hit rate): 38.45 t/s on 5.3k agent (+11.2%), 602.8 t/s prefill (+15.8%), Dell 400 MHz brake samples cut 18% -> 1.8% (1/55); PatchEval 15/20, agent suite 24/24.",
+  "measured": "2026-12-17: ISTA-DASLab Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS on native Strata v0.2.32 (5b5df5c20, engine 0.1.81, flash_next, sm_89 + AVX-VNNI) + workload-learned expert profile (+ --expert-profile-save) + DFlash2 (--spec 6 --draft-conf 0.5) + --kv-resident 8192 --vram-reserve-mib 128 --pool-affinity p-cores --pool-workers 5 + 5 0-ULP env flags, 64k int8 KV (1,303 VRAM expert slots, +81 vs Dec 16 / +66.8% vs 0.1.67's 781; 342 MiB post-load / 308+ MiB post-graph free; 84.0% expert hit rate, +2.8 pp): 33.6 t/s median decode (+3.4%), 608.7 t/s 5.3k agent prefill (+3.8%), 0/36 ABBA thermal brakes, 63k stress +4.1% PP (502.1 vs 482.3 t/s, 0 KV overflows), 8/8 agent suite (60 calls, 0 bad calls, 83% accept, peak 45.91 t/s); PatchEval 15/20. Report: 2026-12-17_benchmark_lossless-speed-sweep.md",
   "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
 }

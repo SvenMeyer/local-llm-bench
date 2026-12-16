@@ -192,6 +192,8 @@ Stop the server anytime with:
 | `STRATA_HC_SOA128=1` | 0-ULP SoA | In-place 16-byte warp-coalesced `Q8_0` repack (+0 MiB VRAM) for faster GPU memory reads. |
 | `STRATA_GDN_PIPE_T8=1` | 0-ULP pipe | Double-buffered `cp.async.cg` pipelined GDN verification kernel during speculative decoding. |
 | `STRATA_KV_STREAM_FAST=1` | 0-ULP KV | Faster bit-exact host-RAM ↔ VRAM KV streaming path for `--kv-resident 16384`. |
+| `STRATA_QSA_SPLIT_ATTN=2` | Split-K QSA | Transposed `p2t` INT8 KV split-K decode attention + fused output gate & `Q8_1` quant (`G=8`, `sm_80+`): **+6.4%** mean 10–63k decode (**80.1 t/s** at 63k, **70.0 t/s** at 159k), **+6.0%** real agent TG (`16/16` PASS). |
+| `STRATA_PROMPT_ATTN_P2=3` | IMMA Prefill | 4-warp `cp.async.ca` transposed IMMA INT8 KV prefill attention + fused gate (`G=8`, `sm_80+`): **+1.65%** faster prefill on 6/6 steps (10k–63k) with zero VRAM overhead. |
 | `STRATA_Q4_ARCH` *(unset)* | Off | Measured -4–5% regression on `sm_89` 8 GB when enabled. |
 
 ---
