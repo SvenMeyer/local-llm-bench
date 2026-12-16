@@ -10,12 +10,13 @@ Everything is open source: the models, the engines ([Strata](https://github.com/
 ([pi](https://github.com/earendil-works/pi)), and the benchmark ([BenchKit](https://github.com/DogukanUrker/BenchKit)
 PatchEval).
 
-## Latest Highlight (2026-12-12): Qwen4-35B-A3B at 75.3 tok/s on 8 GB VRAM
+## Latest Highlight (2026-12-16): Strata `v0.2.32` + 256k `int8` KV → 79.4 tok/s mean (84.5 tok/s coding agent) on 8 GB VRAM
 
+- **Strata `v0.2.32` (`0.1.81`) Upgrade Report:** [`docs/2026-12-16_benchmark_strata-v0232.md`](docs/2026-12-16_benchmark_strata-v0232.md) — adding the 5 winning 0-ULP flags (`STRATA_NATIVE_DENSE_ARENA=1 STRATA_CUDA_STACK_BYTES=256 STRATA_HC_SOA128=1 STRATA_GDN_PIPE_T8=1 STRATA_KV_STREAM_FAST=1`) reclaims **+530 GPU expert slots** (`3,002 → 3,532`) at **256k `int8` KV**, lifting pooled steady-34.4 W decode to **79.4 tok/s mean / 77.1 med** (**84.5 tok/s** on the 5.3k coding agent prompt, **69.8 tok/s** at 63k with +2.3% prefill and 0 KV overflows, **8/8** agent tool-calling suite).
 - **Interactive HTML Report (GitHub Pages):**
   [Qwen4-35B-A3B GSQ-RCO IQ3_XXS + Strata 8 GB Tuning](https://svenmeyer.github.io/local-llm-bench/reports/2026-12-12_qwen4-gsq-iq3xxs-report.html)
   · [All Reports Index](https://svenmeyer.github.io/local-llm-bench/)
-- **Full Markdown Report:** [`docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md`](docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md)
+- **Dec 12 Full Markdown Report:** [`docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md`](docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md)
 - **Upstream Strata Issue:** [Niko1221/Strata#9431](https://github.com/Niko1221/Strata/issues/9431)
 - **Key numbers (RTX 4070 Laptop 8 GB, 35 W steady, 128k `int8` KV):**
   - **75.3 tok/s** mean (74.2 med) on `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS` (15.5 GB, 3.25 bpw) with native Strata `main` (`sm_89` + AVX-VNNI), DFlash2 (`--spec 6 --draft-conf 0.35`), and `--kv-resident 16384 --prefill 4096` (**3,183 GPU expert slots**, 92.5% hit rate).
@@ -85,7 +86,7 @@ in `~/DEV/AI/engines/` (override via `ENGINES=...`).
 | [`launchers/`](launchers/) | Active server launcher scripts (`qwen4-35b-strata-official-serve.sh`, `llama-serve-*.sh`) |
 | [`bench/`](bench/) | Active benchmark harnesses (`qwen4-strata-ab.sh`, `patcheval-qwen4-35b.sh`, `kvgrow_stress.py`, `strata-throttle-trace.py`, `llama-agent-eval.py`, `arms/`) |
 | [`reports/`](reports/) | Interactive HTML reports (published via GitHub Pages), PatchEval report, chart generators, merged `patcheval-data.json` |
-| [`docs/`](docs/) | Benchmark reports, chronological lab notebook, PatchEval runbook, engine/quant guides, handovers |
+| [`docs/`](docs/) | Benchmark reports, chronological lab notebook, PatchEval runbook, engine/quant guides, [`evaluated-alternatives.md`](docs/evaluated-alternatives.md), handovers |
 | [`patches/`](patches/) | BenchKit v0.2.0 diff (pi 1.10.0 / mcode harness, telemetry), llama.cpp patches, `pygments-2828` hidden-test fix |
 | [`data/`](data/) | Structured benchmark outputs (`benchkit-results/`, `agent-eval/`, `runs/`, `logs/`) — raw server logs stay in gitignored `runs/` |
 | [`archive/scripts/`](archive/scripts/) | Historical experiment drivers, build scripts, and one-off benchmarks preserved via `git mv` |

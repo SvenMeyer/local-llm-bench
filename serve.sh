@@ -17,7 +17,7 @@ if [[ $ENGINE == strata ]]; then
   EXP=$(/usr/bin/python -I -c "import json,sys,shlex; print(' '.join(f'{k}={shlex.quote(v)}' for k,v in json.loads(sys.argv[1] or '{}').items()))" "$ENVJ")
   [[ $CMD == stop ]] && exec "$L" stop
   [[ $CMD == args ]] && { echo "$EXP $L"; exit 0; }
-  env $EXP "$L"; exit $?
+  exec /usr/bin/python -I -c 'import json,os,sys; e=os.environ.copy(); e.update(json.loads(sys.argv[1] or "{}")); os.execvpe(sys.argv[2],[sys.argv[2]],e)' "$ENVJ" "$L"
 fi
 
 args=$(/usr/bin/python -I - "$P" <<'EOF'

@@ -62,12 +62,14 @@ cd Strata
 
 cmake -S engine -B build-q4-native -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
+  -DSTRATA_ENABLE_CUDA=ON \
+  -DSTRATA_BUILD_TESTS=OFF \
   -DSTRATA_GEOMETRY=q4_lite \
   -DCMAKE_CUDA_ARCHITECTURES=89 \
   -DSTRATA_PORTABLE=OFF \
   -DCMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG -march=native"
 
-cmake --build build-q4-native -j"$(nproc)"
+cmake --build build-q4-native --target strata -j"$(nproc)"
 ```
 
 - **Why `q4_lite`:** The Qwen4-35B-A3B (`qwen4exp`) architecture is compiled under Strata's `q4_lite` geometry target.
@@ -178,13 +180,18 @@ Stop the server anytime with:
 | Flag | Value | Why |
 |---|---|---|
 | `--kv int8` | 8-bit KV | Preserves long-context coding accuracy (no 4-bit KV degradation). |
-| `--max-context 131072` | 128k ctx | Prevents mid-session context compaction on large repos. |
-| `--kv-resident 16384` | 16k VRAM KV | Keeps the hottest 16k KV cells in VRAM and streams the rest in pinned RAM (`1.29 GiB`). Reclaims VRAM for **3,183 expert slots** with **zero KV overflows** at 63k (8k overflowed at 40–55k; 4k crashed prefill). |
+| `--max-context 262144` | 256k ctx | Prevents mid-session context compaction on large repos (`pi` avoids ~100k auto-compaction). |
+| `--kv-resident 16384` | 16k VRAM KV | Keeps the hottest 16k KV cells in VRAM and streams the rest in pinned RAM (`2.58 GiB` at 256k). Reclaims VRAM for **3,532 expert slots** (with `v0.2.32` VRAM reclaim flags) with **zero KV overflows** through 179k. |
 | `--prefill 4096` | 4k chunk | Prevents prefill scratch from evicting half the GPU expert cache on every turn. |
 | `--draft dflash2 --spec 6 --draft-conf 0.35` | DFlash2 | +47% decode speed at 399 MiB VRAM; lower confidence thresholds hurt acceptance. |
 | `--vram-reserve-mib 160` | 160 MiB | Safe headroom on a compute-only 8 GB GPU (tighter `64 MiB` gave no hit-rate gain). |
 | `--pool-affinity p-cores --pool-workers 5` | 5 P-cores | Runs CPU expert misses on fast P-cores while leaving 1 P-core free for OS/containers and reducing laptop thermal braking. |
 | `STRATA_ROUTE_TAIL_SKIP=0` | Exact routing | Required for coding quality — never skip tail experts. |
+| `STRATA_NATIVE_DENSE_ARENA=1` | VRAM slab | Packs 490 dense tensors into one contiguous VRAM slab (~545 MiB reclaimed, part of the +530 expert slots in `v0.2.32`). |
+| `STRATA_CUDA_STACK_BYTES=256` | Stack trim | Lowers CUDA device stack `1024 → 256 B` (+40 MiB reclaimed, part of the +530 expert slots). |
+| `STRATA_HC_SOA128=1` | 0-ULP SoA | In-place 16-byte warp-coalesced `Q8_0` repack (+0 MiB VRAM) for faster GPU memory reads. |
+| `STRATA_GDN_PIPE_T8=1` | 0-ULP pipe | Double-buffered `cp.async.cg` pipelined GDN verification kernel during speculative decoding. |
+| `STRATA_KV_STREAM_FAST=1` | 0-ULP KV | Faster bit-exact host-RAM ↔ VRAM KV streaming path for `--kv-resident 16384`. |
 | `STRATA_Q4_ARCH` *(unset)* | Off | Measured -4–5% regression on `sm_89` 8 GB when enabled. |
 
 ---

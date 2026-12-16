@@ -1,11 +1,11 @@
 # How to start each model (tuned defaults from our benchmarks)
 
-As of 2026-12-12. Box: RTX 4070 Laptop 8 GB + 125 GB RAM. House rules in every config: **8-bit KV**, flash attention on.
+As of 2026-12-16. Box: RTX 4070 Laptop 8 GB + 125 GB RAM. House rules in every config: **8-bit KV**, flash attention on.
 Stop any running server before starting another (one model fits on the GPU at a time).
 
 | Model | Engine | Start | Stop | Port | Speed (decode) | Use |
 |---|---|---|---|---|---|---|
-| **Qwen4-35B-A3B** GSQ-RCO IQ3_XXS | Strata native `main` (`7db50583b`, `sm_89` + AVX-VNNI) / Terminal 0.1.77 | `./serve.sh qwen4-35b-a3b` | `./serve.sh qwen4-35b-a3b stop` | 8099 | **~75 t/s** (35 W steady, 70 t/s at 63k) | **Daily pick** (128k int8 KV, 3,183 GPU slots; `QUANT=ud-q4kxl` for Unsloth) |
+| **Qwen4-35B-A3B** GSQ-RCO IQ3_XXS | Strata native `v0.2.32` (`5b5df5c20`, engine `0.1.81`, `sm_89` + AVX-VNNI) / Terminal 0.1.77 | `./serve.sh qwen4-35b-a3b` | `./serve.sh qwen4-35b-a3b stop` | 8099 | **~79 t/s** (34.4 W steady, 84.5 t/s 5.3k agent, 69.8 t/s at 63k) | **Daily pick** (256k int8 KV, 3,532 GPU slots; `QUANT=ud-q4kxl` for Unsloth) |
 | **MedGemma-2 26B-A4B** UD-Q4_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-26b-a4b` | `./serve.sh medgemma2-26b-a4b stop` | 8097 | ~33 t/s | Medical Q&A |
 | **MedGemma-2 E4B** UD-Q6_K_XL | llama.cpp (Unsloth b13029-mix) | `./serve.sh medgemma2-e4b` | `./serve.sh medgemma2-e4b stop` | 8096 | 65-74 t/s text, 110-126 t/s page copy | PDF page -> Markdown (vision) |
 | Qwen3.8-Flash-Next GSQ IQ3_S | Strata (`strata launch`) | see below | `strata launch --stop` | 8099 | ~20-29 t/s | Previous daily pick |
@@ -15,10 +15,10 @@ Retired (tested, not worth running): Inkling-2-Mini (PatchEval 1/6), Ornith-1.5-
 
 ## What each start uses
 
-**Qwen4-35B-A3B** (`launchers/qwen4-35b-strata-official-serve.sh`, called by `serve.sh` with `QUANT=gsq-iq3xxs EFFORT=high`)
-- **Default (`QUANT=gsq-iq3xxs`)**: ISTA-DASLab `GSQ-RCO IQ3_XXS` (15.5 GB, 3.25 bpw, reusing `IQ4_NL` PLE shard 2) on native `Strata` (`sm_89` + AVX-VNNI), **128k context**, `int8` KV with **`--kv-resident 16384 --prefill 4096`**, learned expert profile (**3,183 GPU expert slots**, 92.5% hit rate), **DFlash2 drafter** (`--spec 6 --draft-conf 0.35`): **75.3 t/s** mean at 35 W steady (70.1 t/s at 63k, 0 KV overflows; agent suite 8/8 at 73.2 t/s; PatchEval 16/20 at 69.8 t/s engine decode, Python PPL 3.30 vs Unsloth 3.40). Report: [`docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md`](docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md) · HTML: [`reports/2026-12-12_qwen4-gsq-iq3xxs-report.html`](reports/2026-12-12_qwen4-gsq-iq3xxs-report.html)
+**Qwen4-35B-A3B** (`launchers/qwen4-35b-strata-official-serve.sh`, called by `serve.sh` with `QUANT=gsq-iq3xxs EFFORT=high` and the 5 winning 0-ULP env flags)
+- **Default (`QUANT=gsq-iq3xxs`)**: ISTA-DASLab `GSQ-RCO IQ3_XXS` (15.5 GB, 3.25 bpw, reusing `IQ4_NL` PLE shard 2) on native `Strata v0.2.32` (`5b5df5c20`, engine `0.1.81`, `sm_89` + AVX-VNNI), **256k context**, `int8` KV with **`--kv-resident 16384 --prefill 4096`** (2.58 GiB pinned RAM), learned expert profile (**3,532 GPU expert slots**, +530 vs `0.1.78`, 91.8–94.8% hit rate), **DFlash2 drafter** (`--spec 6 --draft-conf 0.35`): **79.4 t/s** mean (77.1 med) at steady 34.4 W (**84.5 t/s** on 5.3k agent, **69.8 t/s** at 63k with +2.3% prefill and 0 KV overflows; agent suite 8/8 peaking at 88.21 t/s; PatchEval 16/20; Python PPL 3.30 vs Unsloth 3.40). Reports: [`docs/2026-12-16_benchmark_strata-v0232.md`](docs/2026-12-16_benchmark_strata-v0232.md) · [`docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md`](docs/2026-12-12_benchmark_qwen4-gsq-iq3xxs-and-kvres-tuning.md) · HTML: [`reports/2026-12-12_qwen4-gsq-iq3xxs-report.html`](reports/2026-12-12_qwen4-gsq-iq3xxs-report.html)
 - **Unsloth option (`QUANT=ud-q4kxl`)**: `UD-Q4_K_XL` (24 GB), 64k `int8` KV with `--kv-resident 8192 --prefill 4096` (1,612 slots, 68.4 t/s med vs 63.1 without `--kv-resident`).
-- `--vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5`, `STRATA_ROUTE_TAIL_SKIP=0`
+- `--vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5`, `STRATA_ROUTE_TAIL_SKIP=0`, `STRATA_NATIVE_DENSE_ARENA=1`, `STRATA_CUDA_STACK_BYTES=256`, `STRATA_HC_SOA128=1`, `STRATA_GDN_PIPE_T8=1`, `STRATA_KV_STREAM_FAST=1`
 - Thinking level: `EFFORT=off|low|high` (high = default; xhigh only per request). Report: [`docs/2026-12-06_benchmark_model-pick-day.md`](docs/2026-12-06_benchmark_model-pick-day.md)
 
 **MedGemma-2 26B-A4B** (`profiles/medgemma2-26b-a4b.json`)

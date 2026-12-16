@@ -25,13 +25,14 @@ start_arm() {  # $1 arm $2 log -> starts the server for this arm
   IFS='|' read -r _ e dr s x v <<< "$r"; e=${e// /}; dr=${dr// /}; s=${s// /}; x=$(echo $x); v=$(echo $v)
   if [[ "$e" == 74old ]]; then srv=$ENGINES/Strata/terminal; tpy=/home/sum/.local/share/strata/terminal/0.1.52/python/bin/python3.12
   else srv=$T76; tpy=$T76/python/bin/python3.12; fi
-  local pf=auto op="" ctx="" ev=""; for kv in $v; do
+  local pf=auto op="" ctx="" exe="" ev=""; for kv in $v; do
     if [[ $kv == PREFILL=* ]]; then pf=${kv#PREFILL=}
     elif [[ $kv == OP=* ]]; then op=${kv#OP=}
     elif [[ $kv == CTX=* ]]; then ctx=${kv#CTX=}
+    elif [[ $kv == EXE=* ]]; then exe=${kv#EXE=}
     else ev+="$kv "; fi
-  done   # PREFILL=N / OP=DIR / CTX=N in the env column
-  LOG=$2 EXE=${EX[$e]} SRV=$srv TPY=$tpy OP="$op" CTX="${ctx:-65536}" MTPRT=${DR[$dr]:-${DR[nat]}} SPEC=$s EXTRA="$x" ENGINE_ENV="$ev" PREFILL=$pf NOMTP=$([[ $dr == none ]] && echo 1 || echo 0) "$ROOT/launchers/qwen4-35b-strata-official-serve.sh"
+  done   # PREFILL=N / OP=DIR / CTX=N / EXE=BIN in the env column
+  LOG=$2 EXE=${exe:-${EX[$e]}} SRV=$srv TPY=$tpy OP="$op" CTX="${ctx:-65536}" MTPRT=${DR[$dr]:-${DR[nat]}} SPEC=$s EXTRA="$x" ENGINE_ENV="$ev" PREFILL=$pf NOMTP=$([[ $dr == none ]] && echo 1 || echo 0) "$ROOT/launchers/qwen4-35b-strata-official-serve.sh"
 }
 TS=$(date +%Y%m%d-%H%M); D=runs/qwen4-strata-ab-$TS.d; OUT=runs/qwen4-strata-ab-$TS.txt; mkdir -p $D
 export TRACE_MODEL=qwen4-35b-a3b-udq4kxl-strata TRACE_ROUNDS=$ROUNDS
