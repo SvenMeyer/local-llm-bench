@@ -17,5 +17,6 @@ Always confirm with the user before posting or editing a public GitHub issue/com
 
 - Keep **8-bit (`int8` / `q8_0`) KV cache** and **flash attention on** as default baselines unless explicitly testing an alternative.
 - Compare arms at steady GPU thermal/power state (after Dynamic Boost warm-up, watching Dell XPS 15 `SEN6` <= 58 °C start / 400 MHz brake samples).
+- **Mandatory per-turn / per-task controls (added 2026-12-17):** Never run back-to-back long-context turns or PatchEval tasks without cooling down to identical start temperatures (`SEN6 <= 56 °C`, `CPU <= 62 °C`) between runs, pre-warming the adaptive expert cache identically before measurement, keeping prompt domain/length consistent across turns, and logging per-run GPU W, `SEN6` start→end, and brake seconds. Uncooled runs trigger Dell's `SEN6` hysteresis cycling and produce misleading non-monotonic PP/TG numbers.
 - Keep third-party engines (`Strata/`, `llama.cpp/`, `BenchKit/`, etc.) outside this repo under `~/DEV/AI/engines/`.
 - Record researched-and-skipped or tested-and-rejected engines, quants, and techniques (with reasons and revisit triggers) in `docs/evaluated-alternatives.md`.
