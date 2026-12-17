@@ -1,6 +1,6 @@
 # Overnight Lossless Speed Optimization Sweep — Strata `v0.2.32` on 8 GB VRAM
 
-*Date: 2026-12-17 (01:48 – 10:52) · Hardware: Dell XPS 15 9530 — Intel i7-13700H (6P+8E, AVX-VNNI), NVIDIA RTX 4070 Laptop **8 GB** (`sm_89`, driver `620.70.06`, CUDA `13.4.92` / UMD `13.5`, PCIe 4.0 x8 @ `12.7 GB/s`), **125 GB RAM**, Manjaro Linux · Plan executed: [`docs/2026-12-16_plan_lossless-speed-sweep.md`](2026-12-16_plan_lossless-speed-sweep.md) (Tiers 1–3).*
+*Date: 2026-12-17 (01:48 – 10:52) · Hardware: Dell XPS 15 9530 — Intel i7-13700H (6P+8E, AVX-VNNI), NVIDIA RTX 4070 Laptop **8 GB** (`sm_89`, driver `620.70.06`, CUDA `13.4.92` / UMD `13.5`, PCIe 4.0 x8 @ `12.7 GB/s`), **125 GB RAM**, Manjaro Linux · Plan executed: [`docs/2026-12-16_plan_lossless-speed-sweep.md`](2026-12-16_plan_lossless-speed-sweep.md) (Tiers 1–3) · Interactive HTML report with charts: [`reports/2026-12-17_lossless-speed-sweep-report.html`](../reports/2026-12-17_lossless-speed-sweep-report.html).*
 
 ---
 

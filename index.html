@@ -26,8 +26,13 @@ h2{margin:0 0 4px;font-size:17px}
   <h1>local-llm-bench</h1>
   <p class="sub">Big open-weight MoE models on an 8 GB RTX 4070 Laptop GPU + 125 GB RAM (Dell XPS 15 9530) — PatchEval, agent tool-calling, long-context stress tests, and engine tuning.</p>
   <div class="grid">
-    <a class="card featured" href="reports/2026-12-12_qwen4-gsq-iq3xxs-report.html">
-      <span class="tag">Latest · 2026-12-12</span>
+    <a class="card featured" href="reports/2026-12-17_lossless-speed-sweep-report.html">
+      <span class="tag">Latest · 2026-12-17</span>
+      <h2>Overnight Lossless Sweep: 80.1 tok/s at 63k (Qwen4) &amp; 1,303 GPU Slots (Qwen3.8-125B)</h2>
+      <p class="desc">Agent-optimized Tiers 1–3 sweep on Strata v0.2.32: QSA_SPLIT_ATTN=2 + PROMPT_ATTN_P2=3 (70.0 t/s @ 159k, 16/16 agent), Qwen3.8 learned profile + kv8k/r128/c05 (+81 slots, 8/8 agent), cold-vs-sustained thermal physics, and Niko1221/Strata#9985 fix.</p>
+    </a>
+    <a class="card" href="reports/2026-12-12_qwen4-gsq-iq3xxs-report.html">
+      <span class="tag g">2026-12-12</span>
       <h2>Qwen4-35B-A3B: ISTA-DASLab GSQ-RCO IQ3_XXS, --kv-resident &amp; Native Strata</h2>
       <p class="desc">75.3 tok/s steady 35 W (+18% vs Dec 9, +57% vs Strata stock), 128k int8 KV (3,183 GPU slots), 69.8 tok/s PatchEval engine decode (+24%), and better Python PPL than UD-Q4_K_XL.</p>
     </a>
