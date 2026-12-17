@@ -74,7 +74,21 @@
   sudo sysctl -w vm.nr_hugepages=0
   ```
 
-### Track 6 — Upstream Strata Tracking & Future Engine/Model Wins
+### Track 6 — Qwen3.8-Flash-Next `128k` / `256k` Context & Dynamic KV Evaluation
+- **Verified facts from 2026-12-17 live probes + Strata `v0.2.32` source (`generate.cpp:8750`, `kv_grow_rules.hpp`):**
+  1. **`--kv-grow` (elastic all-in-VRAM KV) CANNOT reach `128k` or `256k` on 8 GB Qwen3.8-Flash-Next:**
+     - `--kv-grow` and `--kv-resident` are mutually exclusive (`generate.cpp:8750`: `o.kv_resident <= 0`).
+     - Full VRAM `int8` KV on 12 QSA layers needs `1.55 GiB` at `128k` (~940 expert slots) and `3.09 GiB` at `256k` (~1,880 slots — larger than the entire `1,303`-slot expert cache!), and `--kv-grow` can only reclaim slots *below* the prompt-path loan (`989` of `1,222` slots under `--prefill auto`), so it will OOM around ~40–48k (same limit we proved on Qwen4 in [`2026-12-09_strata-kv-grow-investigation.md`](2026-12-09_strata-kv-grow-investigation.md)).
+  2. **`--kv-resident` host-RAM KV streaming ALREADY works at `128k` and `256k` — and does NOT halve decode speed:**
+     - Live 256k probe (`CTX=262144 KV_RES=8192`): `1,092` GPU slots (`342 MiB` free), **4/4 exact needle recall at 159.2k**, **`47.6 t/s` decode at 159.2k** — only *prefill* slowed down (`592.7 → 229.8 t/s`) because `KV_RES=8192` hit `OVERFLOW (too few resident cells)` past 64k.
+     - Raising to **`KV_RES=16384`** eliminates KV overflows past 64k at an estimated cost of only ~`-61` more slots (`~1,170` slots at `128k`, `~1,030` slots at `256k`), which should cost only ~1–3 t/s decode while restoring full prefill speed.
+- **Upcoming tests to run:**
+  1. Benchmark `CTX=131072 KV_RES=16384` and `CTX=262144 KV_RES=16384` on Qwen3.8-Flash-Next:
+     - Measure exact slot count, 4-turn 160k stress (verify `0` KV overflows + restored prefill tok/s!), short/medium steady-34.5 W ABBA vs `64k` (`1,303` slots), and 8-task `llama-agent-eval.py`.
+     - If `128k + KV_RES=16384` costs <= ~2–3% decode with `0` overflows, promote `CTX=131072 KV_RES=16384` as the new coding-agent default for Qwen3.8-Flash-Next!
+  2. *(Upstream feature idea to evaluate/request on `Niko1221/Strata` after confirming with user):* **Elastic `--kv-resident` + lazy QSA indexer VMM growth** — start at `8,192` resident cells (keeping all `1,303` expert slots while context `<= 64k`), and dynamically grow the resident VRAM KV pool to `16,384` (and indexer pages past 64k) only when an agent session actually exceeds `64k`.
+
+### Track 7 — Upstream Strata Tracking & Future Engine/Model Wins
 - **Watch [`Niko1221/Strata#9985`](https://github.com/Niko1221/Strata/issues/9985)** (`STRATA_UBTREE=1` CUDA `--serve` fix) and any upstream `v0.2.33+` releases:
   - Check for `G=12` (`flash_next`) ports of `decode_attn_i8_split_p2t_kernel` (`QSA_SPLIT_ATTN=2`) and `launch_i8_v4` (`PROMPT_ATTN_P2=3`) — currently `G=8`-only (`q4_lite`), which gave Qwen4 `+6.4%` at 10–63k and `+16.4%` at 63k!
   - Check for upstream `STRATA_ADAPT_FETCH` + `VERIFY_DEVICE_HITS` hybrid support or sampled (`temp > 0`) tree verification.
