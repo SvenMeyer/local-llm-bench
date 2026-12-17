@@ -1,0 +1,45 @@
+[13:06:13] # Qwen3.8-Flash-Next Strata A/B (bench/arms/qwen38-strata-ab-arms-20261217-ctx.txt)  arms='ctx64k-kv8k ctx128k-kv16k ctx256k-kv16k ' rounds=1 passes=2  NVIDIA GeForce RTX 4070 Laptop GPU, 620.70.06
+[13:06:14] ## ctx64k-kv8k-p1  [ctx64k-kv8k | auto | 5 | 6 | 0.5 | CTX=65536 KV_RES=8192 |]  cpu=54C sen6=52C
+[13:06:36]   listening on http://127.0.0.1:8099/v1 (port 8099, model qwen3.8-flash-next-iq3_xxs, ctx 65536, PID 1932017, log runs/qwen38-strata-ab-20261217-1306.d/serve-ctx64k-kv8k-p1.log), VRAM 7630 MiB, smoke: 391 42
+[13:06:45]   greedy: c4f6404b319f 1599
+  [ctx64k-kv8k-p1] r1 code   36.8 t/s  19.0s  CPU at 400 MHz   0s
+  [ctx64k-kv8k-p1] r1 prose  37.3 t/s  18.8s  CPU at 400 MHz   0s
+  [ctx64k-kv8k-p1] r1 agent  35.5 t/s  19.7s  CPU at 400 MHz   0s
+[13:09:04] ## ctx128k-kv16k-p1  [ctx128k-kv16k | auto | 5 | 6 | 0.5 | CTX=131072 KV_RES=16384 |]  cpu=61C sen6=58C
+[13:09:30]   listening on http://127.0.0.1:8099/v1 (port 8099, model qwen3.8-flash-next-iq3_xxs, ctx 131072, PID 1934598, log runs/qwen38-strata-ab-20261217-1306.d/serve-ctx128k-kv16k-p1.log), VRAM 7616 MiB, smoke: 391 55
+[13:09:36]   greedy: a7cd5c38d92a 1113
+  [ctx128k-kv16k-p1] r1 code   31.4 t/s  22.0s  CPU at 400 MHz   0s
+  [ctx128k-kv16k-p1] r1 prose  29.6 t/s  23.6s  CPU at 400 MHz   0s
+  [ctx128k-kv16k-p1] r1 agent  37.5 t/s  18.6s  CPU at 400 MHz   0s
+[13:12:48] ## ctx256k-kv16k-p1  [ctx256k-kv16k | auto | 5 | 6 | 0.5 | CTX=262144 KV_RES=16384 |]  cpu=60C sen6=58C
+[13:13:15]   listening on http://127.0.0.1:8099/v1 (port 8099, model qwen3.8-flash-next-iq3_xxs, ctx 262144, PID 1937154, log runs/qwen38-strata-ab-20261217-1306.d/serve-ctx256k-kv16k-p1.log), VRAM 7630 MiB, smoke: 391 48
+[13:13:20]   greedy: 95a2f40f1424 640
+  [ctx256k-kv16k-p1] r1 code   36.8 t/s  18.9s  CPU at 400 MHz   0s
+  [ctx256k-kv16k-p1] r1 prose  28.9 t/s  24.2s  CPU at 400 MHz   0s
+  [ctx256k-kv16k-p1] r1 agent  34.7 t/s  20.1s  CPU at 400 MHz   0s
+[13:16:16] ## ctx256k-kv16k-p2  [ctx256k-kv16k | auto | 5 | 6 | 0.5 | CTX=262144 KV_RES=16384 |]  cpu=60C sen6=58C
+[13:16:41]   listening on http://127.0.0.1:8099/v1 (port 8099, model qwen3.8-flash-next-iq3_xxs, ctx 262144, PID 1939678, log runs/qwen38-strata-ab-20261217-1306.d/serve-ctx256k-kv16k-p2.log), VRAM 7630 MiB, smoke: 391 53
+[13:16:48]   greedy: 807c006a99ac 1133
+  [ctx256k-kv16k-p2] r1 code   33.6 t/s  20.8s  CPU at 400 MHz   0s
+  [ctx256k-kv16k-p2] r1 prose  30.7 t/s  22.8s  CPU at 400 MHz   0s
+  [ctx256k-kv16k-p2] r1 agent  37.0 t/s  18.9s  CPU at 400 MHz   0s
+[13:19:59] ## ctx128k-kv16k-p2  [ctx128k-kv16k | auto | 5 | 6 | 0.5 | CTX=131072 KV_RES=16384 |]  cpu=60C sen6=58C
+[13:20:24]   listening on http://127.0.0.1:8099/v1 (port 8099, model qwen3.8-flash-next-iq3_xxs, ctx 131072, PID 1942142, log runs/qwen38-strata-ab-20261217-1306.d/serve-ctx128k-kv16k-p2.log), VRAM 7630 MiB, smoke: 391 45
+[13:20:31]   greedy: 9a83c3c1329e 933
+  [ctx128k-kv16k-p2] r1 code   32.9 t/s  20.9s  CPU at 400 MHz   0s
+  [ctx128k-kv16k-p2] r1 prose  33.3 t/s  21.0s  CPU at 400 MHz   0s
+  [ctx128k-kv16k-p2] r1 agent  35.4 t/s  19.7s  CPU at 400 MHz   0s
+[13:23:55] ## ctx64k-kv8k-p2  [ctx64k-kv8k | auto | 5 | 6 | 0.5 | CTX=65536 KV_RES=8192 |]  cpu=60C sen6=58C
+[13:24:22]   listening on http://127.0.0.1:8099/v1 (port 8099, model qwen3.8-flash-next-iq3_xxs, ctx 65536, PID 1944803, log runs/qwen38-strata-ab-20261217-1306.d/serve-ctx64k-kv8k-p2.log), VRAM 7630 MiB, smoke: 391 46
+[13:24:28]   greedy: b371bba8f262 786
+  [ctx64k-kv8k-p2] r1 code   33.7 t/s  20.6s  CPU at 400 MHz   0s
+  [ctx64k-kv8k-p2] r1 prose  32.5 t/s  21.6s  CPU at 400 MHz   0s
+  [ctx64k-kv8k-p2] r1 agent  35.4 t/s  19.7s  CPU at 400 MHz   0s
+
+arm            slots freeM    med   mean   code  prose  agent   agPP   hit%   MTP%  GPU W  CPUc brk   n  greedy
+ctx64k-kv8k     1303   342   35.4   35.2   35.3   34.9   35.4  593.4  81.9%  81.6%   37.7  5.96   0   6  b371bba8f262,c4f6404b319f
+ctx128k-kv16k   1172   342   33.1   33.4   32.1   31.5   36.5  597.5  80.3%  80.0%   34.6  5.96   0   6  9a83c3c1329e,a7cd5c38d92a
+ctx256k-kv16k   1031   342   34.2   33.6   35.2   29.8   35.9  560.8  76.9%  77.4%   34.6  5.98   0   6  807c006a99ac,95a2f40f1424
+
+WINNER ctx64k-kv8k 35.2
+[13:25:53] # done; summary in runs/qwen38-strata-ab-20261217-1306.txt

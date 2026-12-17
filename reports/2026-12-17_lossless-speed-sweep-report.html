@@ -209,10 +209,10 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border
     <span class="badge">RTX 4070 Mobile 8 GB · i7-13700H · 125 GB RAM</span>
     <span class="badge warn">Zero sudo · int8 KV + Flash Attn</span>
   </div>
-  <h1>Overnight Lossless Speed Sweep: 80.1 tok/s at 63k (Qwen4) &amp; 1,303 GPU Slots (Qwen3.8-125B)</h1>
+  <h1>Overnight Lossless Speed Sweep: 80.1 tok/s at 63k (Qwen4) &amp; 256k Context / r208 Discovery (Qwen3.8-125B)</h1>
   <p class="lead">
-    Nine-hour systematic sweep across <strong>24 benchmark configurations</strong> optimizing for real, sustained <strong>coding-agent sessions</strong> (long context, warm chassis, zero KV overflows, minimal Dell <code>SEN6</code> braking).
-    Promoted <code>STRATA_QSA_SPLIT_ATTN=2</code> + <code>STRATA_PROMPT_ATTN_P2=3</code> on <strong>Qwen4-35B-A3B</strong>, promoted learned expert profiling + <code>--kv-resident 8192 --vram-reserve-mib 128 --draft-conf 0.5</code> on <strong>Qwen3.8-Flash-Next 125B</strong>, and fixed 2 bugs along the way (including upstream <a href="https://github.com/Niko1221/Strata/issues/9985">Niko1221/Strata#9985</a>).
+    Systematic Tiers 1–3 sweep + controlled 256k afternoon addendum across <strong>29 benchmark configurations</strong> optimizing for real, sustained <strong>coding-agent sessions</strong> (long context, warm chassis, zero KV overflows, minimal Dell <code>SEN6</code> braking).
+    Promoted <code>STRATA_QSA_SPLIT_ATTN=2</code> + <code>STRATA_PROMPT_ATTN_P2=3</code> on <strong>Qwen4-35B-A3B</strong>, promoted learned expert profiling + <strong>256k <code>int8</code> KV</strong> (<code>--kv-resident 16384 --draft-conf 0.5</code>) on <strong>Qwen3.8-Flash-Next 125B</strong>, discovered <code>--vram-reserve-mib 208</code> unlocking <code>layer-major</code> prefill (<strong>-3 °C <code>SEN6</code>, +6–17% decode @ 42–159.5k</strong>), and fixed 2 bugs along the way (including upstream <a href="https://github.com/Niko1221/Strata/issues/9985">Niko1221/Strata#9985</a>).
   </p>
   <div class="kpi-grid">
     <div class="kpi">
@@ -231,9 +231,9 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border
       <div class="k-sub">69.15 t/s (+6.0%) · peak 90.79 t/s · brakes 16% → 10.6%</div>
     </div>
     <div class="kpi">
-      <div class="k-label">Qwen3.8-125B · GPU Slots</div>
-      <div class="k-val green">1,303</div>
-      <div class="k-sub">+81 slots (+66.8% vs 0.1.67) · 84.0% hit · 8/8 agent (0 bad)</div>
+      <div class="k-label">Qwen3.8-125B · 256k KV</div>
+      <div class="k-val green">41–46.7 t/s</div>
+      <div class="k-sub">0 KV overflows @ 159.5k · r208 -3 °C SEN6 · 8/8 agent (0 bad)</div>
     </div>
   </div>
 </div>
@@ -316,8 +316,8 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border
 <!-- SECTION 3: QWEN3.8-FLASH-NEXT -->
 <section id="qwen38">
   <div class="sec-head">
-    <h2>3. Qwen3.8-Flash-Next 125B (`flash_next`, 64k `int8` KV, 1,303 GPU Slots)</h2>
-    <p class="sec-sub">Promoted: learned expert profile + <code>--kv-resident 8192 --vram-reserve-mib 128 --draft-conf 0.5</code></p>
+    <h2>3. Qwen3.8-Flash-Next 125B (`flash_next`, Promoted 256k `int8` KV &amp; Controlled `r208` Discovery)</h2>
+    <p class="sec-sub">Promoted: learned expert profile + <code>--max-context 262144 --kv-resident 16384 --draft-conf 0.5</code> · Candidate PatchEval upgrade: <code>--vram-reserve-mib 208</code></p>
   </div>
 
   <div class="two-col">
@@ -355,8 +355,35 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border
           <tr><td><code>static-base</code> (Dec 16 default)</td><td class="num">1,222</td><td class="num">374 MiB</td><td class="num">81.2%</td><td class="num">32.5</td><td class="num">586.5</td><td class="num">482.3</td><td class="num">1 (19s @ 400 MHz)</td><td>24/24 (historical)</td></tr>
           <tr class="win-g"><td><strong><code>q38-r128-c05</code> (Promoted)</strong></td><td class="num"><strong>1,303 (+6.6%)</strong></td><td class="num"><strong>342 MiB</strong></td><td class="num"><strong>84.0% (+2.8pp)</strong></td><td class="num"><strong>33.6 (+3.4%)</strong></td><td class="num"><strong>608.7 (+3.8%)</strong></td><td class="num"><strong>502.1 (+4.1%)</strong></td><td class="num"><strong>0 / 36</strong></td><td><strong>8/8 PASS · 60 calls (0 bad) · 83% acc</strong></td></tr>
           <tr><td><code>q38-r128-c05-w4</code> (<code>workers=4</code>)</td><td class="num">1,303</td><td class="num">342 MiB</td><td class="num">85.4%</td><td class="num">32.7</td><td class="num">591.5</td><td class="num">—</td><td class="num">0</td><td>Top follow-up (-1.0 CPU core)</td></tr>
+          <tr class="win-g"><td><strong><code>ctx256k-kv16k</code> (Promoted 256k Default)</strong></td><td class="num"><strong>1,031</strong></td><td class="num"><strong>342 MiB</strong></td><td class="num">76.9%</td><td class="num"><strong>33.6 mean</strong></td><td class="num">560.8</td><td class="num"><strong>491–577 (42–159k)</strong></td><td class="num"><strong>0</strong></td><td><strong>Within -0.3 t/s of 64k · 0 overflows @ 159.5k</strong></td></tr>
+          <tr class="win"><td><strong><code>ctx256k-kv16k-r208</code> (PatchEval Candidate)</strong></td><td class="num"><strong>983</strong></td><td class="num"><strong>422 MiB</strong></td><td class="num">74–75%</td><td class="num"><strong>41.4–46.7 (42–159k)</strong></td><td class="num">468–542</td><td class="num"><strong>layer-major ON</strong></td><td class="num"><strong>-3 °C SEN6</strong></td><td><strong>+6–17% decode on ALL 4 turns (incl. Python T0/T1)</strong></td></tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Chart 7 · Controlled 256k Stress (`42k → 159.5k`): <code>r128</code> vs <code>r208</code> (Cooled to <code>SEN6 = 56 °C</code> Every Turn)</h3>
+      <p class="cap">Both arms pre-warmed identically and cooled to <code>SEN6 = 56 °C</code> before every turn (<code>data/runs/qwen38-256k-r128-vs-r208-controlled-20261217.json</code>). <code>r208</code> beat <code>r128</code> on <strong>all 4 turns</strong>, including identical Python-only T0 &amp; T1.</p>
+      <div class="legend">
+        <span class="leg-i"><span class="swatch" style="background:var(--slate)"></span>r128 (1,031 slots · 228 MiB post-graph · layer-major OFF · SEN6 64–65 °C)</span>
+        <span class="leg-i"><span class="swatch" style="background:var(--green)"></span>r208 (983 slots · 306 MiB post-graph · layer-major ON · SEN6 61–62 °C)</span>
+      </div>
+      <div class="chart-box" id="chart-q38-r208"></div>
+    </div>
+
+    <div class="card">
+      <h3>Afternoon 256k Findings &amp; Permanent Benchmarking Discipline</h3>
+      <div class="callout blue">
+        <strong>1. Why <code>r208</code> beat <code>r128</code> on ALL 4 turns (not just Markdown!):</strong> On identical Python-only T0 &amp; T1 (<code>benchkit/*.py</code>), <code>r208</code> still won by <strong>+16.9%</strong> (41.4 vs 35.4) and <strong>+15.1%</strong> (41.2 vs 35.8). Freeing +80 MiB post-graph VRAM (306 vs 228 MiB &ge; 290 MiB needed) unlocked Strata's <code>layer-major</code> 4,096-token super-chunk prefill, keeping <code>SEN6</code> <strong>3 °C cooler (61–62 °C vs 64–65 °C)</strong> so decode avoided Dell's CPU PL1 step-down.
+      </div>
+      <div class="callout warn">
+        <strong>2. Why T2–T3 rose slightly <em>within</em> each arm:</strong> Turns 2–3 appended Markdown docs (<code>docs/*.md</code>), which raise DFlash2 acceptance (86–89% vs 81–82% on Python) inside both arms. Future multi-turn stress tests must keep one uniform code domain across all turns.
+      </div>
+      <div class="callout danger">
+        <strong>3. Flawed uncooled run caught &amp; fixed permanently in <code>AGENTS.md</code>:</strong> Running 4×40k turns back-to-back without cooling caused Dell <code>SEN6</code> hysteresis cycling (non-monotonic <code>549→286→178→239</code> PP). Once cooled to <code>SEN6 &lt;= 56 °C</code> between turns, prefill became smoothly monotonic (<code>577→534→513→491</code> on <code>r128</code>; <code>542→524→495→468</code> on <code>r208</code>).
+      </div>
     </div>
   </div>
 </section>
@@ -406,7 +433,8 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border
         </thead>
         <tbody>
           <tr class="win"><td>Qwen4</td><td><code>STRATA_QSA_SPLIT_ATTN=2 + PROMPT_ATTN_P2=3</code></td><td>+6.4% 63k TG (80.1 t/s), +1.65% PP, 16/16 agent</td><td><span class="pill win">PROMOTED</span></td><td class="wrap-cell">Structural long-context attention + fused gate win; lower GPU draw (33.0 W), 0 overflows at 159k.</td></tr>
-          <tr class="win-g"><td>Qwen3.8</td><td><code>learned profile + kv8k + r128 + conf 0.5</code></td><td>1,303 slots (+81), +3.4% med, +3.8–4.1% PP, 8/8</td><td><span class="pill win">PROMOTED</span></td><td class="wrap-cell">+2.8 pp hit rate reduces CPU misses; 342/308+ MiB free VRAM; 0 ABBA brakes &amp; 0 bad agent calls.</td></tr>
+          <tr class="win-g"><td>Qwen3.8</td><td><code>learned profile + 256k / kv16k + conf 0.5</code></td><td>33.6 mean (-0.3 vs 64k), 0 overflows @ 159.5k, 8/8</td><td><span class="pill win">PROMOTED</span></td><td class="wrap-cell">Full 256k context at 342 MiB free (1,031 slots); <code>r208</code> (983 slots, 422 MiB free, layer-major ON) beat <code>r128</code> +6–17% @ 42–159.5k → next PatchEval test!</td></tr>
+          <tr><td>Qwen3.8</td><td><code>--kv-grow</code> &amp; <code>KV_RES=8192 @ 256k</code></td><td><code>--kv-grow</code> OOMs ~40–48k; <code>kv8k</code> overflows &gt;64k</td><td><span class="pill rej">REJECTED</span></td><td class="wrap-cell"><code>generate.cpp:8750</code> makes <code>--kv-grow</code> &amp; <code>--kv-resident</code> mutually exclusive; <code>KV_RES=16384</code> achieves 0 overflows @ 159.5k.</td></tr>
           <tr><td>Qwen4</td><td><code>STRATA_ADAPT_FETCH=0 VERIFY_DEVICE_HITS=1</code></td><td>+2.3% short cooled (81.7), -10 pp 60k hit</td><td><span class="pill warn">REJECTED</span></td><td class="wrap-cell">Forces <code>pcie_frac=0</code> → ~3.5× CPU miss work on 60k sessions; revisit on desktop/16+ GB GPU.</td></tr>
           <tr><td>Qwen4</td><td><code>--kv-resident 12288 --vram-reserve-mib 128</code></td><td>3,595 slots (+63), 83.8 short / 76.9 63k TG</td><td><span class="pill warn">REJECTED</span></td><td class="wrap-cell">Free VRAM dropped to 251 MiB (&lt;256 MiB cliff) under Podman + 60k; kept <code>r160</code> (267 MiB).</td></tr>
           <tr><td>Qwen4</td><td><code>STRATA_UBTREE=1</code> (with CUDA patch)</td><td>+0.8% greedy mean (`spec=6`), -4.8% (`spec=7`)</td><td><span class="pill rej">REJECTED</span></td><td class="wrap-cell">Greedy-only; wider trees trigger cold CPU misses on 8 GB. Revisit on 16–32 GB GPU (#9985).</td></tr>
@@ -428,8 +456,13 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border
   </div>
   <div class="road">
     <div class="road-item">
+      <div class="r-num">Priority 0 · Next Session Start (Track 0)</div>
+      <h4>Cooled Per-Task PatchEval (<code>pi 1.10.0</code>) on Qwen3.8 <code>256k / r208</code></h4>
+      <p>Run 1 task at a time (<code>SLICE=patcheval:0-1..19-20</code>), restarting the server cleanly and cooling to <code>SEN6 &lt;= 56 °C / CPU &lt;= 62 °C</code> between every task, printing per-task metrics after each run to verify <code>r208</code> promotion vs historical <code>0.2.7</code> (15/20 · 9.1 h · 24 t/s).</p>
+    </div>
+    <div class="road-item">
       <div class="r-num">Priority 1 · New Idea (High Sustained Impact)</div>
-      <h4><code>--pool-workers 4</code> vs <code>5</code> on Sustained 8-Task Agent Eval</h4>
+      <h4><code>--pool-workers 4</code> vs <code>5</code> on Sustained Agent Eval</h4>
       <p>On Qwen3.8, <code>w4</code> matched <code>w5</code> (33.2 vs 33.2 t/s, 85.4% hit) while burning <strong>1.0 fewer CPU core</strong> (4.97 vs 5.97). Since <code>w5</code> still saw 35% brake samples on 20-min agent eval, testing <code>WORKERS=4</code> on both Qwen3.8 and Qwen4 could significantly cut Dell <code>SEN6</code> braking.</p>
     </div>
     <div class="road-item">
@@ -462,7 +495,7 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border
 
 <footer>
   <div>Generated 2026-12-17 · Repo <a href="../index.html">local-llm-bench</a> · Markdown report: <a href="../docs/2026-12-17_benchmark_lossless-speed-sweep.md">docs/2026-12-17_benchmark_lossless-speed-sweep.md</a></div>
-  <div>Promoted commit: <code>f0f255f</code> · Strata <code>v0.2.32</code> (<code>5b5df5c20</code>)</div>
+  <div>Updated 2026-12-17 (incl. afternoon 256k &amp; controlled r208 addendum) · Strata <code>v0.2.32</code> (<code>5b5df5c20</code>)</div>
 </footer>
 </div>
 
@@ -717,6 +750,41 @@ function svgEl(tag, attrs = {}, text = null) {
     svg.appendChild(svgEl('text', {x: pad.l + bw + 6, y: cy + 17, fill: bcol(brk), 'font-size': 11, 'font-weight': 700}, `${med.toFixed(1)} · ${cores.toFixed(1)}c`));
   });
   document.getElementById('chart-q38-arms').appendChild(svg);
+})();
+
+// CHART 7: Qwen3.8 256k Controlled r128 vs r208 (42k -> 159.5k)
+(function() {
+  const turns = [
+    {label: 'T0 · 41.7k (Py)', r128: 35.4, r208: 41.4, s128: 64, s208: 61, pp128: 576.6, pp208: 541.5},
+    {label: 'T1 · 82.6k (Py)', r128: 35.8, r208: 41.2, s128: 65, s208: 62, pp128: 534.3, pp208: 523.9},
+    {label: 'T2 · 121.1k (MD)', r128: 41.7, r208: 46.7, s128: 65, s208: 62, pp128: 513.1, pp208: 494.7},
+    {label: 'T3 · 159.4k (MD)', r128: 41.8, r208: 44.3, s128: 65, s208: 62, pp128: 490.9, pp208: 467.7},
+  ];
+  const W = 540, H = 250, pad = {l: 44, r: 16, t: 22, b: 42};
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`});
+  const y = v => H - pad.b - ((v - 25) / 27) * (H - pad.t - pad.b);
+  [30, 35, 40, 45, 50].forEach(yv => {
+    svg.appendChild(svgEl('line', {x1: pad.l, x2: W - pad.r, y1: y(yv), y2: y(yv), stroke: 'var(--grid)'}));
+    svg.appendChild(svgEl('text', {x: pad.l - 7, y: y(yv) + 4, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 11}, yv));
+  });
+  const gw = (W - pad.l - pad.r) / turns.length;
+  turns.forEach((t, i) => {
+    const gx = pad.l + i * gw + 14;
+    const bw = (gw - 34) / 2;
+    [['r128', t.r128, t.s128, t.pp128, 'var(--slate)', 0], ['r208', t.r208, t.s208, t.pp208, 'var(--green)', 1]].forEach(([nm, tg, s1, pp, col, j]) => {
+      const bx = gx + j * (bw + 6);
+      const by = y(tg);
+      const bh = H - pad.b - by;
+      const r = svgEl('rect', {x: bx, y: by, width: bw, height: bh, rx: 4, fill: col, style: 'cursor:pointer'});
+      const pct = (((t.r208 - t.r128) / t.r128) * 100).toFixed(1);
+      r.addEventListener('mousemove', e => showTip(e, `<strong>${t.label} · ${nm}</strong><br>Decode: <strong>${tg.toFixed(1)} t/s</strong>${j ? ` (+${pct}%)` : ''}<br>Prefill: ${pp.toFixed(1)} t/s<br>SEN6: 56 → <strong>${s1} °C</strong>`));
+      r.addEventListener('mouseleave', hideTip);
+      svg.appendChild(r);
+      svg.appendChild(svgEl('text', {x: bx + bw / 2, y: by - 5, 'text-anchor': 'middle', fill: j ? 'var(--green)' : 'var(--ink-2)', 'font-size': 10.5, 'font-weight': j ? 700 : 400}, tg.toFixed(1)));
+    });
+    svg.appendChild(svgEl('text', {x: gx + (gw - 28) / 2, y: H - 14, 'text-anchor': 'middle', fill: 'var(--ink-2)', 'font-size': 11, 'font-weight': 600}, t.label));
+  });
+  document.getElementById('chart-q38-r208').appendChild(svg);
 })();
 </script>
 </body>

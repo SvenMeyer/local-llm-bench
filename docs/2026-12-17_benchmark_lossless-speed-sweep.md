@@ -1,6 +1,6 @@
 # Overnight Lossless Speed Optimization Sweep — Strata `v0.2.32` on 8 GB VRAM
 
-*Date: 2026-12-17 (01:48 – 10:52) · Hardware: Dell XPS 15 9530 — Intel i7-13700H (6P+8E, AVX-VNNI), NVIDIA RTX 4070 Laptop **8 GB** (`sm_89`, driver `620.70.06`, CUDA `13.4.92` / UMD `13.5`, PCIe 4.0 x8 @ `12.7 GB/s`), **125 GB RAM**, Manjaro Linux · Plan executed: [`docs/2026-12-16_plan_lossless-speed-sweep.md`](2026-12-16_plan_lossless-speed-sweep.md) (Tiers 1–3) · Interactive HTML report with charts: [`reports/2026-12-17_lossless-speed-sweep-report.html`](../reports/2026-12-17_lossless-speed-sweep-report.html).*
+*Date: 2026-12-17 (01:48 – 14:30) · Hardware: Dell XPS 15 9530 — Intel i7-13700H (6P+8E, AVX-VNNI), NVIDIA RTX 4070 Laptop **8 GB** (`sm_89`, driver `620.70.06`, CUDA `13.4.92` / UMD `13.5`, PCIe 4.0 x8 @ `12.7 GB/s`), **125 GB RAM**, Manjaro Linux · Plan executed: [`docs/2026-12-16_plan_lossless-speed-sweep.md`](2026-12-16_plan_lossless-speed-sweep.md) (Tiers 1–3 + afternoon 256k & controlled `r128` vs `r208` addendum) · Interactive HTML report with charts: [`reports/2026-12-17_lossless-speed-sweep-report.html`](../reports/2026-12-17_lossless-speed-sweep-report.html).*
 
 ---
 
@@ -21,16 +21,15 @@ Optimizing for **sustained, warm, long-context coding-agent runs** (where multi-
   - **159k Multi-Turn Needle Recall Stress:** **4/4 exact recall**, **`0` KV overflows**, **`70.0 t/s` decode** and **`1,255.3 t/s` prefill** at `159,225` tokens (`94.0%` expert hit rate, `93.64%` KV VRAM hit rate).
   - **2-Seed Agent Tool-Calling Gate (`llama-agent-eval.py`, `SEEDS=1,2`):** **`16/16` PASS**, `0` errors, `0` length stops, **`69.15 t/s`** mean agent TG (**`+6.0%`** vs Dec 16's `65.22 t/s`, peaking at **`90.79 t/s`** on `t7-calc` and `88.24 t/s` on `t6-lru`), thermal brake samples cut `16% → 10.6%`.
 
-### 2. Qwen3.8-Flash-Next 125B (`ISTA-DASLab GSQ-RCO-IQ3_XXS`, `64k` `int8` KV)
+### 2. Qwen3.8-Flash-Next 125B (`ISTA-DASLab GSQ-RCO-IQ3_XXS`, upgraded to `256k` `int8` KV default!)
 - **Promoted additions:**
   - **Workload-learned expert profile** (`~/.cache/huggingface/packs/iq3_xxs/expert-profile-learned-snap.bin`, trained over coding/prose/agent + 4 agent tasks) + persistent `--expert-profile-save`
-  - **`--kv-resident 8192 --vram-reserve-mib 128`** (reclaiming **+81 GPU expert slots**: `1,222 → 1,303`, `+6.6%` vs Dec 16 / **`+66.8%`** vs `0.1.67`'s `781`, while retaining **`342 MiB` post-load / `308+ MiB` post-graph free VRAM**)
   - **`--draft-conf 0.5`** (replacing `0.8`, keeping `--spec 6`)
+  - **`--max-context 262144 --kv-resident 16384 --vram-reserve-mib 128`** (promoted after the afternoon `64k/128k/256k` showdown: **`1,031` GPU expert slots**, `342 MiB` post-load free, `3.09 GiB` pinned RAM; override `CTX=65536 KV_RES=8192` for `1,303` slots or `CTX=131072` for `1,172` slots)
 - **Verified gains over Dec 16 `v0.2.32` baseline:**
-  - **Expert cache hit rate:** `81.2% → 84.0%` (**`+2.8 pp`**, cutting CPU expert misses).
-  - **Steady-34.5 W ABBA (`M3.4`):** median **`33.6` vs `32.5 t/s` (`+3.4%`)**, `5.3k agent` prefill **`608.7` vs `586.5 t/s` (`+3.8%`)**, **`0` braked samples** across all 36 `r128` requests (vs `1` braked `19s @ 400 MHz` on baseline).
-  - **63k Long-Context Stress (`kvgrow_stress.py`):** **`+4.1%` faster prefill** (`502.1` vs `482.3 t/s`), `+1.7 pp` higher hit rate (`80.7%` vs `79.0%`), **`0` KV overflows**.
-  - **8-Task Agent Tool-Calling Gate (`llama-agent-eval.py`):** **`8/8` PASS**, `60` tool calls (**`0` bad calls**), `0` errors, `0` length stops, **`83%` DFlash2 accept**, peaking at **`45.91 t/s`** (`t1-bugfix-stats`).
+  - **At `64k / kv8k` (`M3.4` + `M3.5`):** `1,303` GPU slots (`+81` vs Dec 16 / **`+66.8%`** vs `0.1.67`'s `781`), hit rate `81.2% → 84.0%` (`+2.8 pp`), median **`33.6` vs `32.5 t/s` (`+3.4%`)**, `5.3k agent` prefill **`608.7` vs `586.5 t/s` (`+3.8%`)**, `63k` prefill **`+4.1%`** (`502.1` vs `482.3`), **`0` braked ABBA samples** across 36 requests, **`8/8` PASS** agent suite (`60` calls, `0` bad calls, `83%` DFlash2 accept, peak **`45.91 t/s`**).
+  - **At promoted `256k / kv16k` (afternoon addendum, Section 5):** Steady-34.6 W ABBA **`33.6 t/s` mean / `35.9 t/s` agent** (within **`-0.3 t/s`** of `64k/kv8k`'s `33.9 t/s` at steady 34.6 W!), **`0` KV overflows through `159.5k`**, `94.0–96.2%` KV VRAM hit rate.
+  - **Controlled `r128` vs `r208` `42k → 159.5k` discovery (Section 5.2):** Raising `--vram-reserve-mib 128 → 208` (`983` slots, `422 MiB` post-load / `306–338 MiB` post-graph free) unlocked Strata's **`layer-major` 4,096-token super-chunk prefill** (`r128` had only `228–230 MiB` free < `290 MiB` needed), kept `SEN6` **`3 °C` cooler (`61–62 °C` vs `64–65 °C`)**, and decoded **`+6–17%` faster on ALL 4 turns** (`41.4 / 41.2 / 46.7 / 44.3 t/s` vs `35.4 / 35.8 / 41.7 / 41.8 t/s`) — top candidate for the upcoming real PatchEval (`pi 1.10.0`) run!
 
 ---
 
@@ -170,29 +169,57 @@ Optimizing for **sustained, warm, long-context coding-agent runs** (where multi-
 
 ---
 
-## 5. Follow-Up List — Skipped Items & New Ideas to Run Later
+## 5. Afternoon Addendum — Qwen3.8-Flash-Next `256k` Context Promotion, Controlled `r128` vs `r208` `layer-major` Discovery & Benchmarking Discipline
 
-1. **Sustained Warm-Chassis `--pool-workers 4` vs `5` A/B on Qwen3.8-Flash-Next (and Qwen4):**
+### 5.1 Why Dynamic `--kv-grow` Cannot Reach 128k–256k on 8 GB Qwen3.8, and Why Static `256k / KV_RES=16384` Wins
+- **Strata `v0.2.32` source check (`generate.cpp:8750`, `kv_grow_rules.hpp`):** `--kv-grow` and `--kv-resident` are mutually exclusive (`o.kv_resident <= 0`). Full VRAM `int8` KV on Qwen3.8's 12 QSA layers needs `1.55 GiB` at `128k` (~940 expert slots) and `3.09 GiB` at `256k` (~1,880 slots — larger than the entire `1,303`-slot expert cache!), and `--kv-grow` can only reclaim slots below the prompt-path loan (`989` of `1,222` slots under `--prefill auto`), so it OOMs around ~40–48k.
+- **256k with `KV_RES=8192` vs `KV_RES=16384`:** Testing `256k` with `KV_RES=8192` triggered `OVERFLOW (too few resident cells)` on every turn past 64k (`82.5k–159.2k`). Raising to **`KV_RES=16384`** eliminated all overflows (**`0` overflows** through `159.5k`, `94.0–96.2%` KV VRAM hit rate, >2.2× less RAM streaming).
+- **3-Arm Context Showdown (`bench/arms/qwen38-strata-ab-arms-20261217-ctx.txt`, archived in `data/runs/qwen38-strata-ab-ctx-20261217.txt`, 0 braked):**
+  *(Note: `ctx64k-kv8k-p1` ran during initial cold Dynamic Boost @ `37.7 W` overall; steady-34.6 W pass 2 was `33.9 t/s` mean.)*
+
+| Arm (`learned + r128 + conf 0.5`) | Slots | Free VRAM | Pinned RAM | Steady 34.6 W Mean | 5.3k Agent TG | 5.3k Agent PP | Expert Hit % | Braked | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `ctx64k-kv8k` (`64k / kv8k`) | 1,303 | 342 MiB | 0.77 GiB | 33.9 *(35.2 w/ cold p1)* | 35.4 | 593.4 | 81.9% | 0 | Override (`CTX=65536 KV_RES=8192`) |
+| `ctx128k-kv16k` (`128k / kv16k`) | 1,172 | 342 MiB | 1.55 GiB | 33.4 (-0.5) | **36.5** | **597.5** | 80.3% | 0 | Override (`CTX=131072`) |
+| **`ctx256k-kv16k` (`256k / kv16k`)** | **1,031** | **342 MiB** | **3.09 GiB** | **33.6 (-0.3)** | **35.9** | 560.8 (-5.5%) | 76.9% | **0** | **PROMOTED DEFAULT** |
+
+### 5.2 Catching a Flawed Uncooled Multi-Turn Run & Re-Running Under Tight Controls (`r128` vs `r208`)
+- **What went wrong on the first uncooled `256k/kv16k` stress run (`runs/q38-256k-kv16k-stress-20261217.log`):** Running 4×40k prefill turns back-to-back without cooling between turns caused Dell's `SEN6` hysteresis brake to cycle asynchronously across turns, producing physically misleading non-monotonic prefill speeds (`549 → 286 → 178 → 239 t/s`) and an apparent decode jump on Turn 2 (`39.8 → 41.2 → 47.2 → 11.8 t/s`).
+- **Permanent Benchmarking Rule Added to [`AGENTS.md`](../AGENTS.md):** Never run back-to-back long-context turns or PatchEval tasks without cooling down to identical start temperatures (`SEN6 <= 56 °C`, `CPU <= 62 °C`) between runs, pre-warming the adaptive expert cache identically before measurement, keeping prompt domain/length uniform across turns, and logging per-turn GPU W, `SEN6` start→end, and brake seconds.
+- **Tightly Controlled Re-Run (`data/runs/qwen38-256k-r128-vs-r208-controlled-20261217.json`):** Both arms started every single turn cooled to **`SEN6 = 56 °C`**, `CPU = 57–62 °C`, after an identical 5k-token cache pre-warm, `256k / KV_RES=16384`, `0` KV overflows on all turns:
+
+| Turn | Prompt Context (Domain) | `r128` PP (`1,031` slots · `lm=OFF`) | `r208` PP (`983` slots · `lm=ON`) | `r128` TG (`SEN6` end) | **`r208` TG (`SEN6` end)** | `r208` Decode Δ | `r128` vs `r208` DFlash2 Acc |
+|---:|---|---:|---:|---:|---:|---:|---|
+| T0 | `41.7k` (Python `benchkit/*.py`) | **576.6** | 541.5 (-6.1%) | 35.4 (`64 °C`) | **41.4 (`61 °C`)** | **+16.9%** | `81.2%` vs `81.9%` |
+| T1 | `82.6k` (Python `benchkit/*.py`) | **534.3** | 523.9 (-1.9%) | 35.8 (`65 °C`) | **41.2 (`62 °C`)** | **+15.1%** | `82.2%` vs `86.0%` |
+| T2 | `121.1k` (Markdown `docs/*.md`) | **513.1** | 494.7 (-3.6%) | 41.7 (`65 °C`) | **46.7 (`62 °C`)** | **+12.0%** | `86.1%` vs `86.8%` |
+| T3 | `159.4k` (Markdown `docs/*.md`) | **490.9** | 467.7 (-4.7%) | 41.8 (`65 °C`) | **44.3 (`62 °C`)** | **+6.0%** | `82.4%` vs `89.0%` |
+
+- **Two distinct physical causes proved cleanly:**
+  1. **Why `r208` beat `r128` on ALL 4 turns (NOT because of Markdown!):** Both arms saw identical Python-only code on Turn 0 and Turn 1, yet `r208` still beat `r128` by **`+16.9%` (T0)** and **`+15.1%` (T1)**. With `r128`, post-graph free VRAM fell to **`228–230 MiB`** (`< 290 MiB` needed), forcing Strata to log `layer-major off for this prompt` and run hotter prefill that pushed `SEN6` to **`64–65 °C`** (tripping Dell's CPU PL1 step-down right as decode began). With `r208` (`422 MiB` post-load / **`306–338 MiB`** post-graph free), Strata ran **`layer-major` 4,096-token super-chunk prefill**, keeping `SEN6` **`3 °C` cooler (`61–62 °C`)** on every single turn so decode ran unthrottled — AND leaving `+80 MiB` more VRAM safety margin for Podman + `pi` + 256k conversation cache!
+  2. **Why T2–T3 ticked higher than T0–T1 *within* each arm:** Turns 2–3 appended Markdown docs (`docs/*.md`), which are more predictable for DFlash2 (`86–89%` accept vs `81–82%` on Python code), raising decode by ~`+3–6 t/s` *within both arms*. Future multi-turn stress probes must keep a single domain (code-only) across all turns.
+  3. **Monotonic prefill restored:** Once cooled between turns, prefill declined smoothly and monotonically on both arms (`576.6 → 534.3 → 513.1 → 490.9` on `r128`; `541.5 → 523.9 → 494.7 → 467.7` on `r208`) as KV length grew 4× (`273 → 1,716 MiB` streamed from RAM).
+
+---
+
+## 6. Follow-Up List — Skipped Items & Next Agent-Focused Runs (See Handover)
+
+*Full execution commands & kickoff prompt in [`docs/2026-12-17_handover_agent-optimization.md`](2026-12-17_handover_agent-optimization.md).*
+
+1. **Immediate Next Run — Cooled Per-Task PatchEval (`pi 1.10.0`, real codebases) on Qwen3.8-Flash-Next (`256k / kv16k`, `r208` vs `r128`):**
+   - Run 1 task at a time (`SLICE=patcheval:0-1`, `1-2`, ..., `19-20`), restarting the server cleanly and cooling to `SEN6 <= 56 °C` / `CPU <= 62 °C` between every task, printing per-task pass/fail, wall time, stream & engine tok/s, hit %, KV overflows, `SEN6`, and brake % after each run. Validate `r208` (`--vram-reserve-mib 208`, `layer-major` ON, `422 MiB` free) for promotion over `r128` and compare against historical `0.2.7`'s `15/20 · 9.1 h · 24 t/s`.
+2. **Sustained Warm-Chassis `--pool-workers 4` vs `5` A/B on Qwen3.8-Flash-Next (and Qwen4):**
    - *Why:* `w4` tied `w5` in decode speed on Qwen3.8 (`33.2` vs `33.2 t/s`, `85.4%` hit rate) while burning **1.0 full CPU core less** (`4.97` vs `5.97` cores). On a 20-minute `llama-agent-eval.py` run, `w5` still saw `71/201` (`35%`) Dell thermal brake samples — testing `WORKERS=4` on sustained `llama-agent-eval.py` (with `SEN6` & power logging) could yield a major real-world sustained-run speedup with zero quality loss.
-2. **Cool-Ambient Overnight Full 20-Task PatchEval (`L3`) on Promoted Qwen4 (`t1-win`):**
-   - *Command:* Start fresh after cool-down (`SEN6 <= 55 °C`, evening/night ambient):
+3. **Cool-Ambient Overnight Full 20-Task PatchEval (`L3`) on Promoted Qwen4 (`t1-win`):**
+   - *Command:* Start fresh after cool-down (`SEN6 <= 55 °C`, evening/night ambient) or run 1-task-at-a-time cooled:
      ```bash
      ./serve.sh qwen4-35b-a3b
      LABEL=qwen4-35b-v0232-t1win-night SLICE=patcheval THINKING=high ./bench/patcheval-qwen4-35b.sh
      ```
    - *Goal:* Confirm `>= 16/20` PASS and measure unbraked steady-34 W wall-clock & engine decode gain over Dec 12's `3h 14m / 69.8 t/s`.
-3. **Manual `L1` Static 2 MiB `MAP_HUGETLB` Hugepages A/B (requires `sudo`):**
-   - *Why:* Strata logs `MAP_HUGETLB unavailable` on the 15.5 GB Qwen4 / 40 GB Qwen3.8 expert arenas (currently backed by THP `[always]`).
-   - *How to test (with `sudo`):*
-     ```bash
-     # Qwen4 (~16.6 GB pool = 8500 x 2 MiB pages; use 21500 for Qwen3.8):
-     sudo sysctl -w vm.nr_hugepages=8500
-     # Run 2-pass ABBA, then reset:
-     sudo sysctl -w vm.nr_hugepages=0
-     ```
-4. **Refresh Qwen3.8 `expert-profile-learned-snap.bin` After Real Coding Sessions:**
-   - The launcher now passes `--expert-profile-save ~/.cache/huggingface/packs/iq3_xxs/expert-profile-learned.bin` automatically; after a few hours of real coding with Qwen3.8, copying `expert-profile-learned.bin` → `expert-profile-learned-snap.bin` will further refine the 1,303 resident slots.
-5. **Re-evaluate `STRATA_UBTREE=1` (with [`Niko1221/Strata#9985`](https://github.com/Niko1221/Strata/issues/9985) fix) & `STRATA_VERIFY_DEVICE_HITS=1` on Future Hardware / Upstream Updates:**
-   - Both become strong wins on 16–32 GB GPUs (higher VRAM residency) or desktops without Dell's `60 °C` `SEN6` chassis brake, or if upstream adds sampled (`temperature > 0`) multi-branch tree verification / hybrid `ADAPT_FETCH + VERIFY_DEVICE_HITS`.
-6. **Combine Safe Thermal Power Cap (`sen6-test-gpu-cpu-cap.sh`) with Promoted `v0.2.32` Stack for Hot Daytime Sessions:**
-   - Remember our Nov 24 finding (`docs/xps15-9530-sen6-investigation.html`): capping CPU PL1 / GPU clocks gently prevents crossing `SEN6 = 60 °C` into Dell's harsh `19 W / 400 MHz` cliff, potentially doubling sustained daytime PatchEval speed (`~45–55 t/s` steady vs `17–22 t/s` braked!).
+4. **Non-Sudo `--pcie-frac` Tuning (`0.50` / `0.65` vs default `0.35`) & Safe Thermal Power Cap (`sen6-test-gpu-cpu-cap.sh`):**
+   - Shifting more misses off CPU P-cores onto PCIe DMA (or gently capping CPU PL1 / GPU clocks below `SEN6 = 60 °C`) may delay or eliminate Dell's harsh `19 W / 400 MHz` brake on multi-hour daytime sessions.
+5. **Manual `L1` Static 2 MiB `MAP_HUGETLB` Hugepages A/B (requires `sudo`):**
+   - *How to test (with `sudo`):* `sudo sysctl -w vm.nr_hugepages=8500` (Qwen4) or `21500` (Qwen3.8), run 2-pass ABBA, then reset `sudo sysctl -w vm.nr_hugepages=0`.
+6. **Refresh Qwen3.8 `expert-profile-learned-snap.bin` After Real Coding Sessions & Track Upstream [`Niko1221/Strata#9985`](https://github.com/Niko1221/Strata/issues/9985):**
+   - Copy `expert-profile-learned.bin` → `expert-profile-learned-snap.bin` after PatchEval/real coding sessions; watch `v0.2.33+` for `G=12` ports of `QSA_SPLIT_ATTN=2` / `PROMPT_ATTN_P2=3` and elastic `--kv-resident` support.

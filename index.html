@@ -28,8 +28,8 @@ h2{margin:0 0 4px;font-size:17px}
   <div class="grid">
     <a class="card featured" href="reports/2026-12-17_lossless-speed-sweep-report.html">
       <span class="tag">Latest · 2026-12-17</span>
-      <h2>Overnight Lossless Sweep: 80.1 tok/s at 63k (Qwen4) &amp; 1,303 GPU Slots (Qwen3.8-125B)</h2>
-      <p class="desc">Agent-optimized Tiers 1–3 sweep on Strata v0.2.32: QSA_SPLIT_ATTN=2 + PROMPT_ATTN_P2=3 (70.0 t/s @ 159k, 16/16 agent), Qwen3.8 learned profile + kv8k/r128/c05 (+81 slots, 8/8 agent), cold-vs-sustained thermal physics, and Niko1221/Strata#9985 fix.</p>
+      <h2>Overnight Lossless Sweep: 80.1 tok/s at 63k (Qwen4) &amp; 256k Context / r208 Discovery (Qwen3.8-125B)</h2>
+      <p class="desc">Agent-optimized Tiers 1–3 sweep + controlled 256k addendum on Strata v0.2.32: QSA_SPLIT_ATTN=2 + PROMPT_ATTN_P2=3 (70.0 t/s @ 159k, 16/16 agent), Qwen3.8 256k/kv16k default (0 overflows @ 159.5k) &amp; r208 layer-major discovery (-3 °C SEN6, +6–17% decode), and Niko1221/Strata#9985 fix.</p>
     </a>
     <a class="card" href="reports/2026-12-12_qwen4-gsq-iq3xxs-report.html">
       <span class="tag g">2026-12-12</span>
