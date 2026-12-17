@@ -1,0 +1,5 @@
+# name          | prefill | workers | spec | conf | extra_flags | engine_env
+# 2026-12-17 Qwen3.8-Flash-Next context comparison: 64k (kv8k) vs 128k (kv16k) vs 256k (kv16k)
+ctx64k-kv8k     | auto | 5 | 6 | 0.5 | CTX=65536 KV_RES=8192 |
+ctx128k-kv16k   | auto | 5 | 6 | 0.5 | CTX=131072 KV_RES=16384 |
+ctx256k-kv16k   | auto | 5 | 6 | 0.5 | CTX=262144 KV_RES=16384 |

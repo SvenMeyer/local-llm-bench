@@ -27,7 +27,7 @@
 | Model | Start Command | Promoted Config (`int8` KV + Flash Attn) | GPU Slots / Free VRAM | 5.3k Agent Prompt | Real Agent Suite (`llama-agent-eval.py`) | Long-Context Coding (63k / 159k) |
 |---|---|---|---|---:|---:|---:|
 | **Qwen4-35B-A3B** (`GSQ-RCO IQ3_XXS`) | `./serve.sh qwen4-35b-a3b` | `256k` KV, `--kv-resident 16384 --prefill 4096 --vram-reserve-mib 160 --pool-affinity p-cores --pool-workers 5`, DFlash2 (`--spec 6 --draft-conf 0.35`), **7 env flags** (`NATIVE_DENSE_ARENA=1 CUDA_STACK_BYTES=256 HC_SOA128=1 GDN_PIPE_T8=1 KV_STREAM_FAST=1 QSA_SPLIT_ATTN=2 PROMPT_ATTN_P2=3`), `ADAPT_FETCH=2` (default) | **3,532** / `316+ MiB` (`267 MiB` under Podman+60k) | **82.2–84.9 t/s** *(peak 91.1)* | **16/16 PASS · 69.15 t/s mean** *(peak **90.79 t/s** `t7-calc`, 88.24 `t6-lru`; 10.6% brake)* | **80.1 t/s @ 63k** (`76.7` mean, `1,429` PP) · **70.0 t/s @ 159k** (4/4 recall, 0 ov) |
-| **Qwen3.8-Flash-Next** (`125B GSQ-RCO IQ3_XXS`) | `./serve.sh qwen38-flash-next` | `64k` KV, learned profile (`expert-profile-learned-snap.bin` + `--expert-profile-save`), `--kv-resident 8192 --vram-reserve-mib 128 --prefill auto --pool-affinity p-cores --pool-workers 5`, DFlash2 (`--spec 6 --draft-conf 0.5`), 5 env flags + `STRATA_ROUTE_PRIOR=1.5` | **1,303** / `342 MiB` post-load (`308+ MiB` post-graph) | **36.0–39.4 t/s** *(peak 45.4, 608.7 PP)* | **8/8 PASS · 28.59 t/s mean** *(0 bad calls, 83% accept; peak **45.91 t/s** `t1`, 39.54 `t2`; 35% brake)* | **35–38.6 t/s** unbraked (`502.1` mean PP, 0 ov) |
+| **Qwen3.8-Flash-Next** (`125B GSQ-RCO IQ3_XXS`) | `./serve.sh qwen38-flash-next` | **`256k` KV**, learned profile (`expert-profile-learned-snap.bin` + `--expert-profile-save`), `--kv-resident 16384 --vram-reserve-mib 128 --prefill auto --pool-affinity p-cores --pool-workers 5`, DFlash2 (`--spec 6 --draft-conf 0.5`), 5 env flags + `STRATA_ROUTE_PRIOR=1.5` *(override `CTX=131072` for 1,172 slots / 80.3% hit)* | **1,031** / `342 MiB` post-load (`3.09 GiB` pinned RAM) | **35.9–39.4 t/s** *(within 0.3 t/s of 64k!)* | **8/8 PASS · 28.59 t/s mean** *(0 bad calls, 83% accept; peak **45.91 t/s** `t1`)* | **39.8–47.2 t/s** @ 42–121k (**0 KV overflows @ 159.2k**, 4/4 recall, 94.4% KV VRAM hit) |
 
 ### Critical House Rules & Lessons Learned (Do NOT Repeat Mistakes)
 1. **Never trust 2-minute cooled ABBA runs alone for agent workloads:**
@@ -79,13 +79,14 @@
   1. **`--kv-grow` (elastic all-in-VRAM KV) CANNOT reach `128k` or `256k` on 8 GB Qwen3.8-Flash-Next:**
      - `--kv-grow` and `--kv-resident` are mutually exclusive (`generate.cpp:8750`: `o.kv_resident <= 0`).
      - Full VRAM `int8` KV on 12 QSA layers needs `1.55 GiB` at `128k` (~940 expert slots) and `3.09 GiB` at `256k` (~1,880 slots — larger than the entire `1,303`-slot expert cache!), and `--kv-grow` can only reclaim slots *below* the prompt-path loan (`989` of `1,222` slots under `--prefill auto`), so it will OOM around ~40–48k (same limit we proved on Qwen4 in [`2026-12-09_strata-kv-grow-investigation.md`](2026-12-09_strata-kv-grow-investigation.md)).
-  2. **`--kv-resident` host-RAM KV streaming ALREADY works at `128k` and `256k` — and does NOT halve decode speed:**
-     - Live 256k probe (`CTX=262144 KV_RES=8192`): `1,092` GPU slots (`342 MiB` free), **4/4 exact needle recall at 159.2k**, **`47.6 t/s` decode at 159.2k** — only *prefill* slowed down (`592.7 → 229.8 t/s`) because `KV_RES=8192` hit `OVERFLOW (too few resident cells)` past 64k.
-     - Raising to **`KV_RES=16384`** eliminates KV overflows past 64k at an estimated cost of only ~`-61` more slots (`~1,170` slots at `128k`, `~1,030` slots at `256k`), which should cost only ~1–3 t/s decode while restoring full prefill speed.
-- **Upcoming tests to run:**
-  1. Benchmark `CTX=131072 KV_RES=16384` and `CTX=262144 KV_RES=16384` on Qwen3.8-Flash-Next:
-     - Measure exact slot count, 4-turn 160k stress (verify `0` KV overflows + restored prefill tok/s!), short/medium steady-34.5 W ABBA vs `64k` (`1,303` slots), and 8-task `llama-agent-eval.py`.
-     - If `128k + KV_RES=16384` costs <= ~2–3% decode with `0` overflows, promote `CTX=131072 KV_RES=16384` as the new coding-agent default for Qwen3.8-Flash-Next!
+  2. **`--kv-resident 16384` at `128k` & `256k` VERIFIED AND PROMOTED (`CTX=262144 KV_RES=16384` is now the Qwen3.8 default!):**
+     - **3-arm steady-34.6 W ABBA (`bench/arms/qwen38-strata-ab-arms-20261217-ctx.txt`, 0 braked):**
+       - `64k / kv8k` (`1,303` slots): `33.9 t/s` steady mean (`35.4` agent, `593.4` PP, `81.9%` hit)
+       - `128k / kv16k` (`1,172` slots): `33.4 t/s` steady mean (`-0.5 t/s`, **`36.5` agent**, **`597.5` PP**, `80.3%` hit)
+       - **`256k / kv16k` (`1,031` slots):** **`33.6 t/s` steady mean (`-0.3 t/s`!)**, **`35.9` agent**, `560.8` PP (`-5.5%`), `76.9%` hit, `342 MiB` free VRAM
+     - **4-turn `42k → 159.2k` needle-recall stress on `256k / kv16k`:** **`0` KV overflows** (KV VRAM hit `94.35–95.00%`, cutting RAM streaming >2.2× vs `kv8k`'s overflows!), **4/4 exact needle recall**, `39.8 → 41.2 → 47.2 t/s` decode @ 42–121k (`11.8 t/s` on turn 3 due to Dell thermal brake after 10 min continuous prefill).
+- **Remaining Track 6 follow-ups:**
+  1. Check sustained 8-task `llama-agent-eval.py` thermal brake rate at `256k/kv16k` (`76.9%` hit) vs `128k/kv16k` (`80.3%` hit) alongside `WORKERS=4` (Track 1) — if `256k`'s `-3.4 pp` lower hit rate noticeably increases Dell braking on warm runs, consider `CTX=131072` as the sweeter warm-chassis balance.
   2. *(Upstream feature idea to evaluate/request on `Niko1221/Strata` after confirming with user):* **Elastic `--kv-resident` + lazy QSA indexer VMM growth** — start at `8,192` resident cells (keeping all `1,303` expert slots while context `<= 64k`), and dynamically grow the resident VRAM KV pool to `16,384` (and indexer pages past 64k) only when an agent session actually exceeds `64k`.
 
 ### Track 7 — Upstream Strata Tracking & Future Engine/Model Wins

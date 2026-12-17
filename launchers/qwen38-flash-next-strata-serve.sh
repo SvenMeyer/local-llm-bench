@@ -2,13 +2,13 @@
 # Qwen3.8-Flash-Next (125B) on Strata (native sm_89 + AVX-VNNI flash_next build from v0.2.32 / 5b5df5c20, engine 0.1.81).
 # Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-17):
 #   ISTA-DASLab GSQ-RCO IQ3_XXS + learned expert profile (+ --expert-profile-save) + DFlash2 (--spec 6 --draft-conf 0.5)
-#   + --kv-resident 8192 --vram-reserve-mib 128 --pool-affinity p-cores --pool-workers 5 + winning 0-ULP env flags:
-#     1,303 VRAM expert slots (+81 vs Dec 16's 1,222; +66.8% vs 0.1.67's 781; 342 MiB post-load / 308+ MiB post-graph free),
-#     84.0% expert hit rate (+2.8 pp), 33.6 t/s median decode (+3.4%), 608.7 t/s 5.3k agent prefill (+3.8%),
-#     63k stress +4.1% PP (502.1 vs 482.3 t/s, 0 KV overflows), 8/8 agent suite (0 bad calls, 83% DFlash2 accept, peak 45.91 t/s).
+#   + 256k int8 KV (--kv-resident 16384 --vram-reserve-mib 128 --pool-affinity p-cores --pool-workers 5) + winning 0-ULP env flags:
+#     1,031 VRAM expert slots (342 MiB post-load free, 3.09 GiB pinned RAM), 33.6 t/s steady mean / 35.9 t/s 5.3k agent
+#     (within 0.3 t/s of 64k's 33.9 t/s!), 0 KV overflows through 159.2k (4/4 exact needle recall, 94.4-95.0% KV VRAM hit,
+#     39.8-47.2 t/s decode @ 42-121k). Override CTX=131072 (1,172 slots, 80.3% hit, 597.5 PP) or CTX=65536 KV_RES=8192 (1,303 slots).
 # Starts the OpenAI-compatible server on :8099 and leaves it running.   Usage: ./qwen38-flash-next-strata-serve.sh [stop]
 # Optional env overrides:
-#   PORT=8099   CTX=65536   KV_RES=8192   SPEC=6   DRAFT_CONF=0.5   WORKERS=5   EXTRA="<engine flags>"
+#   PORT=8099   CTX=262144   KV_RES=16384   SPEC=6   DRAFT_CONF=0.5   WORKERS=5   EXTRA="<engine flags>"
 #   EXE=<engine bin>   SRV=<server dir>   TPY=<python>   PACK=<pack dir>   MODEL_DIR=<gguf dir>
 #   MODEL_NAME=<served id>   ENGINE_ENV="K=V ..."   LOG=<server log>
 set -uo pipefail
@@ -39,8 +39,8 @@ PROF_SAVE=${PROF_SAVE:-$PACK/expert-profile-learned.bin}
 DF2=${DF2:-$HF/dflash2}
 MODEL_NAME=${MODEL_NAME:-qwen3.8-flash-next-iq3_xxs}
 
-CTX=${CTX:-65536}
-KV_RES=${KV_RES:-8192}
+CTX=${CTX:-262144}
+KV_RES=${KV_RES:-16384}
 PREFILL=${PREFILL:-auto}
 SPEC=${SPEC:-6}
 DRAFT_CONF=${DRAFT_CONF:-0.5}
