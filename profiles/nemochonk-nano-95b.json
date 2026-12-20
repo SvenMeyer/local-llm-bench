@@ -4,18 +4,25 @@
   "launcher": "launchers/nemochonk-nano-95b-strata-serve.sh",
   "launcher_env": {
     "STRATA_NC_CPU_SIGNAL": "1",
+    "STRATA_NC_GPU_MXFP4_SPARSE_W2": "1",
+    "STRATA_NC_MTP_VRAM_MIB": "0",
+    "STRATA_NC_DMTP5_ADAPTER": "1",
+    "STRATA_NC_MTP_SHORT_VOCAB": "65536",
     "STRATA_PCIE_COLD_PREFILL": "1",
+    "MTP": "1",
+    "MTP_DEPTH": "3",
+    "MTP_ADAPTIVE": "1",
     "CTX": "131072",
     "KV_INIT": "4096",
     "VRAM_RESERVE": "0.35",
     "CHUNK": "1024",
-    "THREADS": "14",
+    "THREADS": "10",
     "CUDA_GRAPH": "1",
     "LOOKUP": "3",
     "LOOKUP_MAX_T": "5"
   },
   "port": 8099,
   "served_model_name": "nemochonk-nano-95b-udq4kxl",
-  "measured": "2026-12-20 Track A: Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (53.38 GB, lossless native MXFP4 experts + Q8_0 dense skeleton) on Strata-track-a (PR #10138 5f988b2 + fused AVX-VNNI 85.6%-sparse w2_col, GPU in-place Q8_0 ReLU2-sparse w2, non-uniform eprof VRAM budgets, SuffixDrafter ShadowCodec, GPU top_k histogram + step_mtp_impl GPU sampling fix, auto PCIe x8 cold-prefill, SIGTERM eprof save; 0 ISA guard violations) with STRATA_NC_CPU_SIGNAL=1 + 131k elastic q8_0 KV (--elastic 1 --kv-init 4096 --vram-reserve-gb 0.35 --chunk 1024 --cpu-threads 14 --cuda-graph 1 --lookup 3 --lookup-max-t 5 --temp 1.0 --top-p 1.0 --min-p 0.005 --top-k 0) + learned coding eprof: 532-616 GPU expert slots (~309 MiB min free VRAM), 36.4-36.8 t/s pure T=1 decode (+15.3-24.4%), 37.7 t/s greedy / 36.7 t/s PatchEval-sampled / 33.9 t/s top_k=20 code (+17.8-60.7%), 80.0 t/s greedy (+37.6%, exact SHA-256) & 73.9 t/s sampled (+111.5%) verbatim code edits, 40.5 t/s line-numbered edits (+15.7%), 27.54 t/s 4-task llama-agent-eval (4/4 PASS, 0 bad calls, 2.09x vs stock 04693a0, 345.8 t/s 11.2k prefill). Baseline PatchEval: 9/10 cooled on t0..t9 (5/6 discriminators). Reports: docs/2026-12-20_track-a_nemochonk-optimizations.md & docs/2026-12-20_benchmark_nemochonk-nano-95b.md",
+  "measured": "2026-12-20 Track A Round 2: Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (53.38 GB, lossless MXFP4 experts + Q8_0 dense skeleton) + DMTP5.strata (1.08 GB 1-layer lossless MTP head) on Strata-track-a (5f988b2 + CPU fused 85.6%-sparse MXFP4 w2_col + GPU VRAM 85.6%-sparse MXFP4 w2_col + ~240 MiB VRAM scratch recovery & OPT_BUDGET remainder slots + GGUF/DMTP5 mixed-pool & stale-bucket fixes + PCIe ASPM retry + draft timings telemetry; 0 ISA violations, nc_unit_test ALL PASS) with 131k elastic q8_0 KV, 529/14848 VRAM slots (~225 MiB min free), MTP_VRAM=0, SHORT_VOCAB=65536, --lookup 3, thr=10: 44.88 t/s CODE_NEW (+51.3% vs vanilla), 34.45 t/s PROSE (+25.0%), 70.13 t/s verbatim CODE_EDIT (+135.8%, exact SHA), 38.84 t/s PatchEval-sampled, 23.36 t/s 4.5k sustained thinking (~2.0x vs pre-Round-2), 8/8 PASS llama-agent-eval (0 bad calls, 3.09x wall speedup, 42.2% live draft acc), 4/4 PASS PatchEval on pi v1.10.0 (145/145 clean tool calls, 0 errors, 29.3-34.0 t/s on click tasks, peak 50.3 t/s, 20.1 t/s on 23k-tok pypdf-3982; cumulative 10/11 on t0..t10), teacher-forced KL 0.0012 vs pure-FP32 (0/291 high-conf flips). Report: docs/2026-12-20_track-a-round2_nemochonk-dmtp5-sparse-gpu.md",
   "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
 }
