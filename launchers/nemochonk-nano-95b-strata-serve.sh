@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# NemoChonk-Nano-95B-A7B (Mistral 5 Nano, UD-Q4_K_XL native MXFP4) on strata-nemochonk (PR #10138, commit 04693a0, native sm_89).
+# NemoChonk-Nano-95B-A7B (Mistral 5 Nano, UD-Q4_K_XL native MXFP4) on strata-nemochonk (Track A opt on PR #10138 5f988b2, native sm_89 + AVX-VNNI).
 # Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-20):
-#   STRATA_PCIE_COLD_PREFILL=1 (+ automatic 44.62 GiB STRATA_NC_PIN_COLD) + --ctx 131072 --kv q8_0 --elastic 1 --kv-init 4096
-#   + --vram-reserve-gb 0.35 --chunk 1024 --cpu-threads 14 --cuda-graph 1 --lookup 3 --lookup-max-t 5
-#   + GPU Gumbel-Max sampling (--temp 1.0 --top-p 1.0 --min-p 0.005 --top-k 0) + learned coding eprof:
-#     532-616 VRAM expert slots (~311 MiB min free VRAM under Podman), 30.3-31.6 t/s cooled decode (56.8-58.1 t/s verbatim code edit
-#     via lossless --lookup 3), 355-404 t/s PP through 121.6k (4/4 exact needle recall), 8/8 agent suite (0 bad calls),
-#     and 9/10+ cooled PatchEval (5/6 discriminator tasks incl. narwhals-3864).
+#   Track A build (fused single-phase AVX-VNNI + 85.6%-sparse w2_col, in-place GPU Q8_0 ReLU2-sparse w2, non-uniform eprof VRAM budgets,
+#   SuffixDrafter ShadowCodec wiring, GPU top_k histogram + step_mtp_impl GPU sampling fix, auto PCIe x8 cold-prefill, SIGTERM eprof save)
+#   + STRATA_NC_CPU_SIGNAL=1 + --ctx 131072 --kv q8_0 --elastic 1 --kv-init 4096 --vram-reserve-gb 0.35 --chunk 1024
+#   --cpu-threads 14 --cuda-graph 1 --lookup 3 --lookup-max-t 5 --temp 1.0 --top-p 1.0 --min-p 0.005 --top-k 0 + learned coding eprof:
+#     532-616 VRAM expert slots (~309 MiB min free VRAM), 36.4-36.8 t/s pure T=1 decode, 37.7 t/s greedy / 36.7 t/s PatchEval-sampled
+#     / 33.9 t/s top_k=20 code decode, 80.0 t/s greedy / 73.9 t/s sampled verbatim code edits (--lookup 3), 40.5 t/s line-numbered edits,
+#     27.5 t/s 4-task agentic tool-calling eval (4/4 PASS, 0 bad calls, 2.09x vs stock 04693a0, 345.8 t/s 11.2k prefill).
 # Starts the OpenAI-compatible HTTP+SSE server on :8099 and leaves it running.
 # Usage: ./nemochonk-nano-95b-strata-serve.sh [stop]
 # Optional env overrides:
-#   PORT=8099  HOST=127.0.0.1  CTX=131072  KV_INIT=4096  VRAM_RESERVE=0.35  CHUNK=1024  THREADS=14
-#   LOOKUP=3  LOOKUP_MAX_T=5  CUDA_GRAPH=1  MODEL_NAME=nemochonk-nano-95b-udq4kxl
+#   PORT=8099  HOST=127.0.0.1  CTX=131072  KV_INIT=4096  VRAM_RESERVE=0.35  CHUNK=1024  THREADS=14 (or 8 for cooler marathon runs)
+#   LOOKUP=3  LOOKUP_MAX_T=5  CUDA_GRAPH=1  STRATA_NC_CPU_SIGNAL=1  MODEL_NAME=nemochonk-nano-95b-udq4kxl
 #   EXE=<binary>  MODEL=<shard-1.gguf>  EPROF=<profile.bin>  EXTRA="<extra flags>"  LOG=<log>
 set -uo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -21,7 +22,10 @@ mkdir -p "$ROOT/runs"
 
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
-EXE=${EXE:-$ENGINES/Strata-nemochonk/build-nemochonk/strata-nemochonk}
+EXE=${EXE:-$ENGINES/Strata-track-a/build/strata-nemochonk}
+if [[ ! -x "$EXE" ]]; then
+  EXE=$ENGINES/Strata-nemochonk/build-nemochonk/strata-nemochonk
+fi
 if [[ ! -x "$EXE" ]]; then
   EXE=$ENGINES/Strata-0.2.35/build-nemochonk/strata-nemochonk
 fi
@@ -80,6 +84,7 @@ args=(
 )
 [[ -n "$EXTRA" ]] && read -r -a _extra <<< "$EXTRA" && args+=("${_extra[@]}")
 
+STRATA_NC_CPU_SIGNAL=${STRATA_NC_CPU_SIGNAL:-1} \
 STRATA_PCIE_COLD_PREFILL=${STRATA_PCIE_COLD_PREFILL:-1} \
   "$EXE" "${args[@]}" > "$LOG" 2>&1 < /dev/null &
 SPID=$!

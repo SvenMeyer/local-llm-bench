@@ -3,6 +3,7 @@
   "engine": "strata-nemochonk",
   "launcher": "launchers/nemochonk-nano-95b-strata-serve.sh",
   "launcher_env": {
+    "STRATA_NC_CPU_SIGNAL": "1",
     "STRATA_PCIE_COLD_PREFILL": "1",
     "CTX": "131072",
     "KV_INIT": "4096",
@@ -15,6 +16,6 @@
   },
   "port": 8099,
   "served_model_name": "nemochonk-nano-95b-udq4kxl",
-  "measured": "2026-12-20: Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (53.38 GB, 100% lossless native MXFP4 experts + Q8_0 dense skeleton) on strata-nemochonk PR #10138 (commit 04693a0, native sm_89 + AVX2, 0 PTX spills) with STRATA_PCIE_COLD_PREFILL=1 (+ automatic 44.62 GiB STRATA_NC_PIN_COLD) + 131k elastic q8_0 KV (--elastic 1 --kv-init 4096 --vram-reserve-gb 0.35 --chunk 1024 --cpu-threads 14 --cuda-graph 1 --lookup 3 --lookup-max-t 5 --temp 1.0 --top-p 1.0 --min-p 0.005 --top-k 0) + learned coding eprof: 532-616 GPU expert slots (297-315 MiB min free VRAM under Podman), 30.3-31.6 t/s cooled decode (56.8-58.1 t/s lossless verbatim code edits via --lookup 3, SHA-256 bit-identical), 355-404 t/s PP flat through 121.6k (4/4 exact needle recall, 27.2 t/s decode @ 121.6k, 0 OOMs), 8/8 agent suite (0 bad tool calls), 9/10 cooled PatchEval on t0..t9 (90.0%, 5/6 discriminator tasks incl. narwhals-3864, 9/11 incl. t14 typeguard-499, 0 timeouts/loops/errors, 17.2-30.0 t/s sustained). Replaces Qwen3.8-Flash-Next as #1 heavy local coding model. Report: docs/2026-12-20_benchmark_nemochonk-nano-95b.md & reports/2026-12-20_nemochonk-nano-95b-report.html",
+  "measured": "2026-12-20 Track A: Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (53.38 GB, lossless native MXFP4 experts + Q8_0 dense skeleton) on Strata-track-a (PR #10138 5f988b2 + fused AVX-VNNI 85.6%-sparse w2_col, GPU in-place Q8_0 ReLU2-sparse w2, non-uniform eprof VRAM budgets, SuffixDrafter ShadowCodec, GPU top_k histogram + step_mtp_impl GPU sampling fix, auto PCIe x8 cold-prefill, SIGTERM eprof save; 0 ISA guard violations) with STRATA_NC_CPU_SIGNAL=1 + 131k elastic q8_0 KV (--elastic 1 --kv-init 4096 --vram-reserve-gb 0.35 --chunk 1024 --cpu-threads 14 --cuda-graph 1 --lookup 3 --lookup-max-t 5 --temp 1.0 --top-p 1.0 --min-p 0.005 --top-k 0) + learned coding eprof: 532-616 GPU expert slots (~309 MiB min free VRAM), 36.4-36.8 t/s pure T=1 decode (+15.3-24.4%), 37.7 t/s greedy / 36.7 t/s PatchEval-sampled / 33.9 t/s top_k=20 code (+17.8-60.7%), 80.0 t/s greedy (+37.6%, exact SHA-256) & 73.9 t/s sampled (+111.5%) verbatim code edits, 40.5 t/s line-numbered edits (+15.7%), 27.54 t/s 4-task llama-agent-eval (4/4 PASS, 0 bad calls, 2.09x vs stock 04693a0, 345.8 t/s 11.2k prefill). Baseline PatchEval: 9/10 cooled on t0..t9 (5/6 discriminators). Reports: docs/2026-12-20_track-a_nemochonk-optimizations.md & docs/2026-12-20_benchmark_nemochonk-nano-95b.md",
   "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
 }
