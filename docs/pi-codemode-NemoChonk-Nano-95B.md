@@ -64,3 +64,12 @@ Unlike Qwen4-35B-A3B, **NemoChonk-Nano-95B** (`UD-Q4_K_XL` + `NemoChonk-Nano-95B
 ## Recommendation
 
 NemoChonk-Nano-95B is fully capable of running `pi` v1.10.0 `codemode` (especially useful when connecting MCP servers with `codemode` exposure, or if you want `codemode.mode: "only"`). For regular local coding without MCP, standard tools (`baseline` or `codemode:on`) remain slightly faster on prefill/context because NemoChonk already batches direct tool calls and does not spontaneously filter large reads inside QuickJS.
+
+---
+
+## Follow-Up (2026-12-21): Guided `codemode:only` + Full 20/20 PatchEval (`17/20 PASS`)
+
+Adding a compact ~150-token JS filtering guidance section (`~/.pi/agent/extensions/codemode-guidance.ts`) flipped `codemode:only` to the leanest context arm across our 3-task suite (`-39.4%` uncached input), cut real-repo status context by `-75.5%` (`51k → 12.5k`, turning a 360 s timeout into a `131.3 s` pass), and scored **`17/20` (`85.0%`) PASS** across the full cooled 20-task PatchEval benchmark (`485/510` = `95.1%` clean scripts, `-26.7%` uncached input on 12 paired tasks, `-49.2%` peak ctx & `1.81×` faster on `pypdf-3982`). See the full follow-up reports:
+- Markdown: [`docs/2026-12-21_patcheval-pi-codemode_nemochonk-nano-95b.md`](2026-12-21_patcheval-pi-codemode_nemochonk-nano-95b.md)
+- Interactive HTML: [`reports/2026-12-21_patcheval-pi-codemode-report.html`](../reports/2026-12-21_patcheval-pi-codemode-report.html)
+

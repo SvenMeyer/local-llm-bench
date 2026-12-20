@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NemoChonk-Nano-95B + Pi v1.10.0 Codemode: Full 20/20 PatchEval Report (2026-12-21)</title>
+<style>
+:root{
+  --page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+  --grid:#e1e0d9;--axis:#c3c2b7;--line:rgba(11,11,11,.10);
+  --nemo:#0ea5a4;--nemo2:#0f766e;--v0235:#d97706;--qwen4:#14b789;--qwen38:#2a78d6;
+  --deepseek:#eb6834;--claude:#7a5af5;--df2:#dc2626;
+  --pass:#0ca30c;--fail:#d03b3b;--timeout:#ca8a04;
+  --badge-pass:rgba(12,163,12,.14);--badge-fail:rgba(208,59,59,.14);--badge-warn:rgba(234,179,8,.20);
+  --hl:rgba(14,165,164,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+    --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+    --nemo:#2dd4bf;--nemo2:#14b8a6;--v0235:#f59e0b;--qwen4:#34d399;--qwen38:#60a5fa;
+    --deepseek:#fb923c;--claude:#a78bfa;--df2:#f87171;
+    --pass:#22c55e;--fail:#ef4444;--timeout:#facc15;
+    --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.22);
+    --hl:rgba(45,212,191,.10);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+  --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+  --nemo:#2dd4bf;--nemo2:#14b8a6;--v0235:#f59e0b;--qwen4:#34d399;--qwen38:#60a5fa;
+  --deepseek:#fb923c;--claude:#a78bfa;--df2:#f87171;
+  --pass:#22c55e;--fail:#ef4444;--timeout:#facc15;
+  --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.22);
+  --hl:rgba(45,212,191,.10);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1220px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px;letter-spacing:-0.015em}
+h2{font-size:20px;margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 6px;color:var(--ink)}
+p{margin:6px 0 10px}
+.sub{color:var(--ink2);font-size:14px}
+.verdict{background:var(--hl);border:1px solid var(--nemo);border-left:4px solid var(--nemo);border-radius:12px;padding:14px 18px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:14px 0}
+.tile .lab{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.tile .val{font-size:27px;font-weight:700;margin:2px 0;color:var(--ink)}
+.tile .val.accent{color:var(--nemo)}
+.tile .note{color:var(--ink2);font-size:12.5px;line-height:1.35}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink2);margin:4px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+svg{width:100%;height:auto;display:block;font-family:inherit}
+.gridline{stroke:var(--grid);stroke-width:1}
+.tick{fill:var(--muted);font-size:11px}
+.dlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+.rowlab{fill:var(--ink);font-size:12px}
+[data-tip]{cursor:pointer;transition:opacity .12s}
+[data-tip]:hover{opacity:.82}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:7px 10px;border-radius:7px;max-width:360px;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:middle;padding:7px 9px;border-bottom:1px solid var(--line)}
+thead th{color:var(--ink2);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.win{background:var(--hl)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.p-pass{background:var(--badge-pass);color:var(--pass)}
+.p-fail{background:var(--badge-fail);color:var(--fail)}
+.p-warn{background:var(--badge-warn);color:var(--timeout)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grid);padding:1px 5px;border-radius:4px}
+ul{margin:6px 0 10px 20px;padding:0}
+li{margin:4px 0}
+button.theme{float:right;background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+button.theme:hover{color:var(--ink);border-color:var(--axis)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.toc a{font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.toc a:hover{color:var(--ink);border-color:var(--nemo)}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+  <button class="theme" id="themeBtn" type="button">Toggle theme</button>
+  <h1>NemoChonk-Nano-95B + Pi CLI v1.10.0 <code>codemode:only</code></h1>
+  <p class="sub">Guided Codemode Suite, Real-Repo Bloat Investigation &amp; Full Cooled 20/20 PatchEval Report &middot; Dell XPS 15 9530 (RTX 4070 Laptop 8 GB + <code>gpu_unlock</code>) &middot; 2026-12-21</p>
+
+  <nav class="toc">
+    <a href="#leaderboard">PatchEval Leaderboard</a>
+    <a href="#paired">12-Task Paired A/B</a>
+    <a href="#all20">Full 20/20 Table &amp; Thermals</a>
+    <a href="#repo-prompt">Real-Repo Context Cut (-75.5%)</a>
+    <a href="#suite">Controlled 3-Task Suite</a>
+    <a href="#takeaways">Takeaways</a>
+  </nav>
+
+  <div class="verdict">
+    <strong>Bottom line:</strong> Unlike Qwen4-35B-A3B, <strong>NemoChonk-Nano-95B thrives in Pi v1.10.0 <code>codemode:only</code> + compact JS filtering guidance</strong>. On the full cooled 20-task PatchEval suite inside rootless Podman, it scored <strong>17/20 (85.0%)</strong> &mdash; tying the best local run (Qwen4-35B Strata 17/20), hosted Qwen4-35B (17/20), and hosted DeepSeek V4.1 Flash (17/20), trailing only hosted Claude Opus 5.5 (18/20). Across 12 tasks paired against direct-tool baseline, uncached input dropped <strong>-26.7%</strong>, max peak context fell <strong>-30.5%</strong> (<code>103.2k &rarr; 71.7k</code>), and <code>pypdf-3982</code> ran <strong>1.81&times; faster</strong> with <strong>-49.2%</strong> peak context. Its only timeout (<code>narwhals-3864</code>) burned <code>771 s</code> (12.9 min) in Dell&rsquo;s <code>400 MHz</code> thermal brake.
+  </div>
+
+  <div class="tiles">
+    <div class="card tile">
+      <div class="lab">Full PatchEval Score</div>
+      <div class="val accent">17 / 20</div>
+      <div class="note">85.0% PASS &middot; ties hosted DeepSeek V4.1 Flash &amp; Qwen4-35B; 0 contamination, 0 harness errs</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Codemode Script Reliability</div>
+      <div class="val">485 / 510</div>
+      <div class="note">95.1% OK across 20 repos &middot; 1,031 nested calls (2.02/script) &middot; 96.3% KV cache hit</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">12-Task Context Savings</div>
+      <div class="val accent">-26.7%</div>
+      <div class="note">Uncached input vs direct tools &middot; avg peak ctx -15.7% &middot; max peak -30.5% (103k &rarr; 72k)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Active Wall &amp; Thermal Brake</div>
+      <div class="val">5.74 h</div>
+      <div class="note">Avg 17.2 min/task &middot; 17.19 tok/s weighted &middot; <strong>33.5% (1.93 h)</strong> lost to 400 MHz EC brake</div>
+    </div>
+  </div>
+
+  <h2 id="leaderboard">1. PatchEval Leaderboard (20 Tasks, <code>pilot-20-local1</code>)</h2>
+  <div class="card">
+    <svg viewBox="0 0 820 260" role="img" aria-label="PatchEval 20-task leaderboard">
+<line class="gridline" x1="295.0" y1="12" x2="295.0" y2="232"/>
+<text class="tick" x="295.0" y="248" text-anchor="middle">0/20</text>
+<line class="gridline" x1="411.2" y1="12" x2="411.2" y2="232"/>
+<text class="tick" x="411.2" y="248" text-anchor="middle">5/20</text>
+<line class="gridline" x1="527.5" y1="12" x2="527.5" y2="232"/>
+<text class="tick" x="527.5" y="248" text-anchor="middle">10/20</text>
+<line class="gridline" x1="643.8" y1="12" x2="643.8" y2="232"/>
+<text class="tick" x="643.8" y="248" text-anchor="middle">15/20</text>
+<line class="gridline" x1="760.0" y1="12" x2="760.0" y2="232"/>
+<text class="tick" x="760.0" y="248" text-anchor="middle">20/20</text>
+<text class="rowlab" x="285" y="37" text-anchor="end">Claude Opus 5.5 (hosted)</text>
+<rect x="295" y="22" width="418.5" height="21" rx="5" fill="var(--claude)" data-tip="Hosted Anthropic — missed narwhals-3864, pygments-2816"/>
+<text class="dlab" x="720.5" y="37">18/20 (90%)</text>
+<text class="rowlab" x="285" y="68" text-anchor="end" font-weight="700">NemoChonk-95B codemode:only (local 8 GB)</text>
+<rect x="295" y="53" width="395.2" height="21" rx="5" fill="var(--nemo)" data-tip="Local RTX 4070 8 GB, pi v1.10.0 codemode:only + guidance — missed narwhals-3864 (timeout w/ 771s brake), typeguard-499, pygments-2816"/>
+<text class="dlab" x="697.2" y="68">17/20 (85%)</text>
+<text class="rowlab" x="285" y="99" text-anchor="end">Qwen4-35B UD-Q4_K_XL Strata (local 8 GB)</text>
+<rect x="295" y="84" width="395.2" height="21" rx="5" fill="var(--qwen4)" data-tip="Local RTX 4070 8 GB, direct tools — missed narwhals-3864, typeguard-499, pygments-2816"/>
+<text class="dlab" x="697.2" y="99">17/20 (85%)</text>
+<text class="rowlab" x="285" y="130" text-anchor="end">Qwen4-35B full weights (hosted)</text>
+<rect x="295" y="115" width="395.2" height="21" rx="5" fill="var(--qwen4)" data-tip="Hosted Alibaba — missed sqlit-260, narwhals-3864, pygments-2816"/>
+<text class="dlab" x="697.2" y="130">17/20 (85%)</text>
+<text class="rowlab" x="285" y="161" text-anchor="end">DeepSeek V4.1 Flash (hosted)</text>
+<rect x="295" y="146" width="395.2" height="21" rx="5" fill="var(--deepseek)" data-tip="Hosted OpenRouter — missed sqlit-260, typeguard-499, pygments-2816"/>
+<text class="dlab" x="697.2" y="161">17/20 (85%)</text>
+<text class="rowlab" x="285" y="192" text-anchor="end">Qwen3.8 GSQ IQ3_S / IQ3_XXS (local 8 GB)</text>
+<rect x="295" y="177" width="348.8" height="21" rx="5" fill="var(--qwen38)" data-tip="Local RTX 4070 8 GB Strata — 15/20 (~9 h)"/>
+<text class="dlab" x="650.8" y="192">15/20 (75%)</text>
+<text class="rowlab" x="285" y="223" text-anchor="end">Qwen3.8 UD-IQ4_XS (local 8 GB)</text>
+<rect x="295" y="208" width="325.5" height="21" rx="5" fill="var(--qwen38)" data-tip="Local RTX 4070 8 GB Strata — 14/20"/>
+<text class="dlab" x="627.5" y="223">14/20 (70%)</text>
+</svg>
+  </div>
+
+  <h2 id="paired">2. Paired 12-Task A/B (<code>t0..t10, t14</code>): Direct Tools vs <code>codemode:only</code> + Guidance</h2>
+  <div class="card">
+    <div class="legend">
+      <span><span class="sw" style="background:var(--v0235)"></span>Baseline (direct <code>read/bash/edit/write</code>)</span>
+      <span><span class="sw" style="background:var(--nemo)"></span><code>codemode:only</code> + <code>codemode-guidance.ts</code></span>
+    </div>
+    <svg viewBox="0 0 840 450" role="img" aria-label="Paired 12-task peak context comparison">
+<line class="gridline" x1="148.0" y1="16" x2="148.0" y2="426"/>
+<text class="tick" x="148.0" y="442" text-anchor="middle">0k</text>
+<line class="gridline" x1="287.1" y1="16" x2="287.1" y2="426"/>
+<text class="tick" x="287.1" y="442" text-anchor="middle">25k</text>
+<line class="gridline" x1="426.2" y1="16" x2="426.2" y2="426"/>
+<text class="tick" x="426.2" y="442" text-anchor="middle">50k</text>
+<line class="gridline" x1="565.3" y1="16" x2="565.3" y2="426"/>
+<text class="tick" x="565.3" y="442" text-anchor="middle">75k</text>
+<line class="gridline" x1="704.4" y1="16" x2="704.4" y2="426"/>
+<text class="tick" x="704.4" y="442" text-anchor="middle">100k</text>
+<text class="rowlab" x="138" y="38" text-anchor="end">pypdf-3982</text>
+<rect x="148" y="22" width="574.3" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="pypdf-3982 Baseline (direct tools): 103,222 peak ctx (PASS)"/>
+<rect x="148" y="34" width="292.0" height="10" rx="3" fill="var(--nemo)" data-tip="pypdf-3982 codemode:only + guidance: 52,477 peak ctx (-49.2%, PASS)"/>
+<text class="dlab" x="729.3" y="38" style="fill:var(--pass)">-49.2%</text>
+<text class="rowlab" x="138" y="70" text-anchor="end">json-repair-205</text>
+<rect x="148" y="54" width="452.0" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="json-repair-205 Baseline (direct tools): 81,242 peak ctx (PASS)"/>
+<rect x="148" y="66" width="252.9" height="10" rx="3" fill="var(--nemo)" data-tip="json-repair-205 codemode:only + guidance: 45,450 peak ctx (-44.1%, PASS)"/>
+<text class="dlab" x="607.0" y="70" style="fill:var(--pass)">-44.1%</text>
+<text class="rowlab" x="138" y="102" text-anchor="end">narwhals-3864</text>
+<rect x="148" y="86" width="448.0" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="narwhals-3864 Baseline (direct tools): 80,515 peak ctx (PASS)"/>
+<rect x="148" y="98" width="398.9" height="10" rx="3" fill="var(--nemo)" data-tip="narwhals-3864 codemode:only + guidance: 71,705 peak ctx (-10.9%, TIMEOUT)"/>
+<text class="dlab" x="603.0" y="102" style="fill:var(--pass)">-10.9%</text>
+<text class="rowlab" x="138" y="134" text-anchor="end">sqlit-260</text>
+<rect x="148" y="118" width="408.8" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="sqlit-260 Baseline (direct tools): 73,479 peak ctx (FAIL)"/>
+<rect x="148" y="130" width="287.6" height="10" rx="3" fill="var(--nemo)" data-tip="sqlit-260 codemode:only + guidance: 51,684 peak ctx (-29.7%, PASS)"/>
+<text class="dlab" x="563.8" y="134" style="fill:var(--pass)">-29.7%</text>
+<text class="rowlab" x="138" y="166" text-anchor="end">json-repair-191</text>
+<rect x="148" y="150" width="373.1" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="json-repair-191 Baseline (direct tools): 67,057 peak ctx (PASS)"/>
+<rect x="148" y="162" width="289.6" height="10" rx="3" fill="var(--nemo)" data-tip="json-repair-191 codemode:only + guidance: 52,060 peak ctx (-22.4%, PASS)"/>
+<text class="dlab" x="528.1" y="166" style="fill:var(--pass)">-22.4%</text>
+<text class="rowlab" x="138" y="198" text-anchor="end">json-repair-207</text>
+<rect x="148" y="182" width="371.2" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="json-repair-207 Baseline (direct tools): 66,713 peak ctx (PASS)"/>
+<rect x="148" y="194" width="359.4" height="10" rx="3" fill="var(--nemo)" data-tip="json-repair-207 codemode:only + guidance: 64,601 peak ctx (-3.2%, PASS)"/>
+<text class="dlab" x="526.2" y="198" style="fill:var(--ink2)">-3.2%</text>
+<text class="rowlab" x="138" y="230" text-anchor="end">city2graph-121</text>
+<rect x="148" y="214" width="315.2" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="city2graph-121 Baseline (direct tools): 56,656 peak ctx (PASS)"/>
+<rect x="148" y="226" width="318.5" height="10" rx="3" fill="var(--nemo)" data-tip="city2graph-121 codemode:only + guidance: 57,250 peak ctx (+1.0%, PASS)"/>
+<text class="dlab" x="473.5" y="230" style="fill:var(--ink2)">+1.0%</text>
+<text class="rowlab" x="138" y="262" text-anchor="end">click-3572</text>
+<rect x="148" y="246" width="193.8" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="click-3572 Baseline (direct tools): 34,837 peak ctx (PASS)"/>
+<rect x="148" y="258" width="198.8" height="10" rx="3" fill="var(--nemo)" data-tip="click-3572 codemode:only + guidance: 35,731 peak ctx (+2.6%, PASS)"/>
+<text class="dlab" x="353.8" y="262" style="fill:var(--ink2)">+2.6%</text>
+<text class="rowlab" x="138" y="294" text-anchor="end">sqlit-246</text>
+<rect x="148" y="278" width="182.6" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="sqlit-246 Baseline (direct tools): 32,819 peak ctx (PASS)"/>
+<rect x="148" y="290" width="244.7" height="10" rx="3" fill="var(--nemo)" data-tip="sqlit-246 codemode:only + guidance: 43,981 peak ctx (+34.0%, PASS)"/>
+<text class="dlab" x="399.7" y="294" style="fill:var(--fail)">+34.0%</text>
+<text class="rowlab" x="138" y="326" text-anchor="end">typeguard-499</text>
+<rect x="148" y="310" width="172.1" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="typeguard-499 Baseline (direct tools): 30,938 peak ctx (FAIL)"/>
+<rect x="148" y="322" width="258.5" height="10" rx="3" fill="var(--nemo)" data-tip="typeguard-499 codemode:only + guidance: 46,468 peak ctx (+50.2%, FAIL)"/>
+<text class="dlab" x="413.5" y="326" style="fill:var(--fail)">+50.2%</text>
+<text class="rowlab" x="138" y="358" text-anchor="end">click-2790</text>
+<rect x="148" y="342" width="94.4" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="click-2790 Baseline (direct tools): 16,971 peak ctx (PASS)"/>
+<rect x="148" y="354" width="101.9" height="10" rx="3" fill="var(--nemo)" data-tip="click-2790 codemode:only + guidance: 18,316 peak ctx (+7.9%, PASS)"/>
+<text class="dlab" x="256.9" y="358" style="fill:var(--ink2)">+7.9%</text>
+<text class="rowlab" x="138" y="390" text-anchor="end">click-3360</text>
+<rect x="148" y="374" width="45.9" height="10" rx="3" fill="var(--v0235)" opacity="0.85" data-tip="click-3360 Baseline (direct tools): 8,249 peak ctx (PASS)"/>
+<rect x="148" y="386" width="57.0" height="10" rx="3" fill="var(--nemo)" data-tip="click-3360 codemode:only + guidance: 10,237 peak ctx (+24.1%, PASS)"/>
+<text class="dlab" x="212.0" y="390" style="fill:var(--fail)">+24.1%</text>
+</svg>
+  </div>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Outcome (Base &rarr; CM)</th>
+          <th class="num">Peak Context</th>
+          <th class="num">Gen Time</th>
+          <th class="num">Output Tokens</th>
+          <th class="num">Turns</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>sqlit-246</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">32,819 &rarr; 43,981 (<b>+34.0%</b>)</td><td class="num">633.7s &rarr; 1454.6s (+129.5%)</td><td class="num">11,833 &rarr; 22,289</td><td class="num">12 &rarr; 18</td></tr><tr class="win"><td><code>sqlit-260</code></td><td><span class="pill p-fail">FAIL</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">73,479 &rarr; 51,684 (<b>-29.7%</b>)</td><td class="num">500.6s &rarr; 591.0s (+18.0%)</td><td class="num">10,008 &rarr; 9,029</td><td class="num">20 &rarr; 16</td></tr><tr><td><code>narwhals-3864</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-warn">TIMEOUT</span></td><td class="num">80,515 &rarr; 71,705 (<b>-10.9%</b>)</td><td class="num">1418.0s &rarr; 1699.8s (+19.9%)</td><td class="num">26,332 &rarr; 27,739</td><td class="num">56 &rarr; 72</td></tr><tr><td><code>city2graph-121</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">56,656 &rarr; 57,250 (<b>+1.0%</b>)</td><td class="num">530.6s &rarr; 876.8s (+65.2%)</td><td class="num">11,120 &rarr; 16,038</td><td class="num">20 &rarr; 28</td></tr><tr><td><code>json-repair-207</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">66,713 &rarr; 64,601 (<b>-3.2%</b>)</td><td class="num">1044.8s &rarr; 1721.6s (+64.8%)</td><td class="num">18,278 &rarr; 27,711</td><td class="num">30 &rarr; 41</td></tr><tr class="win"><td><code>json-repair-191</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">67,057 &rarr; 52,060 (<b>-22.4%</b>)</td><td class="num">1449.7s &rarr; 1722.6s (+18.8%)</td><td class="num">25,159 &rarr; 28,567</td><td class="num">28 &rarr; 17</td></tr><tr class="win"><td><code>json-repair-205</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">81,242 &rarr; 45,450 (<b>-44.1%</b>)</td><td class="num">1150.5s &rarr; 844.7s (-26.6%)</td><td class="num">21,382 &rarr; 15,549</td><td class="num">29 &rarr; 24</td></tr><tr><td><code>click-3572</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">34,837 &rarr; 35,731 (<b>+2.6%</b>)</td><td class="num">339.1s &rarr; 557.3s (+64.3%)</td><td class="num">4,881 &rarr; 9,479</td><td class="num">12 &rarr; 20</td></tr><tr><td><code>click-3360</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">8,249 &rarr; 10,237 (<b>+24.1%</b>)</td><td class="num">89.3s &rarr; 110.0s (+23.2%)</td><td class="num">1,770 &rarr; 2,648</td><td class="num">8 &rarr; 8</td></tr><tr><td><code>click-2790</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">16,971 &rarr; 18,316 (<b>+7.9%</b>)</td><td class="num">205.0s &rarr; 265.8s (+29.6%)</td><td class="num">4,067 &rarr; 5,674</td><td class="num">12 &rarr; 14</td></tr><tr class="win"><td><code>pypdf-3982</code></td><td><span class="pill p-pass">PASS</span> &rarr; <span class="pill p-pass">PASS</span></td><td class="num">103,222 &rarr; 52,477 (<b>-49.2%</b>)</td><td class="num">1493.5s &rarr; 823.7s (-44.8%)</td><td class="num">20,788 &rarr; 13,329</td><td class="num">35 &rarr; 32</td></tr><tr><td><code>typeguard-499</code></td><td><span class="pill p-fail">FAIL</span> &rarr; <span class="pill p-fail">FAIL</span></td><td class="num">30,938 &rarr; 46,468 (<b>+50.2%</b>)</td><td class="num">274.7s &rarr; 1034.0s (+276.4%)</td><td class="num">6,636 &rarr; 17,811</td><td class="num">16 &rarr; 32</td></tr>
+        <tr class="win">
+          <td><strong>12-Task Totals</strong></td>
+          <td><strong>10/12 &rarr; 10/12</strong></td>
+          <td class="num"><strong>Avg 54,392 &rarr; 45,830 (-15.7%)</strong></td>
+          <td class="num"><strong>9130s &rarr; 11702s (+28.2%)</strong></td>
+          <td class="num"><strong>162,254 &rarr; 195,863 (+20.7%)</strong></td>
+          <td class="num"><strong>278 &rarr; 322</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="all20">3. Full 20/20 PatchEval Breakdown &amp; Dell 400 MHz Brake Impact</h2>
+  <div class="card">
+    <div class="legend">
+      <span><span class="sw" style="background:var(--nemo)"></span>Unbraked active wall (PASS)</span>
+      <span><span class="sw" style="background:var(--timeout)"></span>Unbraked active wall (TIMEOUT)</span>
+      <span><span class="sw" style="background:var(--fail)"></span>Unbraked active wall (FAIL)</span>
+      <span><span class="sw" style="background:var(--df2)"></span>Dell EC 400 MHz CPU thermal brake (6,930 s = 33.5%)</span>
+    </div>
+    <svg viewBox="0 0 840 540" role="img" aria-label="20 PatchEval tasks active wall vs thermal brake">
+<line class="gridline" x1="165.0" y1="12" x2="165.0" y2="516"/>
+<text class="tick" x="165.0" y="532" text-anchor="middle">0s</text>
+<line class="gridline" x1="313.8" y1="12" x2="313.8" y2="516"/>
+<text class="tick" x="313.8" y="532" text-anchor="middle">500s</text>
+<line class="gridline" x1="462.5" y1="12" x2="462.5" y2="516"/>
+<text class="tick" x="462.5" y="532" text-anchor="middle">1000s</text>
+<line class="gridline" x1="611.2" y1="12" x2="611.2" y2="516"/>
+<text class="tick" x="611.2" y="532" text-anchor="middle">1500s</text>
+<line class="gridline" x1="760.0" y1="12" x2="760.0" y2="516"/>
+<text class="tick" x="760.0" y="532" text-anchor="middle">2000s</text>
+<text class="rowlab" x="157" y="29" text-anchor="end">t00 sqlit-246</text>
+<rect x="165" y="17" width="268.6" height="15" rx="3" fill="var(--nemo)" data-tip="t00 sqlit-246 (PASS): 1785s wall (903s unbraked + 882s 400 MHz brake), 17/17 cm, 43,981 peak ctx"/>
+<rect x="433.6" y="17" width="262.4" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t00 sqlit-246 (PASS): 1785s wall (903s unbraked + 882s 400 MHz brake), 17/17 cm, 43,981 peak ctx"/>
+<text class="dlab" x="701.9" y="29">29.7m</text>
+<text class="rowlab" x="157" y="53" text-anchor="end">t01 sqlit-260</text>
+<rect x="165" y="41" width="319.1" height="15" rx="3" fill="var(--nemo)" data-tip="t01 sqlit-260 (PASS): 1252s wall (1072s unbraked + 179s 400 MHz brake), 15/15 cm, 51,684 peak ctx"/>
+<rect x="484.1" y="41" width="53.3" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t01 sqlit-260 (PASS): 1252s wall (1072s unbraked + 179s 400 MHz brake), 15/15 cm, 51,684 peak ctx"/>
+<text class="dlab" x="543.3" y="53">20.9m</text>
+<text class="rowlab" x="157" y="77" text-anchor="end">t02 narwhals-3864</text>
+<rect x="165" y="65" width="350.5" height="15" rx="3" fill="var(--timeout)" data-tip="t02 narwhals-3864 (TIMEOUT): 1949s wall (1178s unbraked + 771s 400 MHz brake), 65/72 cm, 71,705 peak ctx"/>
+<rect x="515.5" y="65" width="229.4" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t02 narwhals-3864 (TIMEOUT): 1949s wall (1178s unbraked + 771s 400 MHz brake), 65/72 cm, 71,705 peak ctx"/>
+<text class="dlab" x="750.8" y="77">32.5m (TIMEOUT)</text>
+<text class="rowlab" x="157" y="101" text-anchor="end">t03 city2graph-121</text>
+<rect x="165" y="89" width="293.1" height="15" rx="3" fill="var(--nemo)" data-tip="t03 city2graph-121 (PASS): 1275s wall (985s unbraked + 290s 400 MHz brake), 25/27 cm, 57,250 peak ctx"/>
+<rect x="458.1" y="89" width="86.3" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t03 city2graph-121 (PASS): 1275s wall (985s unbraked + 290s 400 MHz brake), 25/27 cm, 57,250 peak ctx"/>
+<text class="dlab" x="550.4" y="101">21.3m</text>
+<text class="rowlab" x="157" y="125" text-anchor="end">t04 json-repair-207</text>
+<rect x="165" y="113" width="321.0" height="15" rx="3" fill="var(--nemo)" data-tip="t04 json-repair-207 (PASS): 1870s wall (1079s unbraked + 791s 400 MHz brake), 40/41 cm, 64,601 peak ctx"/>
+<rect x="486.0" y="113" width="235.3" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t04 json-repair-207 (PASS): 1870s wall (1079s unbraked + 791s 400 MHz brake), 40/41 cm, 64,601 peak ctx"/>
+<text class="dlab" x="727.3" y="125">31.2m</text>
+<text class="rowlab" x="157" y="149" text-anchor="end">t05 json-repair-191</text>
+<rect x="165" y="137" width="294.4" height="15" rx="3" fill="var(--nemo)" data-tip="t05 json-repair-191 (PASS): 1876s wall (990s unbraked + 887s 400 MHz brake), 16/17 cm, 52,060 peak ctx"/>
+<rect x="459.4" y="137" width="263.9" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t05 json-repair-191 (PASS): 1876s wall (990s unbraked + 887s 400 MHz brake), 16/17 cm, 52,060 peak ctx"/>
+<text class="dlab" x="729.3" y="149">31.3m</text>
+<text class="rowlab" x="157" y="173" text-anchor="end">t06 json-repair-205</text>
+<rect x="165" y="161" width="194.7" height="15" rx="3" fill="var(--nemo)" data-tip="t06 json-repair-205 (PASS): 982s wall (654s unbraked + 328s 400 MHz brake), 23/23 cm, 45,450 peak ctx"/>
+<rect x="359.7" y="161" width="97.6" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t06 json-repair-205 (PASS): 982s wall (654s unbraked + 328s 400 MHz brake), 23/23 cm, 45,450 peak ctx"/>
+<text class="dlab" x="463.2" y="173">16.4m</text>
+<text class="rowlab" x="157" y="197" text-anchor="end">t07 click-3572</text>
+<rect x="165" y="185" width="133.9" height="15" rx="3" fill="var(--nemo)" data-tip="t07 click-3572 (PASS): 655s wall (450s unbraked + 205s 400 MHz brake), 19/19 cm, 35,731 peak ctx"/>
+<rect x="298.9" y="185" width="61.0" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t07 click-3572 (PASS): 655s wall (450s unbraked + 205s 400 MHz brake), 19/19 cm, 35,731 peak ctx"/>
+<text class="dlab" x="365.9" y="197">10.9m</text>
+<text class="rowlab" x="157" y="221" text-anchor="end">t08 click-3360</text>
+<rect x="165" y="209" width="56.6" height="15" rx="3" fill="var(--nemo)" data-tip="t08 click-3360 (PASS): 190s wall (190s unbraked + 0s 400 MHz brake), 6/7 cm, 10,237 peak ctx"/>
+<text class="dlab" x="227.6" y="221">3.2m</text>
+<text class="rowlab" x="157" y="245" text-anchor="end">t09 click-2790</text>
+<rect x="165" y="233" width="86.9" height="15" rx="3" fill="var(--nemo)" data-tip="t09 click-2790 (PASS): 354s wall (292s unbraked + 62s 400 MHz brake), 13/13 cm, 18,316 peak ctx"/>
+<rect x="251.9" y="233" width="18.4" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t09 click-2790 (PASS): 354s wall (292s unbraked + 62s 400 MHz brake), 13/13 cm, 18,316 peak ctx"/>
+<text class="dlab" x="276.4" y="245">5.9m</text>
+<text class="rowlab" x="157" y="269" text-anchor="end">t10 pypdf-3982</text>
+<rect x="165" y="257" width="210.3" height="15" rx="3" fill="var(--nemo)" data-tip="t10 pypdf-3982 (PASS): 1000s wall (707s unbraked + 293s 400 MHz brake), 31/31 cm, 52,477 peak ctx"/>
+<rect x="375.3" y="257" width="87.2" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t10 pypdf-3982 (PASS): 1000s wall (707s unbraked + 293s 400 MHz brake), 31/31 cm, 52,477 peak ctx"/>
+<text class="dlab" x="468.4" y="269">16.7m</text>
+<text class="rowlab" x="157" y="293" text-anchor="end">t11 pypdf-3878</text>
+<rect x="165" y="281" width="195.5" height="15" rx="3" fill="var(--nemo)" data-tip="t11 pypdf-3878 (PASS): 931s wall (657s unbraked + 274s 400 MHz brake), 32/32 cm, 45,732 peak ctx"/>
+<rect x="360.5" y="281" width="81.5" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t11 pypdf-3878 (PASS): 931s wall (657s unbraked + 274s 400 MHz brake), 32/32 cm, 45,732 peak ctx"/>
+<text class="dlab" x="448.0" y="293">15.5m</text>
+<text class="rowlab" x="157" y="317" text-anchor="end">t12 pypdf-3587</text>
+<rect x="165" y="305" width="116.9" height="15" rx="3" fill="var(--nemo)" data-tip="t12 pypdf-3587 (PASS): 454s wall (393s unbraked + 61s 400 MHz brake), 13/15 cm, 23,419 peak ctx"/>
+<rect x="281.9" y="305" width="18.1" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t12 pypdf-3587 (PASS): 454s wall (393s unbraked + 61s 400 MHz brake), 13/15 cm, 23,419 peak ctx"/>
+<text class="dlab" x="306.1" y="317">7.6m</text>
+<text class="rowlab" x="157" y="341" text-anchor="end">t13 attrs-1575</text>
+<rect x="165" y="329" width="95.8" height="15" rx="3" fill="var(--nemo)" data-tip="t13 attrs-1575 (PASS): 344s wall (322s unbraked + 22s 400 MHz brake), 13/15 cm, 17,349 peak ctx"/>
+<rect x="260.8" y="329" width="6.5" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t13 attrs-1575 (PASS): 344s wall (322s unbraked + 22s 400 MHz brake), 13/15 cm, 17,349 peak ctx"/>
+<text class="dlab" x="273.4" y="341">5.7m</text>
+<text class="rowlab" x="157" y="365" text-anchor="end">t14 typeguard-499</text>
+<rect x="165" y="353" width="224.6" height="15" rx="3" fill="var(--fail)" data-tip="t14 typeguard-499 (FAIL): 1163s wall (755s unbraked + 408s 400 MHz brake), 28/31 cm, 46,468 peak ctx"/>
+<rect x="389.6" y="353" width="121.4" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t14 typeguard-499 (FAIL): 1163s wall (755s unbraked + 408s 400 MHz brake), 28/31 cm, 46,468 peak ctx"/>
+<text class="dlab" x="517.0" y="365">19.4m (FAIL)</text>
+<text class="rowlab" x="157" y="389" text-anchor="end">t15 structlog-710</text>
+<rect x="165" y="377" width="272.4" height="15" rx="3" fill="var(--nemo)" data-tip="t15 structlog-710 (PASS): 1467s wall (916s unbraked + 551s 400 MHz brake), 32/32 cm, 69,869 peak ctx"/>
+<rect x="437.4" y="377" width="163.9" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t15 structlog-710 (PASS): 1467s wall (916s unbraked + 551s 400 MHz brake), 32/32 cm, 69,869 peak ctx"/>
+<text class="dlab" x="607.3" y="389">24.4m</text>
+<text class="rowlab" x="157" y="413" text-anchor="end">t16 pygments-2816</text>
+<rect x="165" y="401" width="184.6" height="15" rx="3" fill="var(--fail)" data-tip="t16 pygments-2816 (FAIL): 886s wall (620s unbraked + 266s 400 MHz brake), 20/21 cm, 36,120 peak ctx"/>
+<rect x="349.6" y="401" width="79.1" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t16 pygments-2816 (FAIL): 886s wall (620s unbraked + 266s 400 MHz brake), 20/21 cm, 36,120 peak ctx"/>
+<text class="dlab" x="434.7" y="413">14.8m (FAIL)</text>
+<text class="rowlab" x="157" y="437" text-anchor="end">t17 pygments-2828</text>
+<rect x="165" y="425" width="111.7" height="15" rx="3" fill="var(--nemo)" data-tip="t17 pygments-2828 (PASS): 420s wall (375s unbraked + 45s 400 MHz brake), 15/16 cm, 24,398 peak ctx"/>
+<rect x="276.7" y="425" width="13.4" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t17 pygments-2828 (PASS): 420s wall (375s unbraked + 45s 400 MHz brake), 15/16 cm, 24,398 peak ctx"/>
+<text class="dlab" x="296.0" y="437">7.0m</text>
+<text class="rowlab" x="157" y="461" text-anchor="end">t18 tomlkit-440</text>
+<rect x="165" y="449" width="230.4" height="15" rx="3" fill="var(--nemo)" data-tip="t18 tomlkit-440 (PASS): 1234s wall (774s unbraked + 460s 400 MHz brake), 41/42 cm, 55,709 peak ctx"/>
+<rect x="395.4" y="449" width="136.8" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t18 tomlkit-440 (PASS): 1234s wall (774s unbraked + 460s 400 MHz brake), 41/42 cm, 55,709 peak ctx"/>
+<text class="dlab" x="538.3" y="461">20.6m</text>
+<text class="rowlab" x="157" y="485" text-anchor="end">t19 tomlkit-542</text>
+<rect x="165" y="473" width="128.3" height="15" rx="3" fill="var(--nemo)" data-tip="t19 tomlkit-542 (PASS): 586s wall (431s unbraked + 155s 400 MHz brake), 21/24 cm, 38,848 peak ctx"/>
+<rect x="293.3" y="473" width="46.1" height="15" rx="3" fill="var(--df2)" opacity="0.82" data-tip="t19 tomlkit-542 (PASS): 586s wall (431s unbraked + 155s 400 MHz brake), 21/24 cm, 38,848 peak ctx"/>
+<text class="dlab" x="345.5" y="485">9.8m</text>
+</svg>
+  </div>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Task</th><th>Result</th><th class="num">Wall</th><th class="num">Gen</th><th class="num">tok/s</th>
+          <th class="num">Turns</th><th class="num">Peak Ctx</th><th class="num">CM OK</th><th class="num">Nested</th>
+          <th class="num">Out Tok</th><th class="num">Brake</th><th>vs Baseline</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>t00</code></td><td><code>sqlit-246</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1784.7s</td><td class="num">1454.6s</td><td class="num">15.3</td><td class="num">18</td><td class="num">43,981</td><td class="num">17/17</td><td class="num">48</td><td class="num">22,289</td><td class="num">882s</td><td>PASS · +34% ctx</td></tr><tr class="win"><td><code>t01</code></td><td><code>sqlit-260</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1251.5s</td><td class="num">591.0s</td><td class="num">15.3</td><td class="num">16</td><td class="num">51,684</td><td class="num">15/15</td><td class="num">54</td><td class="num">9,029</td><td class="num">179s</td><td>FAIL · -30% ctx</td></tr><tr><td><code>t02</code></td><td><code>narwhals-3864</code></td><td><span class="pill p-warn">TIMEOUT</span></td><td class="num">1949.0s</td><td class="num">1699.8s</td><td class="num">16.3</td><td class="num">72</td><td class="num">71,705</td><td class="num">65/72</td><td class="num">98</td><td class="num">27,739</td><td class="num">771s</td><td>PASS · -11% ctx</td></tr><tr><td><code>t03</code></td><td><code>city2graph-121</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1275.3s</td><td class="num">876.8s</td><td class="num">18.3</td><td class="num">28</td><td class="num">57,250</td><td class="num">25/27</td><td class="num">45</td><td class="num">16,038</td><td class="num">290s</td><td>PASS · +1% ctx</td></tr><tr><td><code>t04</code></td><td><code>json-repair-207</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1869.9s</td><td class="num">1721.6s</td><td class="num">16.1</td><td class="num">41</td><td class="num">64,601</td><td class="num">40/41</td><td class="num">70</td><td class="num">27,711</td><td class="num">791s</td><td>PASS · -3% ctx</td></tr><tr><td><code>t05</code></td><td><code>json-repair-191</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1876.5s</td><td class="num">1722.6s</td><td class="num">16.6</td><td class="num">17</td><td class="num">52,060</td><td class="num">16/17</td><td class="num">43</td><td class="num">28,567</td><td class="num">887s</td><td>PASS · -22% ctx</td></tr><tr class="win"><td><code>t06</code></td><td><code>json-repair-205</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">982.3s</td><td class="num">844.7s</td><td class="num">18.4</td><td class="num">24</td><td class="num">45,450</td><td class="num">23/23</td><td class="num">47</td><td class="num">15,549</td><td class="num">328s</td><td>PASS · -44% ctx</td></tr><tr><td><code>t07</code></td><td><code>click-3572</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">655.0s</td><td class="num">557.3s</td><td class="num">17.0</td><td class="num">20</td><td class="num">35,731</td><td class="num">19/19</td><td class="num">45</td><td class="num">9,479</td><td class="num">205s</td><td>PASS · +3% ctx</td></tr><tr><td><code>t08</code></td><td><code>click-3360</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">190.1s</td><td class="num">110.0s</td><td class="num">24.1</td><td class="num">8</td><td class="num">10,237</td><td class="num">6/7</td><td class="num">16</td><td class="num">2,648</td><td class="num">0s</td><td>PASS · +24% ctx</td></tr><tr><td><code>t09</code></td><td><code>click-2790</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">354.2s</td><td class="num">265.8s</td><td class="num">21.3</td><td class="num">14</td><td class="num">18,316</td><td class="num">13/13</td><td class="num">26</td><td class="num">5,674</td><td class="num">62s</td><td>PASS · +8% ctx</td></tr><tr class="win"><td><code>t10</code></td><td><code>pypdf-3982</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">999.8s</td><td class="num">823.7s</td><td class="num">16.2</td><td class="num">32</td><td class="num">52,477</td><td class="num">31/31</td><td class="num">53</td><td class="num">13,329</td><td class="num">293s</td><td>PASS · -49% ctx</td></tr><tr><td><code>t11</code></td><td><code>pypdf-3878</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">931.1s</td><td class="num">752.6s</td><td class="num">18.1</td><td class="num">33</td><td class="num">45,732</td><td class="num">32/32</td><td class="num">60</td><td class="num">13,618</td><td class="num">274s</td><td>—</td></tr><tr><td><code>t12</code></td><td><code>pypdf-3587</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">454.1s</td><td class="num">322.9s</td><td class="num">20.4</td><td class="num">16</td><td class="num">23,419</td><td class="num">13/15</td><td class="num">35</td><td class="num">6,574</td><td class="num">61s</td><td>—</td></tr><tr><td><code>t13</code></td><td><code>attrs-1575</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">344.1s</td><td class="num">212.7s</td><td class="num">23.8</td><td class="num">16</td><td class="num">17,349</td><td class="num">13/15</td><td class="num">33</td><td class="num">5,067</td><td class="num">22s</td><td>—</td></tr><tr><td><code>t14</code></td><td><code>typeguard-499</code></td><td><span class="pill p-fail">FAIL</span></td><td class="num">1163.1s</td><td class="num">1034.0s</td><td class="num">17.2</td><td class="num">32</td><td class="num">46,468</td><td class="num">28/31</td><td class="num">58</td><td class="num">17,811</td><td class="num">408s</td><td>FAIL · +50% ctx</td></tr><tr><td><code>t15</code></td><td><code>structlog-710</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1466.6s</td><td class="num">1316.9s</td><td class="num">17.2</td><td class="num">33</td><td class="num">69,869</td><td class="num">32/32</td><td class="num">75</td><td class="num">22,688</td><td class="num">551s</td><td>—</td></tr><tr><td><code>t16</code></td><td><code>pygments-2816</code></td><td><span class="pill p-fail">FAIL</span></td><td class="num">886.5s</td><td class="num">726.1s</td><td class="num">19.3</td><td class="num">22</td><td class="num">36,120</td><td class="num">20/21</td><td class="num">55</td><td class="num">13,986</td><td class="num">266s</td><td>—</td></tr><tr><td><code>t17</code></td><td><code>pygments-2828</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">420.3s</td><td class="num">283.9s</td><td class="num">20.2</td><td class="num">17</td><td class="num">24,398</td><td class="num">15/16</td><td class="num">45</td><td class="num">5,732</td><td class="num">45s</td><td>—</td></tr><tr><td><code>t18</code></td><td><code>tomlkit-440</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1234.5s</td><td class="num">1148.0s</td><td class="num">16.4</td><td class="num">43</td><td class="num">55,709</td><td class="num">41/42</td><td class="num">72</td><td class="num">18,819</td><td class="num">460s</td><td>—</td></tr><tr><td><code>t19</code></td><td><code>tomlkit-542</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">586.4s</td><td class="num">510.9s</td><td class="num">18.5</td><td class="num">25</td><td class="num">38,848</td><td class="num">21/24</td><td class="num">53</td><td class="num">9,437</td><td class="num">155s</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="repo-prompt">4. Real-Repo Interactive Prompt (<code>"What is the current status of the project?"</code>)</h2>
+  <div class="card">
+    <p>Reproducing the ~50k&ndash;100k token bloat inside <code>local-llm-bench</code> revealed two causes: an unused 51 KB <code>graphify/SKILL.md</code> ingested verbatim on Turn 1&ndash;2 of every run (13.3k tokens) plus unfiltered <code>ls -la runs/</code> (29.8 KB) and full doc reads. Removing unused skills and enabling default <code>codemode:only</code> + <code>codemode-guidance.ts</code> slashed peak context by <strong>-75.5%</strong> and turned a 360 s timeout into a <strong>131.3 s PASS with 0 s brake</strong> (4/4 scripts used <code>// @options: {"max_output_tokens": 1800..2500}</code>).</p>
+    <svg viewBox="0 0 820 175" role="img" aria-label="Real repo prompt peak context before and after">
+<line class="gridline" x1="310.0" y1="12" x2="310.0" y2="151"/>
+<text class="tick" x="310.0" y="167" text-anchor="middle">0k</text>
+<line class="gridline" x1="427.3" y1="12" x2="427.3" y2="151"/>
+<text class="tick" x="427.3" y="167" text-anchor="middle">15k</text>
+<line class="gridline" x1="544.5" y1="12" x2="544.5" y2="151"/>
+<text class="tick" x="544.5" y="167" text-anchor="middle">30k</text>
+<line class="gridline" x1="661.8" y1="12" x2="661.8" y2="151"/>
+<text class="tick" x="661.8" y="167" text-anchor="middle">45k</text>
+<text class="rowlab" x="300" y="33" text-anchor="end">Baseline (direct, w/ 51KB skill)</text>
+<rect x="310" y="18" width="399.2" height="21" rx="5" fill="var(--fail)" data-tip="Timeout 360s, 81s brake, 142KB tool output"/>
+<text class="dlab" x="716.2" y="33">51,059 tok</text>
+<text class="rowlab" x="300" y="66" text-anchor="end">codemode:only (unguided, w/ skill)</text>
+<rect x="310" y="51" width="260.4" height="21" rx="5" fill="var(--v0235)" data-tip="Timeout 360s, 102s brake, 95KB tool output"/>
+<text class="dlab" x="577.4" y="66">33,308 tok</text>
+<text class="rowlab" x="300" y="99" text-anchor="end">codemode:only + 2-line filter (w/ skill)</text>
+<rect x="310" y="84" width="247.6" height="21" rx="5" fill="var(--v0235)" data-tip="Timeout 360s, 96s brake — 51KB graphify skill still ingested"/>
+<text class="dlab" x="564.6" y="99">31,665 tok</text>
+<text class="rowlab" x="300" y="132" text-anchor="end">Default Pi: codemode:only + guidance (no skills)</text>
+<rect x="310" y="117" width="97.8" height="21" rx="5" fill="var(--pass)" data-tip="PASS in 131.3s, 0s brake, 4/4 scripts w/ @options max_output_tokens (-75.5% peak ctx!)"/>
+<text class="dlab" x="414.8" y="132">12,507 tok</text>
+</svg>
+  </div>
+
+  <h2 id="suite">5. Controlled 3-Task Multi-File Suite (<code>t1_batch_audit</code>, <code>t2_log_triage</code>, <code>t3_api_refactor</code>)</h2>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr><th>Arm (t1 + t2 + t3)</th><th>Pass</th><th class="num">Total Wall</th><th class="num">Turns</th><th>Codemode OK (Nested)</th><th class="num">Uncached In</th><th class="num">Cache Read</th><th class="num">Out Tok</th><th class="num">Brake</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>baseline</code> (direct tools)</td><td>3/3</td><td class="num">262.2s</td><td class="num">17</td><td>&mdash;</td><td class="num">17,496</td><td class="num">64,154</td><td class="num">6,343</td><td class="num">1s</td></tr>
+        <tr><td><code>codemode:on</code> (default flag)</td><td>3/3</td><td class="num">222.9s</td><td class="num">17</td><td>0/0 (never chosen)</td><td class="num">17,859</td><td class="num">69,264</td><td class="num">5,310</td><td class="num">3s</td></tr>
+        <tr><td><code>codemode:only</code> (unguided)</td><td>3/3</td><td class="num">264.8s</td><td class="num">14</td><td>11/11 (41)</td><td class="num">26,236</td><td class="num">81,528</td><td class="num">5,786</td><td class="num">6s</td></tr>
+        <tr class="win"><td><strong><code>codemode:only</code> + <code>codemode-guidance.ts</code></strong></td><td><strong>3/3</strong></td><td class="num">289.7s</td><td class="num">15</td><td><strong>12/12 (44)</strong></td><td class="num"><strong>15,902 (-39.4%)</strong></td><td class="num"><strong>55,126 (-32.4%)</strong></td><td class="num">7,870</td><td class="num"><strong>0s</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="takeaways">6. Takeaways &amp; Next High-Leverage Step</h2>
+  <div class="card">
+    <ul>
+      <li><strong>NemoChonk-Nano-95B is production-ready with Pi v1.10.0 <code>codemode:only</code>:</strong> <code>485/510</code> (95.1%) clean QuickJS scripts across 20 real repos, <code>1,031</code> nested calls, <code>17/20</code> PatchEval PASS &mdash; zero degradation compared to direct tools, and huge context wins on heavy repos (<code>pypdf-3982</code> -49.2% peak ctx &amp; 1.81&times; faster; <code>json-repair-205</code> -44.1% peak ctx &amp; 1.36&times; faster; <code>sqlit-260</code> -29.7% peak ctx &amp; FAIL &rarr; PASS).</li>
+      <li><strong>Prompting closes most of the non-RL gap:</strong> Without guidance, NemoChonk ignored <code>codemode</code> in <code>mode: "on"</code> and dumped raw files in <code>mode: "only"</code>. Adding ~150 tokens of targeted guidance (<code>codemode-guidance.ts</code>) made it adopt <code>// @options: {"max_output_tokens": ...}</code> and filter in JS before returning.</li>
+      <li><strong>Dell 400 MHz thermal brake is now the #1 limiter:</strong> <code>6,930 s</code> (33.5% of active wall time) was spent throttled at 400 MHz, directly causing the lone timeout on <code>narwhals-3864</code> (771 s brake). Round 3 Priority #1 (thermal-aware CPU thread stepping at <code>SEN6 &ge; 63 &deg;C</code>) could reclaim ~1.5&ndash;2 h and push NemoChonk to <strong>18/20 (tying Claude Opus 5.5)</strong> on an 8 GB laptop.</li>
+    </ul>
+  </div>
+</main>
+<script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mouseenter',e=>{tip.textContent=el.dataset.tip;tip.style.display='block'});
+  el.addEventListener('mousemove',e=>{tip.style.left=Math.min(window.innerWidth-380,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tip.style.display='none'});
+});
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const r=document.documentElement;
+  const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  r.dataset.theme=cur==='dark'?'light':'dark';
+});
+</script>
+</body>
+</html>

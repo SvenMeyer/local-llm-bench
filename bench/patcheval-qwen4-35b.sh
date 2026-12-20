@@ -40,7 +40,9 @@ trap 'kill $SOCAT 2>/dev/null' EXIT
 sleep 1
 id=$(curl -s -m5 http://$IP:$PORT/v1/models | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"][0]["id"])') || { say "bridge check failed"; exit 1; }
 say "PatchEval start: $LABEL, model $id, $SLICE, timeout ${PI_TIMEOUT}s, maxTokens ${MAX_TOKENS:-16384}, thinking ${THINKING:-server default}, bridge $IP:$PORT"
-(cd $BK && BENCHKIT_PI_TIMEOUT=$PI_TIMEOUT BENCHKIT_PI_MODEL="$PI_MODEL" BENCHKIT_PI_THINKING="$THINKING" BENCHKIT_PROVIDER=openai BENCHKIT_HOST=http://localhost:$PORT/v1 \
+(cd $BK && BENCHKIT_PI_TIMEOUT=$PI_TIMEOUT BENCHKIT_PI_MODEL="$PI_MODEL" BENCHKIT_PI_THINKING="$THINKING" \
+    BENCHKIT_PI_SETTINGS="${BENCHKIT_PI_SETTINGS:-}" BENCHKIT_PI_TOOLS="${BENCHKIT_PI_TOOLS:-}" BENCHKIT_PI_APPEND_PROMPT="${BENCHKIT_PI_APPEND_PROMPT:-}" \
+    BENCHKIT_PROVIDER=openai BENCHKIT_HOST=http://localhost:$PORT/v1 \
     BENCHKIT_HARDWARE="RTX 4070 Laptop 8GB ($LABEL, podman, timeout ${PI_TIMEOUT}s, maxTokens ${MAX_TOKENS:-16384}, thinking ${THINKING:-default})" \
     uv run benchkit --headless --models "$id" --benchmarks $SLICE --harness pi) > $OUT 2>&1 < /dev/null & bp=$!
 "$ROOT/bench/llama-gpu-power-log.sh" $OUT.power $bp & wait $bp
