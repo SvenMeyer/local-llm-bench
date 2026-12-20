@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NemoChonk-Nano-95B-A7B Benchmark &amp; Optimization Report (2026-12-20)</title>
+<style>
+:root{
+  --page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+  --grid:#e1e0d9;--axis:#c3c2b7;--line:rgba(11,11,11,.10);
+  --nemo:#0ea5a4;--nemo2:#0f766e;--v0235:#d97706;--qwen4:#14b789;--qwen38:#2a78d6;
+  --deepseek:#eb6834;--claude:#7a5af5;--df2:#dc2626;
+  --pass:#0ca30c;--fail:#d03b3b;--timeout:#eab308;
+  --badge-pass:rgba(12,163,12,.14);--badge-fail:rgba(208,59,59,.14);--badge-warn:rgba(234,179,8,.18);
+  --hl:rgba(14,165,164,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+    --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+    --nemo:#2dd4bf;--nemo2:#14b8a6;--v0235:#f59e0b;--qwen4:#34d399;--qwen38:#60a5fa;
+    --deepseek:#fb923c;--claude:#a78bfa;--df2:#f87171;
+    --pass:#22c55e;--fail:#ef4444;--timeout:#facc15;
+    --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);
+    --hl:rgba(45,212,191,.10);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+  --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+  --nemo:#2dd4bf;--nemo2:#14b8a6;--v0235:#f59e0b;--qwen4:#34d399;--qwen38:#60a5fa;
+  --deepseek:#fb923c;--claude:#a78bfa;--df2:#f87171;
+  --pass:#22c55e;--fail:#ef4444;--timeout:#facc15;
+  --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);
+  --hl:rgba(45,212,191,.10);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
+header{margin-bottom:18px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px;letter-spacing:-0.015em}
+h2{font-size:20px;margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 6px;color:var(--ink)}
+p{margin:6px 0 10px}
+.sub{color:var(--ink2);font-size:14px}
+.verdict{background:var(--hl);border:1px solid var(--nemo);border-left:4px solid var(--nemo);border-radius:12px;padding:14px 18px;margin:14px 0}
+.verdict strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:14px 0}
+.tile .lab{color:var(--ink2);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.tile .val{font-size:28px;font-weight:700;margin:2px 0;color:var(--ink)}
+.tile .val.accent{color:var(--nemo)}
+.tile .note{color:var(--ink2);font-size:12.5px;line-height:1.35}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink2);margin:4px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+svg{width:100%;height:auto;display:block;font-family:inherit}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axisline{stroke:var(--axis);stroke-width:1.2}
+.tick{fill:var(--muted);font-size:11px}
+.axlab{fill:var(--ink2);font-size:12px;font-weight:500}
+.dlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+.rowlab{fill:var(--ink);font-size:12px}
+[data-tip]{cursor:pointer;transition:opacity .12s}
+[data-tip]:hover{opacity:.82}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:7px 10px;border-radius:7px;max-width:340px;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:middle;padding:7px 9px;border-bottom:1px solid var(--line)}
+thead th{color:var(--ink2);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.win{background:var(--hl);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.p-pass{background:var(--badge-pass);color:var(--pass)}
+.p-fail{background:var(--badge-fail);color:var(--fail)}
+.p-warn{background:var(--badge-warn);color:var(--timeout)}
+.p-neu{background:var(--grid);color:var(--ink2)}
+pre{background:var(--page);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grid);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+ul{margin:6px 0 10px 20px;padding:0}
+li{margin:4px 0}
+button.theme{float:right;background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+button.theme:hover{color:var(--ink);border-color:var(--axis)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.toc a{font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.toc a:hover{color:var(--ink);border-color:var(--nemo)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <button class="theme" id="themeBtn" type="button">Light / dark</button>
+  <h1>NemoChonk-Nano-95B-A7B on 8 GB / 35 W Laptop</h1>
+  <p class="sub">
+    <strong>2026-12-20</strong> · Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference, Intel iGPU GUI, i7-13700H 6P+8E, 125 GB DDR5, PCIe 4.0 x8 @ 12.6 GB/s, 35 W balanced, zero <code>sudo</code>) ·
+    <code>unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF</code> (<code>UD-Q4_K_XL</code>, 53.38 GB native MXFP4) · Strict <code>SEN6 &lt;= 56 °C / CPU &lt;= 62 °C</code> cooldown before every run.
+  </p>
+  <nav class="toc">
+    <a href="#verdict">Verdict</a>
+    <a href="#engines">v0.2.35 vs PR #10138</a>
+    <a href="#tuning">Phase 2 Tuning</a>
+    <a href="#longctx">Long Context (121.6k)</a>
+    <a href="#agent">Agent Gate (8/8)</a>
+    <a href="#patcheval">PatchEval (9/10)</a>
+    <a href="#lossless">Lossless Speed Lab</a>
+    <a href="#run">How to Run</a>
+  </nav>
+</header>
+
+<section id="verdict">
+  <div class="verdict">
+    <strong>Executive Verdict — ADOPTED as #1 Heavy Local Coding Model:</strong>
+    <code>NemoChonk-Nano-95B-A7B</code> (<code>UD-Q4_K_XL</code>, 100% lossless native MXFP4 experts) on <code>strata-nemochonk</code> PR <code>#10138</code> (<code>04693a0</code>) replaces <code>Qwen3.8-Flash-Next</code> (125B IQ3_XXS) as our heavy local coding/reasoning model, complementing daily driver <code>Qwen4-35B-A3B</code> (70–82 tok/s). It scored <strong>5/6 on the hardest PatchEval discriminators</strong> (tying Claude Opus 5.5 &amp; DeepSeek V4.1 Flash, beating Qwen3.8's 2–3/6, and solving <code>narwhals-3864</code>), <strong>9/10 (90.0%) on contiguous <code>t0..t9</code></strong> (0 timeouts, 0 loops), <strong>8/8 (0 bad calls)</strong> on the tool-calling agent suite, and <strong>4/4 exact needle recall through 121.6k tokens at flat 400 tok/s prefill</strong>.
+  </div>
+
+  <div class="tiles">
+    <div class="card tile">
+      <div class="lab">PatchEval (t0..t9)</div>
+      <div class="val accent">9 / 10 (90%)</div>
+      <div class="note">5/6 discriminators (solved <code>narwhals-3864</code>); 9/11 incl. <code>t14</code>; 0 timeouts, 0 loops</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Agent Tool Suite</div>
+      <div class="val accent">8 / 8 (100%)</div>
+      <div class="note">61 tool calls, 0 bad/rejected calls, 0 length stops (Tekken v15)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Cooled Decode / Code Edit</div>
+      <div class="val">31.6 / 58.1 t/s</div>
+      <div class="note">30.3–31.6 t/s base; +111–114% lossless boost w/ <code>--lookup 3</code> (SHA-256 identical)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Prefill (PCIe Cold ON)</div>
+      <div class="val">400 / 502 t/s</div>
+      <div class="note">355–404 t/s flat to 121.6k (<code>chunk=1024</code>); 501.9 t/s peak (<code>chunk=2048</code>, 5× default)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Long Context (q8_0 KV)</div>
+      <div class="val">4 / 4 @ 121.6k</div>
+      <div class="note">27.2–29.8 t/s decode, 311 MiB free VRAM, SEN6 55→60 °C, 0 OOMs</div>
+    </div>
+  </div>
+</section>
+
+<section id="engines">
+  <h2>1. Strata <code>v0.2.35</code> (0.1.85) vs PR <code>#10138</code> (<code>04693a0</code>)</h2>
+  <p>Official <code>Niko1221/Strata v0.2.35</code> (<code>1503ce9f3b2</code>, engine <code>0.1.85</code>) was cloned into <code>~/DEV/AI/engines/Strata-0.2.35</code> (leaving <code>~/DEV/AI/engines/Strata/</code> untouched), compiled cleanly for <code>sm_89</code> in 26 s (0 PTX spills, all unit tests pass), and tested head-to-head against PR <code>#10138</code> (<code>2215db7</code> &amp; HEAD <code>04693a0</code>). PR <code>#10138</code> won decisively because <code>v0.2.35</code> cut its release branch before automatic 44.62 GiB host-expert pinning (<code>STRATA_NC_PIN_COLD</code>) and Round-6 AVX2/CUDA optimizations landed.</p>
+
+  <div class="card">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--v0235)"></i>Official Strata v0.2.35 (0.1.85)</span>
+      <span><i class="sw" style="background:var(--nemo)"></i>PR #10138 (2215db7 / 04693a0, auto STRATA_NC_PIN_COLD)</span>
+      <span><i class="sw" style="background:var(--nemo2)"></i>PR #10138 (04693a0) Tuned (thr=14, cg=1, chunk=1024/2048)</span>
+    </div>
+    <svg viewBox="0 0 980 230" role="img" aria-label="Engine version comparison">
+      <!-- Left chart: PP4096 -->
+      <text x="15" y="20" class="axlab">Prefill Speed (pp4096, tok/s — higher is better)</text>
+      <line x1="15" y1="195" x2="465" y2="195" class="axisline"/>
+      <!-- Bars -->
+      <rect x="20" y="156" width="82" height="39" rx="4" fill="#9ca3af" data-tip="v0.2.35 default (PCIE cold OFF, chunk=256): 105.7 tok/s"/>
+      <text x="61" y="150" text-anchor="middle" class="dlab">105.7</text>
+      <text x="61" y="212" text-anchor="middle" class="tick">v0.2.35 def</text>
+
+      <rect x="122" y="88" width="82" height="107" rx="4" fill="var(--v0235)" data-tip="v0.2.35 + STRATA_PCIE_COLD_PREFILL=1, chunk=1024: 290.7 tok/s (+175%)"/>
+      <text x="163" y="82" text-anchor="middle" class="dlab">290.7</text>
+      <text x="163" y="212" text-anchor="middle" class="tick">v0.2.35 c1024</text>
+
+      <rect x="224" y="64" width="82" height="131" rx="4" fill="var(--nemo)" data-tip="PR #10138 (04693a0) + PCIE cold + auto PIN_COLD, chunk=1024: 356.7 tok/s (+22.7% vs v0.2.35)"/>
+      <text x="265" y="58" text-anchor="middle" class="dlab">356.7</text>
+      <text x="265" y="212" text-anchor="middle" class="tick">PR c1024</text>
+
+      <rect x="326" y="45" width="82" height="150" rx="4" fill="var(--nemo2)" data-tip="PR #10138 (04693a0) + PCIE cold + chunk=2048: 492.5 pp4096 / 501.9 pp2048 (4.7-5.0x default)"/>
+      <text x="367" y="39" text-anchor="middle" class="dlab">492.5*</text>
+      <text x="367" y="212" text-anchor="middle" class="tick">PR c2048</text>
+
+      <!-- Right chart: TG256 -->
+      <text x="515" y="20" class="axlab">Decode Speed (tg256 avg &amp; lossless --lookup 3, tok/s)</text>
+      <line x1="515" y1="195" x2="965" y2="195" class="axisline"/>
+
+      <rect x="525" y="114" width="76" height="81" rx="4" fill="var(--v0235)" data-tip="v0.2.35 (thr=10, chunk=1024, 644 slots): 26.09 tok/s"/>
+      <text x="563" y="108" text-anchor="middle" class="dlab">26.09</text>
+      <text x="563" y="212" text-anchor="middle" class="tick">v0.2.35 t10</text>
+
+      <rect x="620" y="104" width="76" height="91" rx="4" fill="var(--nemo)" data-tip="PR #10138 (2215db7, thr=10, 644 slots): 29.34 tok/s (+12.5%)"/>
+      <text x="658" y="98" text-anchor="middle" class="dlab">29.34</text>
+      <text x="658" y="212" text-anchor="middle" class="tick">PR t10</text>
+
+      <rect x="715" y="100" width="76" height="95" rx="4" fill="var(--nemo)" data-tip="PR #10138 (04693a0, thr=14-16, cg=1): 30.30-30.46 tok/s (max 31.58)"/>
+      <text x="753" y="94" text-anchor="middle" class="dlab">30.46</text>
+      <text x="753" y="212" text-anchor="middle" class="tick">PR t16+cg1</text>
+
+      <rect x="810" y="38" width="110" height="157" rx="4" fill="var(--nemo2)" data-tip="PR #10138 + lossless --lookup 3 on verbatim Python code edit: 58.07 tok/s (SHA-256 bit-identical)"/>
+      <text x="865" y="32" text-anchor="middle" class="dlab">58.07 (edit)</text>
+      <text x="865" y="212" text-anchor="middle" class="tick">PR + lookup 3</text>
+    </svg>
+    <p class="sub" style="margin:6px 0 0">*<code>PR c2048</code> reached <strong>501.92 tok/s</strong> at <code>pp2048</code> and <strong>492.50 tok/s</strong> at <code>pp4096</code>.</p>
+  </div>
+</section>
+
+<section id="tuning">
+  <h2>2. Phase 2 Cooled Optimization Sweep</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>CPU Thread Scaling (Cooled Burst vs 5-Min Sustained)</h3>
+      <p class="sub">All 14 physical cores (6 P + 8 E) scale decode cleanly; P-core <code>taskset</code> hurt <code>-6.4%</code> to <code>-20.3%</code>.</p>
+      <svg viewBox="0 0 480 230" role="img" aria-label="CPU thread scaling chart">
+        <line x1="48" y1="25" x2="48" y2="185" class="axisline"/>
+        <line x1="48" y1="185" x2="460" y2="185" class="axisline"/>
+        <line x1="48" y1="145" x2="460" y2="145" class="gridline"/>
+        <line x1="48" y1="105" x2="460" y2="105" class="gridline"/>
+        <line x1="48" y1="65" x2="460" y2="65" class="gridline"/>
+        <text x="42" y="189" text-anchor="end" class="tick">15</text>
+        <text x="42" y="149" text-anchor="end" class="tick">20</text>
+        <text x="42" y="109" text-anchor="end" class="tick">25</text>
+        <text x="42" y="69" text-anchor="end" class="tick">30</text>
+        <text x="42" y="29" text-anchor="end" class="tick">35</text>
+
+        <!-- v0.2.35 P2A curve (thr 3,4,5,6,8,10 -> 18.52,21.20,22.94,23.85,24.66,25.67) -->
+        <polyline fill="none" stroke="var(--v0235)" stroke-width="2.5" points="70,157 105,135 140,121 175,114 235,108 295,100"/>
+        <circle cx="70" cy="157" r="4" fill="var(--v0235)" data-tip="v0.2.35 thr=3: 18.52 tok/s"/>
+        <circle cx="105" cy="135" r="4" fill="var(--v0235)" data-tip="v0.2.35 thr=4: 21.20 tok/s"/>
+        <circle cx="140" cy="121" r="4" fill="var(--v0235)" data-tip="v0.2.35 thr=5: 22.94 tok/s"/>
+        <circle cx="175" cy="114" r="4" fill="var(--v0235)" data-tip="v0.2.35 thr=6: 23.85 tok/s"/>
+        <circle cx="235" cy="108" r="4" fill="var(--v0235)" data-tip="v0.2.35 thr=8: 24.66 tok/s"/>
+        <circle cx="295" cy="100" r="4" fill="var(--v0235)" data-tip="v0.2.35 thr=10: 25.67 tok/s"/>
+
+        <!-- PR #10138 curve (thr 10,12,14,16,17 -> 29.38,29.72,30.30,30.46,30.23) -->
+        <polyline fill="none" stroke="var(--nemo)" stroke-width="2.8" points="295,70 340,67 385,63 425,61 450,63"/>
+        <circle cx="295" cy="70" r="4.5" fill="var(--nemo)" data-tip="PR 04693a0 thr=10: 29.38 tok/s"/>
+        <circle cx="340" cy="67" r="4.5" fill="var(--nemo)" data-tip="PR 04693a0 thr=12: 29.72 tok/s"/>
+        <circle cx="385" cy="63" r="4.5" fill="var(--nemo)" data-tip="PR 04693a0 thr=14 + cg1: 30.30 tok/s (max 31.58)"/>
+        <circle cx="425" cy="61" r="5" fill="var(--nemo2)" data-tip="PR 04693a0 thr=16 + cg1: 30.46 tok/s (PEAK)"/>
+        <circle cx="450" cy="63" r="4.5" fill="var(--nemo)" data-tip="PR 04693a0 thr=17 (auto): 30.23 tok/s"/>
+
+        <!-- 5-min sustained curve (thr 6,8,10,14 -> 22.36,22.63,23.22,24.35) -->
+        <polyline fill="none" stroke="var(--qwen38)" stroke-width="2" stroke-dasharray="5,4" points="175,126 235,124 295,119 385,110"/>
+        <circle cx="175" cy="126" r="4" fill="var(--qwen38)" data-tip="5-min sustained thr=6: 22.36 tok/s (11 turns, 87s brake)"/>
+        <circle cx="235" cy="124" r="4" fill="var(--qwen38)" data-tip="5-min sustained thr=8: 22.63 tok/s (11 turns, 100s brake)"/>
+        <circle cx="295" cy="119" r="4" fill="var(--qwen38)" data-tip="5-min sustained thr=10: 23.22 tok/s (11 turns, 107s brake)"/>
+        <circle cx="385" cy="110" r="4.5" fill="var(--qwen38)" data-tip="5-min sustained thr=14: 24.35 tok/s (12 turns, 97s brake - WINNER)"/>
+
+        <!-- X ticks -->
+        <text x="70" y="202" text-anchor="middle" class="tick">3</text>
+        <text x="175" y="202" text-anchor="middle" class="tick">6</text>
+        <text x="235" y="202" text-anchor="middle" class="tick">8</text>
+        <text x="295" y="202" text-anchor="middle" class="tick">10</text>
+        <text x="340" y="202" text-anchor="middle" class="tick">12</text>
+        <text x="385" y="202" text-anchor="middle" class="tick">14</text>
+        <text x="425" y="202" text-anchor="middle" class="tick">16</text>
+        <text x="255" y="220" text-anchor="middle" class="axlab">CPU Threads (--cpu-threads)</text>
+      </svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--nemo)"></i>PR #10138 burst</span>
+        <span><i class="sw" style="background:var(--qwen38)"></i>PR #10138 5-min sustained</span>
+        <span><i class="sw" style="background:var(--v0235)"></i>v0.2.35 burst (pcie0)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Dedicated Inference GPU: <code>--vram-reserve-gb</code> &amp; <code>--chunk</code></h3>
+      <p class="sub">GUI runs on Intel iGPU (<code>38 MiB</code> idle on RTX 4070). Overriding reserve to <code>0.30–0.35 GiB</code> keeps free VRAM safely above the <code>~260 MiB</code> paging cliff while maximizing hot expert slots.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Config</th><th class="num">Slots</th><th class="num">min_free</th><th class="num">pp4096</th><th class="num">tg256</th><th class="num">Hit%</th></tr></thead>
+        <tbody>
+          <tr><td>v0.2.35 <code>res=0.15</code></td><td class="num">672</td><td class="num" style="color:var(--fail)">147 MiB</td><td class="num">291.3</td><td class="num">26.06</td><td class="num">40.2%</td></tr>
+          <tr><td>v0.2.35 <code>res=0.25</code></td><td class="num">644</td><td class="num" style="color:var(--timeout)">235 MiB</td><td class="num">290.7</td><td class="num">26.09</td><td class="num">39.1%</td></tr>
+          <tr><td>v0.2.35 <code>res=0.30</code></td><td class="num">616</td><td class="num">325 MiB</td><td class="num">290.8</td><td class="num">26.14</td><td class="num">38.1%</td></tr>
+          <tr><td>v0.2.35 <code>res=0.375</code> (def)</td><td class="num">588</td><td class="num">339 MiB</td><td class="num">290.3</td><td class="num">26.09</td><td class="num">37.3%</td></tr>
+          <tr class="win"><td>PR <code>c1024 res=0.30 t14 cg1</code></td><td class="num">616</td><td class="num">263 MiB</td><td class="num">356.7</td><td class="num">30.30</td><td class="num">38.2%</td></tr>
+          <tr class="win"><td>PR <code>c1024 res=0.35 + lk3</code> (Serve)</td><td class="num">532</td><td class="num">311 MiB</td><td class="num">399.7*</td><td class="num">30.0–58.1</td><td class="num">37–42%</td></tr>
+          <tr><td>PR <code>c2048 res=0.30 t10</code></td><td class="num">476</td><td class="num">269 MiB</td><td class="num">492.5</td><td class="num">28.94</td><td class="num">30.9%</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="longctx">
+  <h2>3. Long-Context Scaling (<code>21.6k → 121.6k</code> Actual Tokens, Elastic <code>q8_0</code> KV)</h2>
+  <div class="card">
+    <p class="sub">DSA sparse attention + Elastic CUDA VMM held prefill <strong>completely flat at ~400 tok/s</strong> and VRAM constant (<code>311 MiB</code> free at <code>121.6k</code>) with <strong>4/4 exact needle recall</strong> and <code>SEN6 55→60 °C</code>.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Context Bucket</th><th class="num">Actual Prompt Tokens</th><th class="num">PP (tok/s)</th><th class="num">TG (tok/s)</th><th class="num">VRAM Hit%</th><th>Needle Recall</th><th class="num">VRAM max / min_free</th><th>SEN6</th><th class="num">CPU brk</th></tr></thead>
+      <tbody>
+        <tr><td>32k (<code>res=0.30</code>)</td><td class="num">21,579</td><td class="num"><strong>398.72</strong></td><td class="num">29.69</td><td class="num">34.5%</td><td><span class="pill p-pass">EXACT</span></td><td class="num">7,640 / 221 MiB</td><td>55 → 60 °C</td><td class="num">1 s</td></tr>
+        <tr><td>64k (<code>res=0.30</code>)</td><td class="num">44,151</td><td class="num"><strong>404.40</strong></td><td class="num">29.84</td><td class="num">30.8%</td><td><span class="pill p-pass">EXACT</span></td><td class="num">7,640 / 221 MiB</td><td>55 → 60 °C</td><td class="num">0 s</td></tr>
+        <tr><td>128k (<code>res=0.30</code>)</td><td class="num">89,187</td><td class="num"><strong>400.83</strong></td><td class="num">28.72</td><td class="num">22.9%</td><td><span class="pill p-pass">EXACT</span></td><td class="num">7,640 / 221 MiB</td><td>55 → 60 °C</td><td class="num">4 s</td></tr>
+        <tr class="win"><td>128k true (<code>res=0.35</code>)</td><td class="num">121,579</td><td class="num"><strong>399.69</strong></td><td class="num">27.18</td><td class="num">18.4%</td><td><span class="pill p-pass">EXACT</span></td><td class="num">7,550 / 311 MiB</td><td>55 → 60 °C</td><td class="num">2 s</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="agent">
+  <h2>4. Phase 3 Quality Gate — 8-Task Tool-Calling Agent Suite</h2>
+  <div class="card">
+    <p><strong>Result: 8/8 PASS (100%)</strong> · 61 tool calls, <strong>0 bad/rejected calls</strong>, 0 length stops, 38,577 completion tokens in 54.0 min (<code>SEN6 57→66 °C</code>, <code>311 MiB</code> free VRAM).</p>
+    <p class="sub"><strong>Diagnostic discovery:</strong> <code>bench/llama-agent-eval.py</code> hardcodes <code>top_p=0.95, top_k=20, min_p=0.0</code>, which disables both <code>strata-nemochonk</code>'s GPU Gumbel-Max sampler and GPU <code>min_p</code> compact filter (<code>-33%</code> decode: <code>30.7 → 20.6 tok/s</code>), compounded by 54 min continuous uncooled runtime (<code>40.7%</code> 400 MHz brake → <code>12.52 tok/s</code> weighted). Switching to Mistral's recommended <code>--top-p 1.0 --min-p 0.005 --top-k 0</code> restored full GPU-side sampling for PatchEval.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Task</th><th>Result</th><th class="num">Turns</th><th class="num">Tool Calls (Bad)</th><th class="num">Tokens</th><th class="num">Wall (s)</th><th class="num">tg (tok/s)</th></tr></thead>
+      <tbody>
+        <tr><td><code>t1-bugfix-stats</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">6</td><td class="num">6 (0)</td><td class="num">734</td><td class="num">46.8</td><td class="num">19.66</td></tr>
+        <tr><td><code>t2-slugify</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">7</td><td class="num">7 (0)</td><td class="num">3,870</td><td class="num">306.4</td><td class="num">13.36</td></tr>
+        <tr><td><code>t3-refactor</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">5</td><td class="num">13 (0)</td><td class="num">815</td><td class="num">77.3</td><td class="num">11.68</td></tr>
+        <tr><td><code>t4-logparse</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">5</td><td class="num">5 (0)</td><td class="num">863</td><td class="num">106.8</td><td class="num">12.36</td></tr>
+        <tr><td><code>t5-config</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">5</td><td class="num">5 (0)</td><td class="num">254</td><td class="num">31.3</td><td class="num">10.02</td></tr>
+        <tr><td><code>t6-lru</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">6</td><td class="num">6 (0)</td><td class="num">6,514</td><td class="num">593.0</td><td class="num">11.63</td></tr>
+        <tr><td><code>t7-calc</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">7</td><td class="num">7 (0)</td><td class="num">10,558</td><td class="num">856.1</td><td class="num">12.45</td></tr>
+        <tr><td><code>t8-scheduler</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">10</td><td class="num">12 (0)</td><td class="num">14,969</td><td class="num">1,222.0</td><td class="num">12.68</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="patcheval">
+  <h2>5. Phase 4 Cooled Per-Task PatchEval (Real Codebases, <code>pi</code>, <code>THINKING=high</code>)</h2>
+  <div class="card">
+    <h3>Side-by-Side Model Matrix (<code>t0..t9</code> + Bonus <code>t14</code>)</h3>
+    <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Task</th>
+          <th>NemoChonk-95B<br><span style="font-weight:400">(UD-Q4_K_XL, high)</span></th>
+          <th>Qwen4-35B<br><span style="font-weight:400">(high 12-05)</span></th>
+          <th>Qwen3.8-125B<br><span style="font-weight:400">(IQ3_XXS)</span></th>
+          <th>Qwen3.8-125B<br><span style="font-weight:400">(IQ3_S)</span></th>
+          <th>DeepSeek V4.1<br><span style="font-weight:400">(hosted)</span></th>
+          <th>Claude Opus 5.5<br><span style="font-weight:400">(CLI high)</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>t0</td><td><code>sqlit-246</code></td><td><span class="pill p-pass">PASS</span> 17.2m · 18.7 t/s</td><td><span class="pill p-pass">PASS</span> 3.8m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-pass">PASS</span> 17m</td><td><span class="pill p-pass">PASS</span> 2m</td><td><span class="pill p-pass">PASS</span> 2m</td></tr>
+        <tr><td>t1</td><td><code>sqlit-260</code></td><td><span class="pill p-fail">FAIL</span> 23.6m · 20.0 t/s</td><td><span class="pill p-pass">PASS</span> 7.6m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-fail">FAIL</span> 24m</td><td><span class="pill p-fail">FAIL</span> 3m</td><td><span class="pill p-pass">PASS</span> 1m</td></tr>
+        <tr class="win"><td>t2</td><td><code>narwhals-3864</code></td><td><span class="pill p-pass">PASS</span> 32.5m · 18.2 t/s</td><td><span class="pill p-warn">TIME</span> 30m</td><td><span class="pill p-warn">TIME</span> 30m</td><td><span class="pill p-warn">LEN</span> 30m</td><td><span class="pill p-pass">PASS</span> 5m</td><td><span class="pill p-fail">FAIL</span> 3m</td></tr>
+        <tr><td>t3</td><td><code>city2graph-121</code></td><td><span class="pill p-pass">PASS</span> 18.5m · 20.9 t/s</td><td><span class="pill p-pass">PASS</span> 8.4m</td><td><span class="pill p-fail">FAIL</span> 1m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-pass">PASS</span> 3m</td><td><span class="pill p-pass">PASS</span> 6m</td></tr>
+        <tr><td>t4</td><td><code>json-repair-207</code></td><td><span class="pill p-pass">PASS</span> 22.9m · 17.5 t/s</td><td><span class="pill p-pass">PASS</span> 26.9m</td><td><span class="pill p-warn">LEN</span> 30m</td><td><span class="pill p-warn">LEN</span> 30m</td><td><span class="pill p-pass">PASS</span> 5m</td><td><span class="pill p-pass">PASS</span> 4m</td></tr>
+        <tr><td>t5</td><td><code>json-repair-191</code></td><td><span class="pill p-pass">PASS</span> 31.6m · 17.2 t/s</td><td><span class="pill p-pass">PASS</span> 9.6m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-warn">TIME</span> 30m</td><td><span class="pill p-pass">PASS</span> 4m</td><td><span class="pill p-pass">PASS</span> 2m</td></tr>
+        <tr><td>t6</td><td><code>json-repair-205</code></td><td><span class="pill p-pass">PASS</span> 26.2m · 18.6 t/s</td><td><span class="pill p-pass">PASS</span> 16.9m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-pass">PASS</span> 2m</td><td><span class="pill p-pass">PASS</span> 2m</td></tr>
+        <tr><td>t7</td><td><code>click-3572</code></td><td><span class="pill p-pass">PASS</span> 9.4m · 21.2 t/s</td><td><span class="pill p-pass">PASS</span> 4.1m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-pass">PASS</span> 19m</td><td><span class="pill p-pass">PASS</span> 2m</td><td><span class="pill p-pass">PASS</span> 1m</td></tr>
+        <tr><td>t8</td><td><code>click-3360</code></td><td><span class="pill p-pass">PASS</span> 3.9m · 30.0 t/s</td><td><span class="pill p-pass">PASS</span> 1.6m</td><td><span class="pill p-pass">PASS</span> 5m</td><td><span class="pill p-pass">PASS</span> 5m</td><td><span class="pill p-pass">PASS</span> 1m</td><td><span class="pill p-pass">PASS</span> 1m</td></tr>
+        <tr><td>t9</td><td><code>click-2790</code></td><td><span class="pill p-pass">PASS</span> 8.0m · 23.4 t/s</td><td><span class="pill p-pass">PASS</span> 4.1m</td><td><span class="pill p-pass">PASS</span> 10m</td><td><span class="pill p-pass">PASS</span> 8m</td><td><span class="pill p-pass">PASS</span> 1m</td><td><span class="pill p-pass">PASS</span> 1m</td></tr>
+        <tr><td>t14</td><td><code>typeguard-499</code></td><td><span class="pill p-fail">FAIL</span> 8.8m · 24.1 t/s</td><td><span class="pill p-fail">FAIL</span> 10.8m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-pass">PASS</span> 30m</td><td><span class="pill p-fail">FAIL</span> 3m</td><td><span class="pill p-pass">PASS</span> 1m</td></tr>
+        <tr class="win"><td colspan="2"><strong>Discriminators (t0..t5)</strong></td><td><strong>5 / 6 (83.3%)</strong></td><td>5 / 6 (4/6 on 12-06)</td><td>3 / 6</td><td>2 / 6</td><td>5 / 6</td><td>5 / 6</td></tr>
+        <tr class="win"><td colspan="2"><strong>Contiguous (t0..t9)</strong></td><td><strong>9 / 10 (90.0%)</strong></td><td>9 / 10</td><td>7 / 10</td><td>6 / 10</td><td>9 / 10</td><td>9 / 10</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Per-Task Thermal, Power &amp; VRAM Telemetry</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Task</th><th>Result</th><th class="num">Wall</th><th class="num">Reqs</th><th class="num">Gen Tok</th><th class="num">Eng tg</th><th class="num">Hit%</th><th>SEN6 (°C)</th><th class="num">GPU W (act)</th><th class="num">Free VRAM</th><th class="num">CPU Brake</th></tr></thead>
+      <tbody>
+        <tr><td><code>t0 sqlit-246</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1,030s</td><td class="num">12</td><td class="num">11,833</td><td class="num">18.66</td><td class="num">37.5%</td><td>55→65→54</td><td class="num">28.9 W</td><td class="num">311 MiB</td><td class="num">24.6%</td></tr>
+        <tr><td><code>t1 sqlit-260</code></td><td><span class="pill p-fail">FAIL</span></td><td class="num">1,416s</td><td class="num">20</td><td class="num">10,008</td><td class="num">19.97</td><td class="num">31.6%</td><td>53→65→51</td><td class="num">30.3 W</td><td class="num">311 MiB</td><td class="num">11.8%</td></tr>
+        <tr><td><code>t2 narwhals-3864</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1,950s</td><td class="num">57</td><td class="num">26,819</td><td class="num">18.23</td><td class="num">31.1%</td><td>50→65→57</td><td class="num">28.2 W</td><td class="num">303 MiB</td><td class="num">32.1%</td></tr>
+        <tr><td><code>t3 city2graph-121</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1,111s</td><td class="num">20</td><td class="num">11,120</td><td class="num">20.93</td><td class="num">33.0%</td><td>55→65→57</td><td class="num">30.8 W</td><td class="num">303 MiB</td><td class="num">15.6%</td></tr>
+        <tr><td><code>t4 json-repair-207</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1,374s</td><td class="num">30</td><td class="num">18,278</td><td class="num">17.48</td><td class="num">31.8%</td><td>55→65→60</td><td class="num">28.3 W</td><td class="num">297 MiB</td><td class="num">33.3%</td></tr>
+        <tr><td><code>t5 json-repair-191</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1,896s</td><td class="num">29</td><td class="num">26,099</td><td class="num">17.15</td><td class="num">31.7%</td><td>55→65→58</td><td class="num">28.0 W</td><td class="num">303 MiB</td><td class="num">39.0%</td></tr>
+        <tr><td><code>t6 json-repair-205</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">1,574s</td><td class="num">29</td><td class="num">21,382</td><td class="num">18.57</td><td class="num">31.3%</td><td>55→65→58</td><td class="num">28.5 W</td><td class="num">315 MiB</td><td class="num">31.8%</td></tr>
+        <tr><td><code>t7 click-3572</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">562s</td><td class="num">15</td><td class="num">6,896</td><td class="num">21.16</td><td class="num">34.4%</td><td>55→65→58</td><td class="num">29.7 W</td><td class="num">311 MiB</td><td class="num">22.9%</td></tr>
+        <tr class="win"><td><code>t8 click-3360</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">233s</td><td class="num">12</td><td class="num">2,863</td><td class="num">29.98</td><td class="num">38.9%</td><td>55→64→58</td><td class="num">31.8 W</td><td class="num">315 MiB</td><td class="num">0.0%</td></tr>
+        <tr><td><code>t9 click-2790</code></td><td><span class="pill p-pass">PASS</span></td><td class="num">478s</td><td class="num">18</td><td class="num">6,799</td><td class="num">23.42</td><td class="num">36.1%</td><td>55→65→59</td><td class="num">29.6 W</td><td class="num">311 MiB</td><td class="num">16.6%</td></tr>
+        <tr><td><code>t14 typeguard-499</code></td><td><span class="pill p-fail">FAIL</span></td><td class="num">525s</td><td class="num">16</td><td class="num">6,636</td><td class="num">24.12</td><td class="num">37.4%</td><td>56→65→58</td><td class="num">31.0 W</td><td class="num">315 MiB</td><td class="num">16.3%</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="lossless">
+  <h2>6. Bonus 100% Lossless Speedup Lab (Phase 4.5)</h2>
+  <div class="card">
+    <p class="sub">Seven additional zero-quality-loss speed hypotheses tested cooled after completing PatchEval. All findings and bugs reported upstream: <a href="https://github.com/Niko1221/Strata/pull/10138#issuecomment-7877749451">PR #10138 comment</a>, <a href="https://github.com/Niko1221/Strata/issues/10390">Issue #10390 ([Engine])</a>, and <a href="https://github.com/Niko1221/Strata/issues/10391">Issue #10391 ([Benchmark])</a>.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Experiment</th><th class="num">tg (tok/s)</th><th class="num">Delta vs Base</th><th>Verdict</th><th>Technical Finding</th></tr></thead>
+      <tbody>
+        <tr class="win"><td><strong><code>--lookup 3</code> (code edit)</strong></td><td class="num"><strong>56.78–58.07</strong></td><td class="num" style="color:var(--pass)"><strong>+111–114%</strong></td><td><span class="pill p-pass">ADOPT</span></td><td>SHA-256 bit-identical to Base; <code>0 GiB</code> VRAM drafter cost; hit 47.5 t/s bursts in PatchEval</td></tr>
+        <tr class="win"><td><strong><code>STRATA_PCIE_COLD_PREFILL=1</code></strong></td><td class="num"><strong>355–502 PP</strong></td><td class="num" style="color:var(--pass)"><strong>+245–385% PP</strong></td><td><span class="pill p-pass">ADOPT</span></td><td>Overrides PCIe x8 22 GB/s auto gate; utilizes 33–34 W GPU TC &amp; keeps CPU cooler</td></tr>
+        <tr class="win"><td><strong><code>--cuda-graph 1</code> + <code>thr=14..16</code></strong></td><td class="num"><strong>30.30–30.46</strong></td><td class="num" style="color:var(--pass)"><strong>+1.0–1.5%</strong></td><td><span class="pill p-pass">ADOPT</span></td><td>Maps 1:1 onto all 14 physical cores (6P+8E); wins 5-min sustained thermal too</td></tr>
+        <tr><td><code>-march=native</code> Raptor Lake rebuild</td><td class="num">30.31</td><td class="num">+0.0%</td><td><span class="pill p-neu">NEUTRAL</span></td><td>Proves CPU cold-expert decode is strictly DDR5 memory-bandwidth bound, not ALU bound</td></tr>
+        <tr><td><code>--kv-init 1024</code> / <code>--promote 1</code></td><td class="num">30.36 / 30.32</td><td class="num">+0.2%</td><td><span class="pill p-neu">NEUTRAL</span></td><td>Identical 616 slots; default <code>--kv-init 4096 --promote 3</code> already optimal</td></tr>
+        <tr><td><code>--promote 0</code> / <code>NCX_TOPK_WARP=1</code></td><td class="num">29.97 / 29.92</td><td class="num" style="color:var(--fail)">-1.1% / -1.3%</td><td><span class="pill p-fail">REJECT</span></td><td><code>--promote 0</code> collapses hit rate 38.2%→11.6%; warp top-k slower on <code>sm_89</code></td></tr>
+        <tr><td>P-core <code>taskset</code> (<code>0-11</code> / <code>0,2..10</code>)</td><td class="num">27.51 / 23.41</td><td class="num" style="color:var(--fail)">-6.4% / -20.3%</td><td><span class="pill p-fail">REJECT</span></td><td>Causes P-core SMT contention &amp; forfeits 8 physical Raptor Lake E-cores</td></tr>
+        <tr><td><strong><code>DFlash2-Q8</code></strong> (<code>TensorFold</code>, 1.10 GiB)</td><td class="num">20.73 / 17.65</td><td class="num" style="color:var(--fail)"><strong>-34.5% / -44.2%</strong></td><td><span class="pill p-fail">REJECT (8GB)</span></td><td>Starves VRAM expert cache (616→252 slots, -59%); batched verify multiplies cold CPU reads across 512 experts (396k vs 158k). Also found 2 PR <code>#10138</code> bugs: <code>k_df2_bilinear_select</code> illegal memory access (<code>nc_engine.cu:7210</code>) &amp; <code>--port</code> omits <code>!dflash2_dir.empty()</code>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <h2>7. How to Run the Winning Setup</h2>
+  <div class="card">
+    <p>Launcher verified end-to-end (start + <code>17*23=391</code> smoke test + clean <code>stop</code> returning RTX 4070 to <code>38 MiB</code> idle):</p>
+<pre><code># Start tuned OpenAI-compatible server on http://127.0.0.1:8099/v1
+./launchers/nemochonk-nano-95b-strata-serve.sh
+
+# Stop cleanly and release GPU VRAM (&lt;50 MiB)
+./launchers/nemochonk-nano-95b-strata-serve.sh stop</code></pre>
+    <ul>
+      <li><strong>Binary:</strong> <code>~/DEV/AI/engines/Strata-nemochonk/build-nemochonk/strata-nemochonk</code> (PR <code>#10138</code>, commit <code>04693a0</code>, native <code>sm_89</code>, 0 spills)</li>
+      <li><strong>Profile &amp; learned eprof:</strong> <code>profiles/nemochonk-nano-95b.json</code> &amp; <code>profiles/nemochonk-nano-95b-eprof.bin</code></li>
+      <li><strong>Winning flags:</strong> <code>STRATA_PCIE_COLD_PREFILL=1 --ctx 131072 --kv q8_0 --elastic 1 --kv-init 4096 --vram-reserve-gb 0.35 --chunk 1024 --cpu-threads 14 --cuda-graph 1 --lookup 3 --lookup-max-t 5 --temp 1.0 --top-p 1.0 --min-p 0.005 --top-k 0</code></li>
+    </ul>
+  </div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const root=document.documentElement,btn=document.getElementById('themeBtn'),tip=document.getElementById('tip');
+btn.onclick=()=>{const cur=root.getAttribute('data-theme');root.setAttribute('data-theme',cur==='dark'?'light':'dark');};
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{tip.textContent=el.getAttribute('data-tip');tip.style.display='block';tip.style.left=Math.min(e.clientX+14,window.innerWidth-355)+'px';tip.style.top=(e.clientY+14)+'px';});
+  el.addEventListener('mouseleave',()=>{tip.style.display='none';});
+});
+</script>
+</body>
+</html>
