@@ -44,7 +44,7 @@ case $CMD in
     [[ -f $PIDF ]] && kill -0 "$(cat $PIDF)" 2>/dev/null && { echo "$NAME already running (pid $(cat $PIDF)) on :$PORT"; exit 0; }
     LOG=runs/serve-$NAME-$(date +%Y%m%d-%H%M).log
     eval "exec $args" < /dev/null > "$LOG" 2>&1 & echo $! > "$PIDF"     # exec: the PID is llama-server itself, so stop kills it
-    if "$ROOT/bench/llama-wait-ready.sh" "$PORT" 300 > /dev/null; then echo "$NAME ready on http://127.0.0.1:$PORT/v1 (pid $(cat $PIDF), log $LOG)"
+    if "$ROOT/bench/llama-wait-ready.sh" "$PORT" 300 > /dev/null; then echo "$NAME ready — WebUI: http://127.0.0.1:$PORT/  | API: http://127.0.0.1:$PORT/v1 (pid $(cat $PIDF), log $LOG)"
     else echo "$NAME failed to start - see $LOG"; tail -3 "$LOG"; rm -f "$PIDF"; exit 1; fi ;;
   *) echo "unknown command $CMD"; exit 1 ;;
 esac

@@ -1,0 +1,28 @@
+{
+  "name": "lfm3-vl-2b",
+  "engine": "llama.cpp",
+  "binary": "/home/sum/DEV/AI/engines/llama-b13565-cuda13.5/llama-server",
+  "gguf": "/home/sum/.cache/huggingface/models/LiquidAI/LFM3-VL-2B-GGUF/LFM3-VL-2B-QAD-Q4_0.gguf",
+  "mmproj": "/home/sum/.cache/huggingface/models/LiquidAI/LFM3-VL-2B-GGUF/mmproj-LFM3-VL-2B-Q8_0.gguf",
+  "port": 8098,
+  "ctx": 32768,
+  "kv": "q8_0",
+  "parallel": 1,
+  "gpu_layers": 99,
+  "vision": true,
+  "extra_args": [
+    "-fa",
+    "on",
+    "--temp",
+    "0.1",
+    "--top-k",
+    "50",
+    "--top-p",
+    "1.0",
+    "--min-p",
+    "0.0",
+    "--repeat-penalty",
+    "1.1"
+  ],
+  "notes": "LiquidAI LFM3-VL-2B (QAD-Q4_0, 1.0 GB) + Q8_0 vision projector (194 MB) on llama.cpp b13565 CUDA 13.5. Fits 100% in VRAM on RTX 4070 Laptop 8 GB with 32k q8_0 KV and built-in Llama Chat WebUI on http://127.0.0.1:8098/."
+}
