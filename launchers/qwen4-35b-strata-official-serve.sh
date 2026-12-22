@@ -19,10 +19,10 @@ cd "$ROOT"
 mkdir -p "$ROOT/runs"
 QUANT=${QUANT:-gsq-iq3xxs}
 PORT=${PORT:-8099}
-EXE=${EXE:-$ENGINES/Strata/build-q4-native/strata}
-[[ -x "$EXE" ]] || EXE=$ENGINES/strata-official-0.1.77/strata
-SRV=${SRV:-/home/sum/.local/share/strata/terminal/0.1.77}
-TPY=${TPY:-/home/sum/.local/share/strata/terminal/0.1.77/python/bin/python3.12}
+EXE=${EXE:-/home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.89-linux-x86_64-cuda-cuda13/strata}
+[[ -x "$EXE" ]] || EXE=$ENGINES/Strata/build-q4-native/strata
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.90}
+TPY=${TPY:-$SRV/python/bin/python3.12}
 M=/home/sum/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF
 S2=${S2:-$M/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf}                # PLE / n-gram table (IQ4_NL, 11 GB in RAM)
 DF2=/home/sum/.cache/huggingface/dflash2                                 # DFlash2 drafter (RadixArk/Qwen4-35B-A3B-Dflash2, 399 MiB VRAM)
@@ -66,7 +66,7 @@ cfg,exe,tok,log,srv,*args=sys.argv[1:]
 eff={"off":"none"}.get(os.environ.get("EFFORT") or "", os.environ.get("EFFORT") or None)
 if eff not in (None,"none","low","medium","high"): sys.exit(f"EFFORT must be off|low|medium|high, not {eff}")
 json.dump({"exe":exe,"args":args,"args_written":args,"cwd":srv,"tokenizer":tok,"model_name":os.environ.get("MODEL_NAME","qwen4-35b-a3b-gsq-iq3xxs-strata"),
-           "log":log+".engine","lib_dirs":[],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0","STRATA_NATIVE_DENSE_ARENA":"1","STRATA_CUDA_STACK_BYTES":"256","STRATA_HC_SOA128":"1","STRATA_GDN_PIPE_T8":"1","STRATA_KV_STREAM_FAST":"1","STRATA_QSA_SPLIT_ATTN":"2","STRATA_PROMPT_ATTN_P2":"3",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
+           "log":log+".engine","lib_dirs":[os.path.dirname(exe)],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0","STRATA_NATIVE_DENSE_ARENA":"1","STRATA_CUDA_STACK_BYTES":"256","STRATA_HC_SOA128":"1","STRATA_GDN_PIPE_T8":"1","STRATA_KV_STREAM_FAST":"1","STRATA_QSA_SPLIT_ATTN":"2","STRATA_PROMPT_ATTN_P2":"3",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
 EOF
 ( cd $SRV && exec $TPY serve/server.py --engine strata --config "$CFG" --port "$PORT" --no-api-key ) > "$LOG" 2>&1 < /dev/null &
 SPID=$!
