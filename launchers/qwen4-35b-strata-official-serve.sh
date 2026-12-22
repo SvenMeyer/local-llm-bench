@@ -19,6 +19,8 @@ cd "$ROOT"
 mkdir -p "$ROOT/runs"
 QUANT=${QUANT:-gsq-iq3xxs}
 PORT=${PORT:-8099}
+HOST=${HOST:-127.0.0.1}
+OPEN=${OPEN:-0}
 EXE=${EXE:-/home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.89-linux-x86_64-cuda-cuda13/strata}
 [[ -x "$EXE" ]] || EXE=$ENGINES/Strata/build-q4-native/strata
 SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.90}
@@ -68,15 +70,17 @@ if eff not in (None,"none","low","medium","high"): sys.exit(f"EFFORT must be off
 json.dump({"exe":exe,"args":args,"args_written":args,"cwd":srv,"tokenizer":tok,"model_name":os.environ.get("MODEL_NAME","qwen4-35b-a3b-gsq-iq3xxs-strata"),
            "log":log+".engine","lib_dirs":[os.path.dirname(exe)],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0","STRATA_NATIVE_DENSE_ARENA":"1","STRATA_CUDA_STACK_BYTES":"256","STRATA_HC_SOA128":"1","STRATA_GDN_PIPE_T8":"1","STRATA_KV_STREAM_FAST":"1","STRATA_QSA_SPLIT_ATTN":"2","STRATA_PROMPT_ATTN_P2":"3",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
 EOF
-( cd $SRV && exec $TPY serve/server.py --engine strata --config "$CFG" --port "$PORT" --no-api-key ) > "$LOG" 2>&1 < /dev/null &
+srv_args=(serve/server.py --engine strata --config "$CFG" --host "$HOST" --port "$PORT" --api-monitor --no-api-key)
+[[ "$OPEN" == "1" ]] && srv_args+=(--open)
+( cd $SRV && exec $TPY "${srv_args[@]}" ) > "$LOG" 2>&1 < /dev/null &
 SPID=$!
 for i in $(seq 1 150); do
-  curl -s -m3 localhost:$PORT/health 2>/dev/null | grep -q '"ok"' && break
+  curl -s -m3 http://127.0.0.1:$PORT/health 2>/dev/null | grep -q '"ok"' && break
   kill -0 $SPID 2>/dev/null || { echo "server died:"; tail -20 "$LOG"; exit 1; }
   sleep 2
 done
-out=$(curl -s -m 600 localhost:$PORT/v1/chat/completions -H 'Content-Type: application/json' \
+out=$(curl -s -m 600 http://127.0.0.1:$PORT/v1/chat/completions -H 'Content-Type: application/json' \
   -d '{"model":"x","messages":[{"role":"user","content":"What is 17*23? Reply with just the number."}],"max_tokens":4096}' \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print((d["choices"][0]["message"].get("content") or "")[:40], d.get("usage",{}).get("completion_tokens"))' 2>&1)
-echo "listening on http://127.0.0.1:${PORT}/v1 (port ${PORT}, model ${MODEL_NAME}, quant ${QUANT}, ctx ${CTX}, PID ${SPID}, log ${LOG}), VRAM $(nvidia-smi --query-gpu=memory.used --format=csv,noheader), smoke: $out"
+echo "WebUI: http://${HOST}:${PORT}/  | API: http://${HOST}:${PORT}/v1  | Monitor: http://${HOST}:${PORT}/api-monitor (model ${MODEL_NAME}, quant ${QUANT}, ctx ${CTX}, PID ${SPID}, log ${LOG}), VRAM $(nvidia-smi --query-gpu=memory.used --format=csv,noheader), smoke: $out"
 [[ "$out" == *391* ]]

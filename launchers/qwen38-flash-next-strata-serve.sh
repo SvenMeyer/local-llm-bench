@@ -18,14 +18,16 @@ cd "$ROOT"
 mkdir -p "$ROOT/runs"
 
 PORT=${PORT:-8099}
+HOST=${HOST:-127.0.0.1}
+OPEN=${OPEN:-0}
 EXE=${EXE:-$ENGINES/Strata/build-fn-native/strata}
 LIB_DIR=""
 if [[ ! -x "$EXE" ]]; then
-  EXE=/home/sum/.local/share/strata/components/engine/0.1.67-linux-x86_64-cuda-cuda13/strata
-  LIB_DIR=/home/sum/.local/share/strata/components/engine/0.1.67-linux-x86_64-cuda-cuda13
+  EXE=/home/sum/.local/share/strata/components/engine/0.1.84-linux-x86_64-cuda-cuda13/strata
+  LIB_DIR=/home/sum/.local/share/strata/components/engine/0.1.84-linux-x86_64-cuda-cuda13
 fi
-SRV=${SRV:-/home/sum/.local/share/strata/terminal/0.1.77}
-TPY=${TPY:-/home/sum/.local/share/strata/terminal/0.1.77/python/bin/python3.12}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.90}
+TPY=${TPY:-$SRV/python/bin/python3.12}
 
 HF=/home/sum/.cache/huggingface
 PACK=${PACK:-$HF/packs/iq3_xxs}
@@ -85,15 +87,17 @@ json.dump({
 }, open(cfg, "w"), indent=1)
 EOF
 
-( cd "$SRV" && exec "$TPY" serve/server.py --engine strata --config "$CFG" --port "$PORT" --no-api-key ) > "$LOG" 2>&1 < /dev/null &
+srv_args=(serve/server.py --engine strata --config "$CFG" --host "$HOST" --port "$PORT" --api-monitor --no-api-key)
+[[ "$OPEN" == "1" ]] && srv_args+=(--open)
+( cd "$SRV" && exec "$TPY" "${srv_args[@]}" ) > "$LOG" 2>&1 < /dev/null &
 SPID=$!
 for i in $(seq 1 180); do
-  curl -s -m3 localhost:$PORT/health 2>/dev/null | grep -q '"ok"' && break
+  curl -s -m3 http://127.0.0.1:$PORT/health 2>/dev/null | grep -q '"ok"' && break
   kill -0 $SPID 2>/dev/null || { echo "server died:"; tail -20 "$LOG"; exit 1; }
   sleep 2
 done
-out=$(curl -s -m 600 localhost:$PORT/v1/chat/completions -H 'Content-Type: application/json' \
+out=$(curl -s -m 600 http://127.0.0.1:$PORT/v1/chat/completions -H 'Content-Type: application/json' \
   -d '{"model":"x","messages":[{"role":"user","content":"What is 17*23? Reply with just the number."}],"max_tokens":512}' \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print((d["choices"][0]["message"].get("content") or "")[:40], d.get("usage",{}).get("completion_tokens"))' 2>&1)
-echo "listening on http://127.0.0.1:${PORT}/v1 (port ${PORT}, model ${MODEL_NAME}, ctx ${CTX}, PID ${SPID}, log ${LOG}), VRAM $(nvidia-smi --query-gpu=memory.used --format=csv,noheader), smoke: $out"
+echo "WebUI: http://${HOST}:${PORT}/  | API: http://${HOST}:${PORT}/v1  | Monitor: http://${HOST}:${PORT}/api-monitor (model ${MODEL_NAME}, ctx ${CTX}, PID ${SPID}, log ${LOG}), VRAM $(nvidia-smi --query-gpu=memory.used --format=csv,noheader), smoke: $out"
 [[ "$out" == *391* ]]
