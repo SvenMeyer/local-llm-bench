@@ -36,12 +36,23 @@ EOF
 )
 case $CMD in
   args) echo "$args" ;;
-  stop) if [[ -f $PIDF ]] && kill "$(cat $PIDF)" 2>/dev/null; then
-          for i in $(seq 1 20); do kill -0 "$(cat $PIDF)" 2>/dev/null || break; sleep 1; done
-          kill -0 "$(cat $PIDF)" 2>/dev/null && { echo "$NAME still running (pid $(cat $PIDF))"; exit 1; }
-          echo "stopped $NAME"; else echo "$NAME not running"; fi; rm -f "$PIDF" ;;
+  stop)
+    stopped=0
+    if [[ -f $PIDF ]] && kill "$(cat "$PIDF")" 2>/dev/null; then
+      for i in $(seq 1 20); do kill -0 "$(cat "$PIDF")" 2>/dev/null || break; sleep 1; done
+      kill -0 "$(cat "$PIDF")" 2>/dev/null && kill -KILL "$(cat "$PIDF")" 2>/dev/null
+      stopped=1
+    fi
+    rm -f "$PIDF"
+    if pkill -TERM -f "llama-server.*--port $PORT(\s|$)" 2>/dev/null; then
+      for i in $(seq 1 15); do pgrep -f "llama-server.*--port $PORT(\s|$)" >/dev/null || break; sleep 1; done
+      pkill -KILL -f "llama-server.*--port $PORT(\s|$)" 2>/dev/null || true
+      stopped=1
+    fi
+    if [[ $stopped == 1 ]]; then echo "stopped $NAME"; else echo "$NAME not running"; fi ;;
   start)
-    [[ -f $PIDF ]] && kill -0 "$(cat $PIDF)" 2>/dev/null && { echo "$NAME already running (pid $(cat $PIDF)) on :$PORT"; exit 0; }
+    if [[ -f $PIDF ]] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then echo "$NAME already running (pid $(cat "$PIDF")) on :$PORT"; exit 0; fi
+    if pgrep -f "llama-server.*--port $PORT(\s|$)" >/dev/null; then echo "$NAME already running on :$PORT (no pidfile)"; exit 0; fi
     LOG=runs/serve-$NAME-$(date +%Y%m%d-%H%M).log
     eval "exec $args" < /dev/null > "$LOG" 2>&1 & echo $! > "$PIDF"     # exec: the PID is llama-server itself, so stop kills it
     if "$ROOT/bench/llama-wait-ready.sh" "$PORT" 300 > /dev/null; then echo "$NAME ready — WebUI: http://127.0.0.1:$PORT/  | API: http://127.0.0.1:$PORT/v1 (pid $(cat $PIDF), log $LOG)"

@@ -1,7 +1,7 @@
 {
   "name": "lfm3-vl-2b",
   "engine": "llama.cpp",
-  "binary": "/home/sum/DEV/AI/engines/llama-b13565-cuda13.5/llama-server",
+  "binary": "/home/sum/DEV/AI/engines/llama-b13604-cuda13.5/llama-server",
   "gguf": "/home/sum/.cache/huggingface/models/LiquidAI/LFM3-VL-2B-GGUF/LFM3-VL-2B-QAD-Q4_0.gguf",
   "mmproj": "/home/sum/.cache/huggingface/models/LiquidAI/LFM3-VL-2B-GGUF/mmproj-LFM3-VL-2B-Q8_0.gguf",
   "port": 8098,

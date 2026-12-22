@@ -1,7 +1,7 @@
 {
   "name": "medgemma2-e4b",
   "engine": "llama.cpp",
-  "binary": "/home/sum/.unsloth/llama.cpp/build/bin/llama-server",
+  "binary": "/home/sum/DEV/AI/engines/llama-b13604-cuda13.5/llama-server",
   "studio_model_id": "unsloth/medgemma-2-E4B-it-GGUF:UD-Q6_K_XL",
   "gguf": "/home/sum/.cache/huggingface/hub/models--unsloth--medgemma-2-E4B-it-GGUF/snapshots/2b6419abdd5464520b48c3e62415c9f18e5dd2c2/medgemma-2-E4B-it-UD-Q6_K_XL.gguf",
   "mmproj": "/home/sum/.cache/huggingface/hub/models--unsloth--medgemma-2-E4B-it-GGUF/snapshots/2b6419abdd5464520b48c3e62415c9f18e5dd2c2/mmproj-F16.gguf",
