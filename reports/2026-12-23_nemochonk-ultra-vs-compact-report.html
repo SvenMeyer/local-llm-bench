@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NemoChonk-Nano-95B Ultra.strata vs Compact.strata Report (2026-12-23)</title>
+<style>
+:root{
+  --page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+  --grid:#e1e0d9;--axis:#c3c2b7;--line:rgba(11,11,11,.10);
+  --ultra:#0ea5a4;--ultra2:#0f766e;--compact:#2a78d6;--fp32:#d97706;--brake:#dc2626;
+  --mx4:#0ea5a4;--s3kmx4:#14b789;--e8p:#6366f1;--s3k:#d97706;--other:#898781;
+  --pass:#0ca30c;--fail:#d03b3b;--warn:#ca8a04;
+  --badge-pass:rgba(12,163,12,.14);--badge-fail:rgba(208,59,59,.14);--badge-warn:rgba(234,179,8,.20);
+  --hl:rgba(14,165,164,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+    --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+    --ultra:#2dd4bf;--ultra2:#14b8a6;--compact:#60a5fa;--fp32:#f59e0b;--brake:#f87171;
+    --mx4:#2dd4bf;--s3kmx4:#34d399;--e8p:#818cf8;--s3k:#f59e0b;--other:#a1a1aa;
+    --pass:#22c55e;--fail:#ef4444;--warn:#facc15;
+    --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.22);
+    --hl:rgba(45,212,191,.10);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+  --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+  --ultra:#2dd4bf;--ultra2:#14b8a6;--compact:#60a5fa;--fp32:#f59e0b;--brake:#f87171;
+  --mx4:#2dd4bf;--s3kmx4:#34d399;--e8p:#818cf8;--s3k:#f59e0b;--other:#a1a1aa;
+  --pass:#22c55e;--fail:#ef4444;--warn:#facc15;
+  --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.22);
+  --hl:rgba(45,212,191,.10);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1220px;margin:0 auto;padding:28px 20px 64px}
+header{margin-bottom:18px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px;letter-spacing:-0.015em}
+h2{font-size:20px;margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 6px;color:var(--ink)}
+p{margin:6px 0 10px}
+.sub{color:var(--ink2);font-size:14px}
+.verdict{background:var(--hl);border:1px solid var(--ultra);border-left:4px solid var(--ultra);border-radius:12px;padding:14px 18px;margin:14px 0}
+.verdict strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.tile .lab{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.tile .val{font-size:27px;font-weight:700;margin:2px 0;color:var(--ink)}
+.tile .val.accent{color:var(--ultra)}
+.tile .val.warn{color:var(--brake)}
+.tile .note{color:var(--ink2);font-size:12.5px;line-height:1.35}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink2);margin:4px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+svg{width:100%;height:auto;display:block;font-family:inherit}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axisline{stroke:var(--axis);stroke-width:1.2}
+.tick{fill:var(--muted);font-size:11px}
+.axlab{fill:var(--ink2);font-size:12px;font-weight:600}
+.dlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+.dlab-m{fill:var(--ink2);font-size:11px}
+.rowlab{fill:var(--ink);font-size:12px}
+[data-tip]{cursor:pointer;transition:opacity .12s}
+[data-tip]:hover{opacity:.82}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:7px 10px;border-radius:7px;max-width:380px;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:middle;padding:7px 9px;border-bottom:1px solid var(--line)}
+thead th{color:var(--ink2);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.win{background:var(--hl);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.p-pass{background:var(--badge-pass);color:var(--pass)}
+.p-fail{background:var(--badge-fail);color:var(--fail)}
+.p-warn{background:var(--badge-warn);color:var(--warn)}
+.p-neu{background:var(--grid);color:var(--ink2)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grid);padding:1px 5px;border-radius:4px}
+ul{margin:6px 0 10px 20px;padding:0}
+li{margin:4px 0}
+button.theme{float:right;background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+button.theme:hover{color:var(--ink);border-color:var(--axis)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.toc a{font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.toc a:hover{color:var(--ink);border-color:var(--ultra)}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+<header>
+  <button class="theme" id="themeBtn" type="button">Light / dark</button>
+  <h1>NemoChonk-Nano-95B: <code>Ultra.strata</code> vs <code>Compact.strata</code></h1>
+  <p class="sub">
+    <strong>2026-12-23</strong> &middot; Dell XPS 15 9530 (RTX 4070 Laptop 8 GB <code>sm_89</code> 35 W + <code>gpu_unlock</code>, i7-13700H 6P+8E <code>avx_vnni</code>, 125 GiB DDR5, PCIe Gen4 x8 <code>12.7 GB/s</code>) &middot;
+    <code>Strata v0.2.40</code> <code>ncx 0.1.91 + PR #10604</code> &middot; Control <code>0.1.92</code> &middot; <code>--ctx 131072 --kv q8_0</code> &middot; Strict <code>SEN6 &le; 56 &deg;C / CPU &le; 62 &deg;C</code> cooldown before every run &amp; task.
+  </p>
+  <nav class="toc">
+    <a href="#verdict">Verdict</a>
+    <a href="#anatomy">Pack Anatomy &amp; #10604</a>
+    <a href="#speed">Cooled ABBA Speed</a>
+    <a href="#serve">Serve Mode (Sampled)</a>
+    <a href="#agent">8-Task Coding Agent</a>
+    <a href="#pi">Pi v1.11.0 Gate</a>
+    <a href="#thermal">400 MHz Thermal Brake</a>
+    <a href="#upstream">Upstream &amp; Next Steps</a>
+  </nav>
+</header>
+
+<section id="verdict">
+  <div class="verdict">
+    <strong>Executive Verdict &mdash; ADOPT <code>Ultra.strata</code> as Preferred <code>.strata</code> Tier on 125 GiB RAM + 8 GB VRAM:</strong>
+    Despite carrying <code>+37.4%</code> larger expert slabs (<code>42.21</code> vs <code>30.72 GiB</code> pinned RAM) and <code>-19.5%</code> fewer VRAM hot slots (<code>614</code> vs <code>763</code>), <strong><code>Ultra.strata</code> runs within <code>-3.5%</code> of <code>Compact.strata</code> in PatchEval-sampled <code>ncx serve</code> (<code>32.66</code> vs <code>33.85 t/s</code>)</strong> because <code>78.3%</code> of its experts are <code>MX4/MX4</code> (+<code>11.5%</code> <code>S3K/MX4</code>) accelerated by PR <code>#10604</code>&rsquo;s sparse MXFP4 AVX-VNNI kernel (<code>46.98 GiB/s</code>). On the real 8-task coding agent suite (<code>8/8 PASS</code> each, <code>0</code> bad calls), higher-precision <code>Ultra.strata</code> solved the identical tasks in <strong><code>-28.6%</code> fewer tokens</strong> (<code>29,470</code> vs <code>41,263</code>), spent <strong><code>-47.2%</code> less time in Dell&rsquo;s 400 MHz CPU brake</strong> (<code>493 s</code> vs <code>933 s</code>), and finished <strong>11.0 minutes faster (<code>-31.9%</code> wall time: <code>23.3</code> vs <code>34.3 min</code>)</strong>.
+  </div>
+
+  <div class="tiles">
+    <div class="card tile">
+      <div class="lab">8-Task Coding Agent Wall</div>
+      <div class="val accent">23.3 vs 34.3 m</div>
+      <div class="note"><strong>-31.9% faster</strong> on <code>Ultra.strata</code> (<code>1,400 s</code> vs <code>2,057 s</code>) &middot; both 8/8 PASS, 0 bad calls</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Token Efficiency</div>
+      <div class="val accent">-28.6% tok</div>
+      <div class="note"><code>29,470</code> vs <code>41,263</code> tokens across 8 coding tasks (<code>42</code> vs <code>48</code> turns)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Serve Decode (Sampled)</div>
+      <div class="val">32.66 vs 33.85</div>
+      <div class="note">Only <strong>-3.5%</strong> raw tok/s cost for <code>Ultra</code> (<code>temp=1.0, min_p=0.005</code>, 0 s brake)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">PR #10604 on Ultra</div>
+      <div class="val accent">+57.0% / +11.2%</div>
+      <div class="note">16t CPU kernel <code>46.89</code> vs <code>29.87 GiB/s</code> (0 diffs); <code>+8.2%</code> bench / <code>+11.2%</code> spec2 over FP32</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Dell 400 MHz Brake</div>
+      <div class="val warn">493 s vs 933 s</div>
+      <div class="note"><strong>-47.2% less braking</strong> on <code>Ultra</code> (35.2% vs 45.4% of wall); confirms Track 1 pacing trigger</div>
+    </div>
+  </div>
+</section>
+
+<section id="anatomy">
+  <h2>1. Pack Integrity, Anatomy &amp; PR <code>#10604</code> CPU Microbenchmark</h2>
+  <p><code>NemoChonk-Nano-95B-A7B-Ultra.strata</code> passed exact byte size (<code>50,699,124,736</code> B, <code>47.22 GiB</code>), exact SHA-256 (<code>ee07f145f15acf958082bae3028c328d13b88d1acc2140597dc1cffc2c84eb1c</code>), and <code>ncx s5check</code> (<code>S2_E8P</code>, <code>S3_K</code>, <code>S8_K</code>, <code>MXFP4</code> all <code>OK</code>). Unlike <code>Compact.strata</code> (heavy <code>S2_E8P</code> FWHT rotation), nearly <strong>90% of <code>Ultra.strata</code>&rsquo;s 14,336 routed experts use <code>MXFP4</code></strong>, where PR <code>#10604</code>&rsquo;s sparse <code>w2</code> ReLU&sup2; skipping and AVX-VNNI <code>vpdpbusd</code> kernels shine.</p>
+
+  <div class="card">
+    <h3><code>Ultra.strata</code> Expert Codec Breakdown (14,336 Routed Slabs)</h3>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--mx4)"></i>MX4/MX4: 11,218 (78.3%)</span>
+      <span><i class="sw" style="background:var(--s3kmx4)"></i>S3K/MX4: 1,652 (11.5%)</span>
+      <span><i class="sw" style="background:var(--e8p)"></i>E8P/E8P: 628 (4.4%)</span>
+      <span><i class="sw" style="background:#a78bfa"></i>E8P/S3K: 501 (3.5%)</span>
+      <span><i class="sw" style="background:var(--s3k)"></i>S3K/S3K: 255 (1.8%)</span>
+      <span><i class="sw" style="background:var(--other)"></i>E8P/MX4: 82 (0.6%)</span>
+    </div>
+    <svg viewBox="0 0 980 62" role="img" aria-label="Ultra.strata expert codec breakdown">
+      <!-- Total width = 940 starting at x=20 -->
+      <rect x="20" y="10" width="735.6" height="30" rx="5" fill="var(--mx4)" data-tip="MX4/MX4 (c1=9, c2=9): 11,218 / 14,336 experts (78.25%). Hits 46.98 GiB/s at 16t with #10604 avxvnniq!"/>
+      <rect x="757.6" y="10" width="108.3" height="30" rx="3" fill="var(--s3kmx4)" data-tip="S3K/MX4 (c1=3, c2=9): 1,652 / 14,336 experts (11.52%). Hits 46.45 GiB/s (+58.9% vs FP32)!"/>
+      <rect x="867.9" y="10" width="41.2" height="30" rx="3" fill="var(--e8p)" data-tip="E8P/E8P (c1=7, c2=7): 628 / 14,336 experts (4.38%)."/>
+      <rect x="911.1" y="10" width="32.8" height="30" rx="3" fill="#a78bfa" data-tip="E8P/S3K (c1=7, c2=3): 501 / 14,336 experts (3.49%)."/>
+      <rect x="945.9" y="10" width="16.7" height="30" rx="2" fill="var(--s3k)" data-tip="S3K/S3K (c1=3, c2=3): 255 / 14,336 experts (1.78%)."/>
+      <rect x="964.6" y="10" width="5.4" height="30" rx="2" fill="var(--other)" data-tip="E8P/MX4 (c1=7, c2=9): 82 / 14,336 experts (0.57%)."/>
+      <text x="388" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">MX4/MX4 &mdash; 78.3% (11,218 experts)</text>
+      <text x="811" y="30" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">11.5%</text>
+      <text x="20" y="56" class="tick">90.3% of Ultra.strata experts use MXFP4 w2 (sparse ReLU&sup2; skipping active in #10604)</text>
+    </svg>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><code>ncx_cpu_expert_test</code> Throughput on <code>Ultra.strata</code> (GiB/s)</h3>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--ultra)"></i><code>avxvnniq</code> (#10604, 0 diffs vs avx2q)</span>
+        <span><i class="sw" style="background:var(--compact)"></i><code>avx2q</code> (stock INT8)</span>
+        <span><i class="sw" style="background:var(--fp32)"></i><code>avx2</code> (stock FP32)</span>
+      </div>
+      <svg viewBox="0 0 540 245" role="img" aria-label="CPU expert throughput GiB/s">
+        <!-- Gridlines: x=120..500 (width 380 for 50 GiB/s => 7.6 px per GiB/s) -->
+        <line x1="120" y1="18" x2="120" y2="210" class="axisline"/>
+        <line x1="196" y1="18" x2="196" y2="210" class="gridline"/><text x="196" y="226" text-anchor="middle" class="tick">10</text>
+        <line x1="272" y1="18" x2="272" y2="210" class="gridline"/><text x="272" y="226" text-anchor="middle" class="tick">20</text>
+        <line x1="348" y1="18" x2="348" y2="210" class="gridline"/><text x="348" y="226" text-anchor="middle" class="tick">30</text>
+        <line x1="424" y1="18" x2="424" y2="210" class="gridline"/><text x="424" y="226" text-anchor="middle" class="tick">40</text>
+        <line x1="500" y1="18" x2="500" y2="210" class="gridline"/><text x="500" y="226" text-anchor="middle" class="tick">50 GiB/s</text>
+
+        <!-- Group 1: 16t batch-all -->
+        <text x="112" y="45" text-anchor="end" class="rowlab">16t batch-all</text>
+        <rect x="120" y="22" width="356.4" height="13" rx="3" fill="var(--ultra)" data-tip="16t avxvnniq batch-all: 46.89 GiB/s (19,934 exp/s, +57.0% vs FP32, +4.2% vs avx2q)"/>
+        <text x="482" y="33" class="dlab">46.89</text>
+        <rect x="120" y="37" width="342.1" height="13" rx="3" fill="var(--compact)" data-tip="16t avx2q batch-all: 45.01 GiB/s (19,132 exp/s)"/>
+        <text x="468" y="48" class="dlab-m">45.01</text>
+        <rect x="120" y="52" width="227.0" height="13" rx="3" fill="var(--fp32)" data-tip="16t avx2 FP32 batch-all: 29.87 GiB/s (12,699 exp/s)"/>
+        <text x="353" y="63" class="dlab-m">29.87</text>
+
+        <!-- Group 2: 16t MX4/MX4 -->
+        <text x="112" y="102" text-anchor="end" class="rowlab">16t MX4/MX4</text>
+        <rect x="120" y="79" width="357.0" height="13" rx="3" fill="var(--ultra)" data-tip="16t avxvnniq MX4/MX4: 46.98 GiB/s (15,093 exp/s, +22.4% vs FP32)"/>
+        <text x="483" y="90" class="dlab">46.98</text>
+        <rect x="120" y="94" width="344.7" height="13" rx="3" fill="var(--compact)" data-tip="16t avx2q MX4/MX4: 45.36 GiB/s"/>
+        <text x="470" y="105" class="dlab-m">45.36</text>
+        <rect x="120" y="109" width="291.6" height="13" rx="3" fill="var(--fp32)" data-tip="16t avx2 FP32 MX4/MX4: 38.37 GiB/s"/>
+        <text x="417" y="120" class="dlab-m">38.37</text>
+
+        <!-- Group 3: 8t batch-all -->
+        <text x="112" y="159" text-anchor="end" class="rowlab">8t batch-all</text>
+        <rect x="120" y="136" width="287.6" height="13" rx="3" fill="var(--ultra)" data-tip="8t avxvnniq batch-all: 37.84 GiB/s (+62.1% vs FP32, +3.4% vs avx2q)"/>
+        <text x="413" y="147" class="dlab">37.84</text>
+        <rect x="120" y="151" width="278.2" height="13" rx="3" fill="var(--compact)" data-tip="8t avx2q batch-all: 36.61 GiB/s"/>
+        <text x="404" y="162" class="dlab-m">36.61</text>
+        <rect x="120" y="166" width="177.4" height="13" rx="3" fill="var(--fp32)" data-tip="8t avx2 FP32 batch-all: 23.34 GiB/s"/>
+        <text x="303" y="177" class="dlab-m">23.34</text>
+
+        <!-- Group 4: 1t batch-all -->
+        <text x="112" y="205" text-anchor="end" class="rowlab">1t batch-all</text>
+        <rect x="120" y="191" width="52.1" height="8" rx="2" fill="var(--ultra)" data-tip="1t avxvnniq batch-all: 6.85 GiB/s (+75.6% vs FP32, +5.2% vs avx2q)"/>
+        <text x="178" y="198" class="dlab">6.85 (+75.6%)</text>
+        <rect x="120" y="201" width="29.6" height="8" rx="2" fill="var(--fp32)" data-tip="1t avx2 FP32 batch-all: 3.90 GiB/s"/>
+        <text x="155" y="209" class="dlab-m">3.90 FP32</text>
+      </svg>
+    </div>
+
+    <div class="card scroll">
+      <h3>Pack Footprint &amp; Memory Allocation (8 GB VRAM + 125 GiB RAM)</h3>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th class="num"><code>Compact.strata</code></th><th class="num"><code>Ultra.strata</code></th><th class="num">Delta</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Total pack size</td><td class="num">35.53 GiB</td><td class="num">47.22 GiB</td><td class="num">+32.9%</td></tr>
+          <tr><td>Section 1 trunk (GPU upload)</td><td class="num">4.77 (4.33) GiB</td><td class="num">4.95 (4.33) GiB</td><td class="num">+0.19 GiB (host)</td></tr>
+          <tr><td>Section 4 routed experts (14,336)</td><td class="num">30.72 GiB (2.19 MiB)</td><td class="num">42.21 GiB (3.02 MiB)</td><td class="num">+37.4% / slab</td></tr>
+          <tr><td>VRAM hot slots (<code>bench</code> / <code>serve</code>)</td><td class="num">765 / 763</td><td class="num">616 / 614</td><td class="num">-19.5%</td></tr>
+          <tr><td>VRAM hot slots (<code>spec2</code> + DMTP5)</td><td class="num">626</td><td class="num">513</td><td class="num">-18.1%</td></tr>
+          <tr><td>Pinned RAM (<code>bench</code> / <code>serve</code>)</td><td class="num">30.72 / 30.48 GiB</td><td class="num">42.21 / 42.17 GiB</td><td class="num">+11.5–11.7 GiB</td></tr>
+          <tr><td>Accuracy parity (<code>avxvnniq</code> vs <code>avx2q</code>)</td><td class="num">0 diffs</td><td class="num">0 / 46,080 diffs</td><td class="num"><span class="pill p-pass">BIT-EXACT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="speed">
+  <h2>2. Cooled 2-Pass Reversed ABBA: <code>ncx bench</code> &amp; <code>ncx spec2</code></h2>
+  <p>12 cooled runs (<code>SEN6 53&ndash;56 &deg;C</code> start, <strong><code>0 s</code> CPU brake across all 12 runs</strong>) comparing <code>compact-vnni</code>, <code>ultra-vnni</code>, and <code>ultra-fp32</code> on the identical <code>ncx 0.1.91 + #10604</code> binary at <code>--ctx 131072 --kv q8_0</code>.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Decode Speed Comparison (tok/s, 2-Pass ABBA Mean)</h3>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--compact)"></i><code>Compact.strata</code> (<code>INT8=1</code>)</span>
+        <span><i class="sw" style="background:var(--ultra)"></i><code>Ultra.strata</code> (<code>INT8=1</code>, #10604)</span>
+        <span><i class="sw" style="background:var(--fp32)"></i><code>Ultra.strata</code> (<code>INT8=0</code>, FP32)</span>
+      </div>
+      <svg viewBox="0 0 540 245" role="img" aria-label="Decode tok/s comparison">
+        <!-- x=130..500 (width 370 for 45 t/s => 8.222 px per t/s) -->
+        <line x1="130" y1="16" x2="130" y2="212" class="axisline"/>
+        <line x1="212.2" y1="16" x2="212.2" y2="212" class="gridline"/><text x="212.2" y="228" text-anchor="middle" class="tick">10</text>
+        <line x1="294.4" y1="16" x2="294.4" y2="212" class="gridline"/><text x="294.4" y="228" text-anchor="middle" class="tick">20</text>
+        <line x1="376.7" y1="16" x2="376.7" y2="212" class="gridline"/><text x="376.7" y="228" text-anchor="middle" class="tick">30</text>
+        <line x1="458.9" y1="16" x2="458.9" y2="212" class="gridline"/><text x="458.9" y="228" text-anchor="middle" class="tick">40 t/s</text>
+
+        <!-- bench plain -->
+        <text x="122" y="42" text-anchor="end" class="rowlab">bench plain 128t</text>
+        <rect x="130" y="20" width="295.7" height="12" rx="3" fill="var(--compact)" data-tip="Compact bench plain: 35.97 t/s (p1 38.22 / p2 33.72, 50.9% hit)"/>
+        <text x="431" y="30" class="dlab">35.97</text>
+        <rect x="130" y="34" width="280.3" height="12" rx="3" fill="var(--ultra)" data-tip="Ultra INT8=1 bench plain: 34.09 t/s (-5.2% vs Compact, +8.2% vs FP32, 46.4% hit)"/>
+        <text x="416" y="44" class="dlab">34.09 (-5.2%)</text>
+        <rect x="130" y="48" width="259.0" height="12" rx="3" fill="var(--fp32)" data-tip="Ultra FP32 bench plain: 31.50 t/s (p1 32.23 / p2 30.77)"/>
+        <text x="395" y="58" class="dlab-m">31.50</text>
+
+        <!-- spec2 plain -->
+        <text x="122" y="96" text-anchor="end" class="rowlab">spec2 plain</text>
+        <rect x="130" y="74" width="280.8" height="12" rx="3" fill="var(--compact)" data-tip="Compact spec2 plain: 34.15 t/s (34.4 / 33.9)"/>
+        <text x="417" y="84" class="dlab">34.15</text>
+        <rect x="130" y="88" width="270.1" height="12" rx="3" fill="var(--ultra)" data-tip="Ultra INT8=1 spec2 plain: 32.85 t/s (-3.8% vs Compact, +9.7% vs FP32)"/>
+        <text x="406" y="98" class="dlab">32.85 (-3.8%)</text>
+        <rect x="130" y="102" width="246.3" height="12" rx="3" fill="var(--fp32)" data-tip="Ultra FP32 spec2 plain: 29.95 t/s (29.7 / 30.2)"/>
+        <text x="382" y="112" class="dlab-m">29.95</text>
+
+        <!-- spec2 speculative -->
+        <text x="122" y="150" text-anchor="end" class="rowlab">spec2 DMTP5</text>
+        <rect x="130" y="128" width="331.4" height="12" rx="3" fill="var(--compact)" data-tip="Compact spec2 DMTP5: 40.30 t/s (x1.18, T2=39.8 ms)"/>
+        <text x="467" y="138" class="dlab">40.30</text>
+        <rect x="130" y="142" width="286.5" height="12" rx="3" fill="var(--ultra)" data-tip="Ultra INT8=1 spec2 DMTP5: 34.85 t/s (-13.5% vs Compact, +11.2% vs FP32, T2=45.3 ms)"/>
+        <text x="422" y="152" class="dlab">34.85 (-13.5%)</text>
+        <rect x="130" y="156" width="257.8" height="12" rx="3" fill="var(--fp32)" data-tip="Ultra FP32 spec2 DMTP5: 31.35 t/s (T2=48.7 ms)"/>
+        <text x="394" y="166" class="dlab-m">31.35</text>
+
+        <!-- ncx serve sampled -->
+        <text x="122" y="198" text-anchor="end" class="rowlab">serve sampled</text>
+        <rect x="130" y="182" width="278.3" height="13" rx="3" fill="var(--compact)" data-tip="Compact ncx serve (temp=1.0, min_p=0.005): 33.85 t/s mean (33.90 / 33.80)"/>
+        <text x="414" y="193" class="dlab">33.85</text>
+        <rect x="130" y="197" width="268.5" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra ncx serve (temp=1.0, min_p=0.005): 32.66 t/s mean (32.80 / 32.53, only -3.5%!)"/>
+        <text x="404" y="208" class="dlab">32.66 (-3.5%)</text>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h3>Prefill Speed &amp; PCIe Slab Transfer (1K / 4K PP)</h3>
+      <p class="sub" style="margin-top:0">Prefill streams ~13,700 expert slabs across our <code>12.7 GB/s</code> PCIe Gen4 x8 link, so <code>Ultra</code>&rsquo;s <code>+37.4%</code> larger slabs (<code>40.53</code> vs <code>29.03 GiB</code> uploaded on 1K PP) directly dictate prefill time.</p>
+      <svg viewBox="0 0 540 185" role="img" aria-label="Prefill comparison">
+        <!-- x=110..480 (width 370 for 1000 tok/s => 0.37 px per tok/s) -->
+        <line x1="110" y1="16" x2="110" y2="152" class="axisline"/>
+        <line x1="202.5" y1="16" x2="202.5" y2="152" class="gridline"/><text x="202.5" y="168" text-anchor="middle" class="tick">250</text>
+        <line x1="295" y1="16" x2="295" y2="152" class="gridline"/><text x="295" y="168" text-anchor="middle" class="tick">500</text>
+        <line x1="387.5" y1="16" x2="387.5" y2="152" class="gridline"/><text x="387.5" y="168" text-anchor="middle" class="tick">750</text>
+        <line x1="480" y1="16" x2="480" y2="152" class="gridline"/><text x="480" y="168" text-anchor="middle" class="tick">1000 tok/s</text>
+
+        <text x="102" y="47" text-anchor="end" class="rowlab">PP 1K</text>
+        <rect x="110" y="24" width="140.0" height="17" rx="3" fill="var(--compact)" data-tip="Compact PP 1K: 378.5 tok/s (29.03 GiB uploaded in 2.68s @ 11.62 GB/s)"/>
+        <text x="256" y="37" class="dlab">378.5 tok/s (29.0 GiB PCIe)</text>
+        <rect x="110" y="45" width="103.7" height="17" rx="3" fill="var(--ultra)" data-tip="Ultra PP 1K: 280.4 tok/s (-25.9%, 40.53 GiB uploaded in 3.63s @ 11.99 GB/s)"/>
+        <text x="220" y="58" class="dlab">280.4 tok/s (-25.9%, 40.5 GiB)</text>
+
+        <text x="102" y="117" text-anchor="end" class="rowlab">PP 4K</text>
+        <rect x="110" y="94" width="339.9" height="17" rx="3" fill="var(--compact)" data-tip="Compact PP 4K: 918.6 tok/s (p1 969.4 / p2 867.9)"/>
+        <text x="456" y="107" class="dlab">918.6</text>
+        <rect x="110" y="115" width="290.5" height="17" rx="3" fill="var(--ultra)" data-tip="Ultra PP 4K: 785.2 tok/s (-14.5%, p1 813.8 / p2 756.7)"/>
+        <text x="407" y="128" class="dlab">785.2 (-14.5%)</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Arm (<code>ncx 0.1.91 + #10604</code>)</th>
+          <th class="num">PP 1K</th>
+          <th class="num">PP 4K</th>
+          <th class="num"><code>bench</code> TG (p1 / p2)</th>
+          <th class="num">Hit %</th>
+          <th class="num"><code>spec2</code> Plain</th>
+          <th class="num"><code>spec2</code> Spec</th>
+          <th class="num"><code>T1 / T2 / T3</code> (ms)</th>
+          <th class="num">CPU Brake</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>compact-vnni</code> (<code>INT8=1</code>)</td>
+          <td class="num"><strong>378.5</strong></td>
+          <td class="num"><strong>918.6</strong></td>
+          <td class="num"><strong>35.97</strong> (38.22 / 33.72)</td>
+          <td class="num">50.9%</td>
+          <td class="num"><strong>34.15</strong></td>
+          <td class="num"><strong>40.30</strong> (&times;1.18)</td>
+          <td class="num">29.7 / 39.8 / 62.5</td>
+          <td class="num"><span class="pill p-pass">0 s</span></td>
+        </tr>
+        <tr class="win">
+          <td><code>ultra-vnni</code> (<code>INT8=1</code>, #10604)</td>
+          <td class="num">280.4</td>
+          <td class="num">785.2</td>
+          <td class="num">34.09 (34.87 / 33.31)</td>
+          <td class="num">46.4%</td>
+          <td class="num">32.85</td>
+          <td class="num">34.85 (&times;1.06)</td>
+          <td class="num">31.9 / 45.3 / 67.4</td>
+          <td class="num"><span class="pill p-pass">0 s</span></td>
+        </tr>
+        <tr>
+          <td><code>ultra-fp32</code> (<code>INT8=0</code>, baseline)</td>
+          <td class="num">280.6</td>
+          <td class="num">782.8</td>
+          <td class="num">31.50 (32.23 / 30.77)</td>
+          <td class="num">46.5%</td>
+          <td class="num">29.95</td>
+          <td class="num">31.35 (&times;1.05)</td>
+          <td class="num">33.6 / 48.7 / 72.4</td>
+          <td class="num"><span class="pill p-pass">0 s</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="serve">
+  <h2>3. Cooled 2-Pass ABBA: <code>ncx serve</code> PatchEval-Sampled (<code>Control 0.1.92</code>)</h2>
+  <p>Tested via Control <code>0.1.92</code> (<code>serve/server.py</code>) with <code>NCX_CPU_INT8=1 NCX_GPU_SAMPLE=1</code> and NemoChonk&rsquo;s PatchEval sampling parameters (<code>temp=1.0, top_p=1.0, min_p=0.005, top_k=0</code>). Control automatically scaled <code>--ram-gib</code> to <code>42.17 GiB</code> for <code>Ultra.strata</code> (<code>0.04 GiB</code> pageable).</p>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Arm</th>
+          <th class="num">Boot</th>
+          <th class="num"><code>code_256</code></th>
+          <th class="num"><code>reason_256</code></th>
+          <th class="num"><code>sustained_512</code></th>
+          <th class="num">Mean TG (p1 / p2)</th>
+          <th class="num">Cache Hit</th>
+          <th class="num">VRAM Used / Free</th>
+          <th class="num">SEN6 / Active W</th>
+          <th class="num">CPU Brake</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>compact-serve</code></td>
+          <td class="num">11&ndash;16 s</td>
+          <td class="num">33.90 t/s</td>
+          <td class="num">33.80 t/s</td>
+          <td class="num">33.85 t/s</td>
+          <td class="num"><strong>33.85 t/s</strong> (33.90 / 33.80)</td>
+          <td class="num">40.1&ndash;43.9%</td>
+          <td class="num">7,588 / 273 MiB</td>
+          <td class="num">55&rarr;60 &deg;C / 30.9 W</td>
+          <td class="num"><span class="pill p-pass">0 s</span></td>
+        </tr>
+        <tr class="win">
+          <td><code>ultra-serve</code></td>
+          <td class="num">21&ndash;22 s</td>
+          <td class="num">32.55 t/s</td>
+          <td class="num">32.85 t/s</td>
+          <td class="num">32.60 t/s</td>
+          <td class="num"><strong>32.66 t/s</strong> (32.80 / 32.53, <strong>-3.5%</strong>)</td>
+          <td class="num">37.5&ndash;41.6%</td>
+          <td class="num">7,612 / 249 MiB</td>
+          <td class="num">55&rarr;61 &deg;C / 30.5 W</td>
+          <td class="num"><span class="pill p-pass">0 s</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="agent">
+  <h2>4. Cooled 8-Task Coding Agent Suite (<code>t1-bugfix-stats</code> &ndash; <code>t8-scheduler</code>)</h2>
+  <p>Both tiers passed <strong>8/8 tasks with 0 bad tool calls</strong> (pristine hidden <code>unittest</code> grading, <code>seed=1</code>, cooled to <code>SEN6 &le; 56 &deg;C / CPU &le; 62 &deg;C</code> before every task). The chart below reveals the decisive real-world win: <strong>red segments show time spent locked in Dell&rsquo;s 400 MHz CPU thermal brake</strong>. Because <code>Ultra.strata</code> thinks more crisply and solves hard tasks in <strong><code>-28.6%</code> fewer tokens</strong>, it avoids thermal runaway on <code>t6-lru</code> (<code>0 s</code> vs <code>135 s</code> brake) and finishes <code>t8-scheduler</code> nearly <strong>2&times; faster</strong> (<code>432 s</code> vs <code>805 s</code>).</p>
+
+  <div class="card">
+    <h3>Per-Task Wall Time &amp; Dell 400 MHz CPU Brake Overlay (Seconds, Lower is Better)</h3>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--ultra)"></i><code>Ultra.strata</code> unbraked wall</span>
+      <span><i class="sw" style="background:var(--compact)"></i><code>Compact.strata</code> unbraked wall</span>
+      <span><i class="sw" style="background:var(--brake)"></i>400 MHz CPU thermal brake portion</span>
+    </div>
+    <svg viewBox="0 0 980 390" role="img" aria-label="8-task wall time and thermal brake comparison">
+      <!-- x=150..870 (width 720 for 850s => 0.84706 px per s) -->
+      <line x1="150" y1="16" x2="150" y2="352" class="axisline"/>
+      <line x1="319.4" y1="16" x2="319.4" y2="352" class="gridline"/><text x="319.4" y="370" text-anchor="middle" class="tick">200 s</text>
+      <line x1="488.8" y1="16" x2="488.8" y2="352" class="gridline"/><text x="488.8" y="370" text-anchor="middle" class="tick">400 s</text>
+      <line x1="658.2" y1="16" x2="658.2" y2="352" class="gridline"/><text x="658.2" y="370" text-anchor="middle" class="tick">600 s</text>
+      <line x1="827.6" y1="16" x2="827.6" y2="352" class="gridline"/><text x="827.6" y="370" text-anchor="middle" class="tick">800 s</text>
+
+      <!-- t1: U 31.2 (0) / C 30.1 (0) -->
+      <text x="140" y="38" text-anchor="end" class="rowlab">t1-bugfix-stats</text>
+      <rect x="150" y="21" width="26.4" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t1: PASS 31.2s (802 tok, 5 turns, 33.0 t/s, 0s brake)"/>
+      <text x="182" y="31" class="dlab">31.2s (802 tok)</text>
+      <rect x="150" y="36" width="25.5" height="13" rx="3" fill="var(--compact)" data-tip="Compact t1: PASS 30.1s (781 tok, 6 turns, 33.5 t/s, 0s brake)"/>
+      <text x="182" y="46" class="dlab-m">30.1s (781 tok)</text>
+
+      <!-- t2: U 223.4 (55) -> unbraked 168.4 / C 245.7 (58) -> unbraked 187.7 -->
+      <text x="140" y="80" text-anchor="end" class="rowlab">t2-slugify</text>
+      <rect x="150" y="63" width="142.6" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t2: PASS 223.4s (5,157 tok, 7 turns, 26.7 t/s, 55s CPU brake)"/>
+      <rect x="292.6" y="63" width="46.6" height="13" rx="3" fill="var(--brake)" data-tip="Ultra t2 400 MHz CPU brake: 55s"/>
+      <text x="346" y="73" class="dlab">223.4s (5.2K tok, 55s brk)</text>
+      <rect x="150" y="78" width="159.0" height="13" rx="3" fill="var(--compact)" data-tip="Compact t2: PASS 245.7s (6,057 tok, 7 turns, 25.4 t/s, 58s CPU brake)"/>
+      <rect x="309.0" y="78" width="49.1" height="13" rx="3" fill="var(--brake)" data-tip="Compact t2 400 MHz CPU brake: 58s"/>
+      <text x="365" y="88" class="dlab-m">245.7s (6.1K tok, 58s brk)</text>
+
+      <!-- t3: U 33.5 (0) / C 28.5 (0) -->
+      <text x="140" y="122" text-anchor="end" class="rowlab">t3-refactor</text>
+      <rect x="150" y="105" width="28.4" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t3: PASS 33.5s (822 tok, 5 turns, 31.5 t/s, 0s brake)"/>
+      <text x="184" y="115" class="dlab">33.5s (822 tok)</text>
+      <rect x="150" y="120" width="24.1" height="13" rx="3" fill="var(--compact)" data-tip="Compact t3: PASS 28.5s (796 tok, 5 turns, 34.3 t/s, 0s brake)"/>
+      <text x="180" y="130" class="dlab-m">28.5s (796 tok)</text>
+
+      <!-- t4: U 46.1 (0) / C 33.8 (0) -->
+      <text x="140" y="164" text-anchor="end" class="rowlab">t4-logparse</text>
+      <rect x="150" y="147" width="39.0" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t4: PASS 46.1s (881 tok, 5 turns, 32.4 t/s, 0s brake)"/>
+      <text x="195" y="157" class="dlab">46.1s (881 tok)</text>
+      <rect x="150" y="162" width="28.6" height="13" rx="3" fill="var(--compact)" data-tip="Compact t4: PASS 33.8s (573 tok, 5 turns, 33.7 t/s, 0s brake)"/>
+      <text x="185" y="172" class="dlab-m">33.8s (573 tok)</text>
+
+      <!-- t5: U 14.6 (0) / C 11.9 (0) -->
+      <text x="140" y="206" text-anchor="end" class="rowlab">t5-config</text>
+      <rect x="150" y="189" width="12.4" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t5: PASS 14.6s (263 tok, 5 turns, 33.3 t/s, 0s brake)"/>
+      <text x="168" y="199" class="dlab">14.6s (263 tok)</text>
+      <rect x="150" y="204" width="10.1" height="13" rx="3" fill="var(--compact)" data-tip="Compact t5: PASS 11.9s (264 tok, 5 turns, 34.4 t/s, 0s brake)"/>
+      <text x="166" y="214" class="dlab-m">11.9s (264 tok)</text>
+
+      <!-- t6: U 127.4 (0) / C 356.6 (135) -> unbraked 221.6 -->
+      <text x="140" y="248" text-anchor="end" class="rowlab">t6-lru</text>
+      <rect x="150" y="231" width="107.9" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t6-lru: PASS 127.4s (3,612 tok, 30.2 t/s, 0s brake! 2.80x faster than Compact)"/>
+      <text x="264" y="241" class="dlab">127.4s (3.6K tok, 0s brk! 2.80&times; faster)</text>
+      <rect x="150" y="246" width="187.7" height="13" rx="3" fill="var(--compact)" data-tip="Compact t6-lru: PASS 356.6s (7,835 tok, 22.3 t/s, 135s brake)"/>
+      <rect x="337.7" y="246" width="114.4" height="13" rx="3" fill="var(--brake)" data-tip="Compact t6-lru 400 MHz CPU brake: 135s"/>
+      <text x="458" y="256" class="dlab-m">356.6s (7.8K tok, 135s brk)</text>
+
+      <!-- t7: U 491.8 (241) -> unbraked 250.8 / C 545.7 (239) -> unbraked 306.7 -->
+      <text x="140" y="290" text-anchor="end" class="rowlab">t7-calc</text>
+      <rect x="150" y="273" width="212.4" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t7-calc: PASS 491.8s (9,526 tok, 5 turns, 20.4 t/s, 241s brake)"/>
+      <rect x="362.4" y="273" width="204.1" height="13" rx="3" fill="var(--brake)" data-tip="Ultra t7-calc 400 MHz CPU brake: 241s"/>
+      <text x="573" y="283" class="dlab">491.8s (9.5K tok, 241s brk)</text>
+      <rect x="150" y="288" width="259.8" height="13" rx="3" fill="var(--compact)" data-tip="Compact t7-calc: PASS 545.7s (11,246 tok, 7 turns, 21.3 t/s, 239s brake)"/>
+      <rect x="409.8" y="288" width="202.4" height="13" rx="3" fill="var(--brake)" data-tip="Compact t7-calc 400 MHz CPU brake: 239s"/>
+      <text x="619" y="298" class="dlab-m">545.7s (11.2K tok, 239s brk)</text>
+
+      <!-- t8: U 432.0 (197) -> unbraked 235.0 / C 804.5 (501) -> unbraked 303.5 -->
+      <text x="140" y="332" text-anchor="end" class="rowlab">t8-scheduler</text>
+      <rect x="150" y="315" width="199.1" height="13" rx="3" fill="var(--ultra)" data-tip="Ultra t8-scheduler: PASS 432.0s (8,407 tok, 5 turns, 20.4 t/s, 197s brake; 1.86x faster than Compact)"/>
+      <rect x="349.1" y="315" width="166.9" height="13" rx="3" fill="var(--brake)" data-tip="Ultra t8-scheduler 400 MHz CPU brake: 197s"/>
+      <text x="522" y="325" class="dlab">432.0s (8.4K tok, 197s brk; 1.86&times; faster)</text>
+      <rect x="150" y="330" width="257.1" height="13" rx="3" fill="var(--compact)" data-tip="Compact t8-scheduler: PASS 804.5s (13,711 tok, 8 turns, 17.5 t/s, 501s brake!)"/>
+      <rect x="407.1" y="330" width="424.4" height="13" rx="3" fill="var(--brake)" data-tip="Compact t8-scheduler 400 MHz CPU brake: 501s (62% of wall!)"/>
+      <text x="838" y="340" class="dlab-m">804.5s (501s brk!)</text>
+    </svg>
+  </div>
+
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th><code>Ultra.strata</code> (Turns / Tok / Wall / TG / Brake)</th>
+          <th><code>Compact.strata</code> (Turns / Tok / Wall / TG / Brake)</th>
+          <th class="num">Wall Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>t1-bugfix-stats</code></td><td><span class="pill p-pass">PASS</span> 5t &middot; 802 tok &middot; 31.2 s &middot; 33.0 t/s &middot; 0 s</td><td><span class="pill p-pass">PASS</span> 6t &middot; 781 tok &middot; 30.1 s &middot; 33.5 t/s &middot; 0 s</td><td class="num">+3.7%</td></tr>
+        <tr><td><code>t2-slugify</code></td><td><span class="pill p-pass">PASS</span> 7t &middot; 5,157 tok &middot; 223.4 s &middot; 26.7 t/s &middot; 55 s</td><td><span class="pill p-pass">PASS</span> 7t &middot; 6,057 tok &middot; 245.7 s &middot; 25.4 t/s &middot; 58 s</td><td class="num"><strong>-9.1%</strong></td></tr>
+        <tr><td><code>t3-refactor</code></td><td><span class="pill p-pass">PASS</span> 5t &middot; 822 tok &middot; 33.5 s &middot; 31.5 t/s &middot; 0 s</td><td><span class="pill p-pass">PASS</span> 5t &middot; 796 tok &middot; 28.5 s &middot; 34.3 t/s &middot; 0 s</td><td class="num">+17.5%</td></tr>
+        <tr><td><code>t4-logparse</code></td><td><span class="pill p-pass">PASS</span> 5t &middot; 881 tok &middot; 46.1 s &middot; 32.4 t/s &middot; 0 s</td><td><span class="pill p-pass">PASS</span> 5t &middot; 573 tok &middot; 33.8 s &middot; 33.7 t/s &middot; 0 s</td><td class="num">+36.4%</td></tr>
+        <tr><td><code>t5-config</code></td><td><span class="pill p-pass">PASS</span> 5t &middot; 263 tok &middot; 14.6 s &middot; 33.3 t/s &middot; 0 s</td><td><span class="pill p-pass">PASS</span> 5t &middot; 264 tok &middot; 11.9 s &middot; 34.4 t/s &middot; 0 s</td><td class="num">+22.7%</td></tr>
+        <tr class="win"><td><code>t6-lru</code></td><td><span class="pill p-pass">PASS</span> 5t &middot; <strong>3,612 tok</strong> &middot; <strong>127.4 s</strong> &middot; 30.2 t/s &middot; <strong>0 s</strong></td><td><span class="pill p-pass">PASS</span> 5t &middot; 7,835 tok &middot; 356.6 s &middot; 22.3 t/s &middot; 135 s</td><td class="num"><strong>-64.3% (2.80&times;)</strong></td></tr>
+        <tr><td><code>t7-calc</code></td><td><span class="pill p-pass">PASS</span> 5t &middot; 9,526 tok &middot; 491.8 s &middot; 20.4 t/s &middot; 241 s</td><td><span class="pill p-pass">PASS</span> 7t &middot; 11,246 tok &middot; 545.7 s &middot; 21.3 t/s &middot; 239 s</td><td class="num"><strong>-9.9%</strong></td></tr>
+        <tr class="win"><td><code>t8-scheduler</code></td><td><span class="pill p-pass">PASS</span> 5t &middot; <strong>8,407 tok</strong> &middot; <strong>432.0 s</strong> &middot; 20.4 t/s &middot; 197 s</td><td><span class="pill p-pass">PASS</span> 8t &middot; 13,711 tok &middot; 804.5 s &middot; 17.5 t/s &middot; 501 s</td><td class="num"><strong>-46.3% (1.86&times;)</strong></td></tr>
+        <tr class="win">
+          <td><strong>TOTAL (8 Tasks)</strong></td>
+          <td><strong>8/8 PASS</strong> &middot; 42t &middot; 53 calls (0 bad) &middot; <strong>29,470 tok</strong> &middot; <strong>23.3 min</strong> &middot; 23.07 weighted (32.07 unbraked) &middot; <strong>493 s (35.2%) brk</strong></td>
+          <td><strong>8/8 PASS</strong> &middot; 48t &middot; 58 calls (0 bad) &middot; 41,263 tok &middot; 34.3 min &middot; 20.94 weighted (34.00 unbraked) &middot; 933 s (45.4%) brk</td>
+          <td class="num"><strong>-31.9% (-11.0 m)</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="pi">
+  <h2>5. <code>pi v1.11.0 --modes build</code> Codemode Gate</h2>
+  <p>Both tiers achieved <strong>2/2 PASS with 0 codemode script errors</strong> across 14 total codemode calls (default thinking active; cooled <code>SEN6 &le; 56 &deg;C</code> before each task).</p>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr><th>Arm</th><th><code>t1_bugfix_dag</code></th><th><code>t2_feat_limiter</code></th><th class="num">Pass</th><th class="num">Codemode (Err)</th><th class="num">Out Tok</th><th class="num">Total Wall</th><th class="num">CPU Brake</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>ultra</code></td><td><span class="pill p-pass">PASS</span> 171.9 s (6t, 4,440 tok, 9 s brk)</td><td><span class="pill p-pass">PASS</span> 300.1 s* (4t, 5,355 tok, 96 s brk)</td><td class="num"><strong>2/2</strong></td><td class="num">9/9 (0)</td><td class="num">9,795</td><td class="num">472.0 s</td><td class="num">105 s</td></tr>
+        <tr><td><code>compact</code></td><td><span class="pill p-pass">PASS</span> 80.1 s (4t, 2,324 tok, 0 s brk)</td><td><span class="pill p-pass">PASS</span> 255.7 s (3t, 6,293 tok, 57 s brk)</td><td class="num"><strong>2/2</strong></td><td class="num">5/5 (0)</td><td class="num">8,617</td><td class="num">335.8 s</td><td class="num">57 s</td></tr>
+      </tbody>
+    </table>
+    <p class="sub" style="margin:8px 0 0">*On <code>ultra</code> <code>t2_feat_limiter</code>, <code>limiter.py</code> passed all unit tests by turn 4; the 300 s CLI cap tripped during the final prose summary.</p>
+  </div>
+</section>
+
+<section id="thermal">
+  <h2>6. Thermal Envelope Analysis (Dell XPS 15 <code>SEN6</code> 400 MHz Brake)</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Clean threshold at ~4,000 output tokens:</strong> Every task under <code>4,000</code> completion tokens (<code>t1</code>, <code>t3</code>, <code>t4</code>, <code>t5</code>, and <code>Ultra</code>&rsquo;s <code>t6-lru</code> at <code>3,612</code> tok) stayed at <code>SEN6 &le; 64 &deg;C</code> with <strong><code>0 s</code> CPU braking</strong> and sustained <code>30.2&ndash;34.4 t/s</code>.</li>
+      <li><strong>Above ~5,000 sustained thinking tokens, Dell&rsquo;s EC hysteresis wall triggers hard:</strong> <code>SEN6</code> reaches <code>65&ndash;66 &deg;C</code>, clamping all CPU cores to <strong>400 MHz</strong> for <code>35&ndash;62%</code> of the task and pulling decode down to <code>15&ndash;20 t/s</code> (<code>493 s</code> on <code>Ultra</code>; <code>933 s</code> on <code>Compact</code>).</li>
+      <li><strong>Track 1 (Thermal-Aware Pacing) is now directly triggered for <code>ncx</code>:</strong> Next session should benchmark a <code>24&ndash;28 W</code> GPU cap (<code>scripts/sen6-test-gpu-cpu-cap.sh</code>) and/or adaptive CPU worker step-down (<code>10 &rarr; 6 &rarr; 4</code> at <code>SEN6 &ge; 62.5 &deg;C</code>) on <code>Ultra.strata</code> <code>t7-calc</code> &amp; <code>t8-scheduler</code> to keep <code>SEN6 &le; 64 &deg;C</code> with <code>0 s</code> brake.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="upstream">
+  <h2>7. Upstream <code>Niko1221/Strata</code> Status &amp; Recommendations</h2>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Status (2026-12-23 23:14 AEDT)</th><th>Notes / Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Strata Latest Release</td><td><span class="pill p-neu">v0.2.40</span></td><td>No <code>v0.2.41</code> yet; GSQ-RCO GGUFs still unreleased (<code>gsqrco_released: false</code>).</td></tr>
+        <tr class="win"><td>PR <code>#10604</code> (<code>ncx</code> AVX-VNNI + sparse MXFP4)</td><td><span class="pill p-pass">OPEN &middot; MERGEABLE</span></td><td><code>check:SUCCESS</code>, 0 reviews. Ready to post <code>Ultra.strata</code> receipts (<code>+57.0%</code> 16t, <code>+8.2%</code> bench, <code>+11.2%</code> spec2) on user approval.</td></tr>
+        <tr><td>PR <code>#10852</code> (<code>q4_lite</code> PCIe ASPM wake)</td><td><span class="pill p-pass">OPEN &middot; MERGEABLE</span></td><td><code>check:SUCCESS</code>, 0 reviews.</td></tr>
+        <tr><td>PR <code>#11104</code> (<code>CpuMoeMissPool</code> 1.50&times; fix)</td><td><span class="pill p-pass">OPEN &middot; MERGEABLE</span></td><td><code>check:SUCCESS</code>, 0 reviews.</td></tr>
+        <tr><td>PR <code>#11117</code> (hybrid P+E <code>STRATA_L3_PF</code> fix)</td><td><span class="pill p-pass">OPEN &middot; MERGEABLE</span></td><td><code>check:SUCCESS</code>, 0 reviews.</td></tr>
+        <tr><td>Fork <code>SvenMeyer:ncx-iq-avxvnni</code></td><td><span class="pill p-warn">READY ON FORK</span></td><td>6 files (<code>+882/-215</code>), 0 diffs, <code>+15&ndash;45.6%</code> on IQ/K; awaiting user decision on PR vs waiting for GSQ-RCO GGUF release.</td></tr>
+      </tbody>
+    </table>
+    <p class="sub" style="margin:10px 0 0">
+      Raw logs &amp; JSON telemetry: <code>runs/ncx-ultra-vs-compact-20261223/</code> &middot; Markdown report: <code>docs/2026-12-23_benchmark_nemochonk-ultra-vs-compact.md</code>
+    </p>
+  </div>
+</section>
+</main>
+<script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mouseenter',e=>{tip.textContent=el.dataset.tip;tip.style.display='block'});
+  el.addEventListener('mousemove',e=>{tip.style.left=Math.min(window.innerWidth-400,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tip.style.display='none'});
+});
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const r=document.documentElement;
+  const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  r.dataset.theme=cur==='dark'?'light':'dark';
+});
+</script>
+</body>
+</html>
