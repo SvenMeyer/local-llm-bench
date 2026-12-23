@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Qwen4-35B-A3B on Strata (native sm_89 + AVX-VNNI build from v0.2.32 / 5b5df5c20, engine 0.1.81, or official q4lite-0.1.77).
-# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-17):
-#   QUANT=gsq-iq3xxs (default): ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) + DFlash2 + --kv-resident 16384 --prefill 4096,
-#     256k int8 KV + 7 winning env flags (+STRATA_QSA_SPLIT_ATTN=2 +STRATA_PROMPT_ATTN_P2=3): 3,532 VRAM expert slots,
-#     79.7 t/s short ABBA mean (82.2 agent), +6.4% 10-63k decode (80.1 t/s at 63k, 70.0 t/s at 159k, 4/4 recall, 0 KV overflows),
-#     16/16 2-seed agent suite @ 69.15 t/s (+6.0%, 10.6% brake rate).
+# Qwen4-35B-A3B on Strata (v0.2.40 / q4_lite 0.1.92 sm_89 + AVX-VNNI + PR #10852 ASPM wake + PR #11104 1.50x CpuMoeMissPool fix, Control 0.1.92; fallback official q4_lite 0.1.89).
+# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-23 Track 3A/5A):
+#   QUANT=gsq-iq3xxs (default): ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) + DFlash2 + --kv-resident 16384 --prefill auto
+#     + --vram-reserve-mib 160 + default hybrid 9w (5P+4E) dynamic pool (STRATA_L3_PF=0 avoids #7154 static-slice stall),
+#     256k int8 KV + 9 winning env flags: 3,502 VRAM expert slots (311 MiB free), 87.4-87.8 t/s steady 34.4W ABBA mean
+#     (103.1 t/s peak agent), 1,729 tok/s 5.3k PP (+10.2%), 1,761 tok/s 10-63k PP (+23.2%), 80.8 t/s @ 148k (4/4 needle recall,
+#     0 KV overflows), 23.5-25.7 GB/s dynamic 5P+4E CPU pool + 12.7 GB/s PCIe Gen4 x8 -> pcie_frac 0.25.
 #   QUANT=ud-q4kxl: Unsloth UD-Q4_K_XL (24 GB) + DFlash2 + --kv-resident 8192 --prefill 4096, 64k int8 KV (1,612 slots, 68.4 t/s).
 # Starts the OpenAI-compatible server on :8099 and leaves it running.   Usage: [QUANT=gsq-iq3xxs|ud-q4kxl] ./qwen4-35b-strata-official-serve.sh [stop]
 # Optional env overrides:
@@ -21,9 +22,10 @@ QUANT=${QUANT:-gsq-iq3xxs}
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 OPEN=${OPEN:-0}
-EXE=${EXE:-/home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.89-linux-x86_64-cuda-cuda13/strata}
+EXE=${EXE:-$ENGINES/Strata-v0240-q4-pr10852/build-q4/strata-pr10852-fix150}
+[[ -x "$EXE" ]] || EXE=/home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.89-linux-x86_64-cuda-cuda13/strata
 [[ -x "$EXE" ]] || EXE=$ENGINES/Strata/build-q4-native/strata
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.90}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.92}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 M=/home/sum/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF
 S2=${S2:-$M/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf}                # PLE / n-gram table (IQ4_NL, 11 GB in RAM)
@@ -42,7 +44,7 @@ else
   KV_RES_DEFAULT="--kv-resident 16384"
 fi
 
-PREFILL=${PREFILL:-4096}
+PREFILL=${PREFILL:-auto}
 SPEC=${SPEC:-6}
 EXTRA=${EXTRA---spec-min-p 0.5 --draft dflash2 --draft-model $DF2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab $DF2/draft_vocab.bin --draft-conf 0.35 --draft-tap block-input $KV_RES_DEFAULT}
 CFG=$OP/strata-qwen4-35b-official.json
@@ -55,8 +57,8 @@ args=(--pack $OP/pack --native $OP/trunk40.gguf --native-dense-gguf $OP/trunk40.
       --expert-cache auto --prefill "$PREFILL" --max-context $CTX --kv int8
       --expert-profile $OP/pack/expert-profile-learned-snap.bin --expert-profile-save $OP/pack/expert-profile-learned.bin
       )
-# tuned defaults (2026-12-12); a flag given in EXTRA replaces its default here
-for kv in "--vram-reserve-mib 160" "--pool-affinity p-cores" "--pool-workers 5"; do [[ " ${EXTRA:-} " == *" ${kv%% *} "* ]] || args+=($kv); done
+# tuned defaults (2026-12-23); a flag given in EXTRA replaces its default here (default hybrid 9w 5P+4E with STRATA_L3_PF=0 beats 5w p-cores)
+for kv in "--vram-reserve-mib 160"; do [[ " ${EXTRA:-} " == *" ${kv%% *} "* ]] || args+=($kv); done
 if [[ "${NOMTP:-0}" == 1 ]]; then args+=(--spec 2); else args+=(--spec "$SPEC" --mtp $MTPRT); fi
 [[ -n "${EXTRA:-}" ]] && read -r -a _extra <<< "$EXTRA" && args+=("${_extra[@]}")
 [[ -n "${LOOP:-}" ]] && args+=(--loop-adapter "$LOOP" --loop-passes "${LOOP_PASSES:-2}")
@@ -68,7 +70,7 @@ cfg,exe,tok,log,srv,*args=sys.argv[1:]
 eff={"off":"none"}.get(os.environ.get("EFFORT") or "", os.environ.get("EFFORT") or None)
 if eff not in (None,"none","low","medium","high"): sys.exit(f"EFFORT must be off|low|medium|high, not {eff}")
 json.dump({"exe":exe,"args":args,"args_written":args,"cwd":srv,"tokenizer":tok,"model_name":os.environ.get("MODEL_NAME","qwen4-35b-a3b-gsq-iq3xxs-strata"),
-           "log":log+".engine","lib_dirs":[os.path.dirname(exe)],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0","STRATA_NATIVE_DENSE_ARENA":"1","STRATA_CUDA_STACK_BYTES":"256","STRATA_HC_SOA128":"1","STRATA_GDN_PIPE_T8":"1","STRATA_KV_STREAM_FAST":"1","STRATA_QSA_SPLIT_ATTN":"2","STRATA_PROMPT_ATTN_P2":"3",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
+           "log":log+".engine","lib_dirs":[os.path.dirname(exe)],"port":int(os.environ.get("PORT","8099")),"env":{"STRATA_ROUTE_TAIL_SKIP":"0","STRATA_NATIVE_DENSE_ARENA":"1","STRATA_CUDA_STACK_BYTES":"256","STRATA_HC_SOA128":"1","STRATA_GDN_PIPE_T8":"1","STRATA_KV_STREAM_FAST":"1","STRATA_QSA_SPLIT_ATTN":"2","STRATA_PROMPT_ATTN_P2":"3","STRATA_L3_PF":"0",**({"STRATA_SPEC_COST":"1"} if os.environ.get("SPEC_COST")=="1" else {}),**dict(kv.split("=",1) for kv in os.environ.get("ENGINE_ENV","").split())},"gpu":0,"gpus_asked":True,**({"reasoning_effort":eff} if eff else {})},open(cfg,"w"),indent=1)
 EOF
 srv_args=(serve/server.py --engine strata --config "$CFG" --host "$HOST" --port "$PORT" --api-monitor --no-api-key)
 [[ "$OPEN" == "1" ]] && srv_args+=(--open)
