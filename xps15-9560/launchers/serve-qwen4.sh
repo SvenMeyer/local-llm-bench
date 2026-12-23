@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Qwen4-35B-A3B Strata server launcher for xps15-9560 (GTX 1050 4 GB sm_61, i7-7700HQ, 32 GB RAM).
+# Usage:
+#   ~/DEV/AI/serve-qwen4.sh [start|stop|status]
+#   QUANT=gsq-iq3xxs ~/DEV/AI/serve-qwen4.sh        # default (3.25 bpw, DFlash2 on, PLE in RAM)
+#   QUANT=ud-q4kxl   ~/DEV/AI/serve-qwen4.sh        # Unsloth UD-Q4_K_XL (no drafter, PLE direct NVMe)
+# Optional overrides:
+#   PORT=8099  CTX=16384  PREFILL=512  DFLASH2=1|0  PLE_IO=ram|direct  EFFORT=off|low|medium|high
+#   HOST=127.0.0.1  VRAM_RESERVE=160  POOL_WORKERS=3  SPEC=6  EXTRA="..."
+set -euo pipefail
+
+ENGDIR="${ENGDIR:-$HOME/DEV/AI/engines/strata-q4-lite-0.1.84-cuda12}"
+EXE="${EXE:-$ENGDIR/strata}"
+SRV="${SRV:-$HOME/.local/share/strata/terminal/0.1.77}"
+TPY="${TPY:-$SRV/python/bin/python3.12}"
+S2="${S2:-$HOME/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf}"
+DF2="${DF2:-$HOME/.cache/huggingface/dflash2}"
+LOGDIR="${LOGDIR:-$HOME/DEV/AI/runs}"
+mkdir -p "$LOGDIR"
+
+QUANT="${QUANT:-gsq-iq3xxs}"
+PORT="${PORT:-8099}"
+HOST="${HOST:-127.0.0.1}"
+CTX="${CTX:-16384}"
+PREFILL="${PREFILL:-512}"
+VRAM_RESERVE="${VRAM_RESERVE:-160}"
+POOL_WORKERS="${POOL_WORKERS:-3}"
+EFFORT="${EFFORT:-}"
+EXTRA="${EXTRA:-}"
+
+if [[ "$QUANT" == "ud-q4kxl" || "$QUANT" == "unsloth" ]]; then
+  OP="${OP:-$HOME/.cache/huggingface/packs/qwen4-35b-udq4kxl-official}"
+  MODEL_NAME="${MODEL_NAME:-qwen4-35b-a3b-udq4kxl-strata}"
+  PLE_IO="${PLE_IO:-direct}"
+  DFLASH2="${DFLASH2:-0}"
+  SPEC="${SPEC:-2}"
+else
+  OP="${OP:-$HOME/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official}"
+  MODEL_NAME="${MODEL_NAME:-qwen4-35b-a3b-gsq-iq3xxs-strata}"
+  PLE_IO="${PLE_IO:-direct}"
+  DFLASH2="${DFLASH2:-1}"
+  SPEC="${SPEC:-6}"
+fi
+
+TELEMETRY="${TELEMETRY:-1}"
+PIDFILE="$LOGDIR/strata-qwen4.pid"
+TPIDFILE="$LOGDIR/telemetry.pid"
+CFG="$OP/strata-xps15-9560.json"
+STAMP=$(date +%Y%m%d-%H%M)
+LOG="${LOG:-$LOGDIR/strata-qwen4-${QUANT}-${STAMP}.log}"
+TLOG="${TLOG:-$LOGDIR/telemetry-${QUANT}-${STAMP}.csv}"
+
+stop_srv() {
+  if [[ -f "$PIDFILE" ]]; then
+    local pid
+    pid=$(cat "$PIDFILE" 2>/dev/null || true)
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      kill -TERM "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PIDFILE"
+  fi
+  pkill -TERM -f "$SRV/serve/server.py" 2>/dev/null || true
+  pkill -TERM -x strata 2>/dev/null || true
+  for _ in $(seq 1 20); do
+    pgrep -x strata >/dev/null 2>&1 || break
+    sleep 1
+  done
+  pkill -KILL -x strata 2>/dev/null || true
+  if [[ -f "$TPIDFILE" ]]; then
+    local tpid
+    tpid=$(cat "$TPIDFILE" 2>/dev/null || true)
+    [[ -n "$tpid" ]] && kill -TERM "$tpid" 2>/dev/null || true
+    rm -f "$TPIDFILE"
+  fi
+}
+
+status_srv() {
+  if curl -s -m 2 "http://127.0.0.1:${PORT}/health" 2>/dev/null | grep -q "\"ok\""; then
+    echo "running on http://${HOST}:${PORT}/v1 (VRAM: $(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader))"
+    return 0
+  else
+    echo "stopped"
+    return 1
+  fi
+}
+
+case "${1:-start}" in
+  stop)   stop_srv; echo "stopped"; exit 0 ;;
+  status) status_srv; exit $? ;;
+  start)  ;;
+  *)      echo "Usage: $0 [start|stop|status]"; exit 1 ;;
+esac
+
+stop_srv
+
+args=(
+  --pack "$OP/pack"
+  --native "$OP/trunk40.gguf"
+  --native-dense-gguf "$OP/trunk40.gguf"
+  --ple-gguf "$S2"
+  --ple-io "$PLE_IO"
+  --expert-cache auto
+  --prefill "$PREFILL"
+  --max-context "$CTX"
+  --kv int8
+  --expert-profile "$OP/pack/expert-profile-learned-snap.bin"
+  --expert-profile-save "$OP/pack/expert-profile-learned.bin"
+  --vram-reserve-mib "$VRAM_RESERVE"
+  --pool-workers "$POOL_WORKERS"
+  --conversation-cache-mib 512
+  --spec "$SPEC"
+)
+
+if [[ "$DFLASH2" == "1" ]]; then
+  args+=(
+    --spec-min-p 0.5
+    --draft dflash2
+    --draft-model "$DF2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack"
+    --draft-fallback none
+    --mtp-draft-vocab "$DF2/draft_vocab.bin"
+    --draft-conf 0.35
+    --draft-tap block-input
+  )
+fi
+
+[[ -n "$EXTRA" ]] && read -r -a _extra <<< "$EXTRA" && args+=("${_extra[@]}")
+
+EFFORT="$EFFORT" MODEL_NAME="$MODEL_NAME" PORT="$PORT" python3 - "$CFG" "$EXE" "$ENGDIR" "$OP/pack/tokenizer" "$LOG" "$SRV" "${args[@]}" <<'PY'
+import json, os, sys
+cfg, exe, libdir, tok, log, srv, *args = sys.argv[1:]
+eff = {"off": "none"}.get(os.environ.get("EFFORT") or "", os.environ.get("EFFORT") or None)
+if eff not in (None, "none", "low", "medium", "high"):
+    sys.exit(f"EFFORT must be off|low|medium|high, not {eff}")
+json.dump({
+    "exe": exe,
+    "args": args,
+    "args_written": args,
+    "cwd": srv,
+    "tokenizer": tok,
+    "model_name": os.environ["MODEL_NAME"],
+    "log": log + ".engine",
+    "lib_dirs": [libdir],
+    "port": int(os.environ["PORT"]),
+    "env": {
+        "STRATA_ROUTE_TAIL_SKIP": "0",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_CUDA_STACK_BYTES": "256",
+        "STRATA_HC_Q8": "0",
+    },
+    "gpu": 0,
+    "gpus_asked": True,
+    **({"reasoning_effort": eff} if eff else {}),
+}, open(cfg, "w"), indent=2)
+PY
+
+( cd "$SRV" && exec "$TPY" serve/server.py --engine strata --config "$CFG" --host "$HOST" --port "$PORT" --no-api-key ) > "$LOG" 2>&1 < /dev/null &
+SPID=$!
+echo "$SPID" > "$PIDFILE"
+if [[ "$TELEMETRY" == "1" && -x "$HOME/DEV/AI/telemetry-logger.py" ]]; then
+  python3 "$HOME/DEV/AI/telemetry-logger.py" "$TLOG" 1 >/dev/null 2>&1 < /dev/null &
+  echo "$!" > "$TPIDFILE"
+fi
+
+for _ in $(seq 1 120); do
+  if curl -s -m 3 "http://127.0.0.1:${PORT}/health" 2>/dev/null | grep -q "\"ok\""; then
+    break
+  fi
+  if ! kill -0 "$SPID" 2>/dev/null; then
+    echo "server failed to start — tail of $LOG:"
+    tail -n 25 "$LOG"
+    exit 1
+  fi
+  sleep 2
+done
+
+if ! curl -s -m 3 "http://127.0.0.1:${PORT}/health" 2>/dev/null | grep -q "\"ok\""; then
+  echo "timed out waiting for server health"
+  exit 1
+fi
+
+echo "listening on http://${HOST}:${PORT}/v1 (model=${MODEL_NAME}, quant=${QUANT}, ctx=${CTX}, dflash2=${DFLASH2}, ple_io=${PLE_IO}, pid=${SPID}, log=${LOG}, telemetry=${TLOG}), VRAM $(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader)"

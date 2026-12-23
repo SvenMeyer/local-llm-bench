@@ -20,13 +20,13 @@ mkdir -p "$ROOT/runs"
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 OPEN=${OPEN:-0}
-EXE=${EXE:-$ENGINES/Strata/build-fn-native/strata}
-LIB_DIR=""
+EXE=${EXE:-/home/sum/.local/share/strata/components/engine/0.1.91-linux-x86_64-cuda-cuda13/strata}
+LIB_DIR=/home/sum/.local/share/strata/components/engine/0.1.91-linux-x86_64-cuda-cuda13
 if [[ ! -x "$EXE" ]]; then
-  EXE=/home/sum/.local/share/strata/components/engine/0.1.84-linux-x86_64-cuda-cuda13/strata
-  LIB_DIR=/home/sum/.local/share/strata/components/engine/0.1.84-linux-x86_64-cuda-cuda13
+  EXE=$ENGINES/Strata/build-fn-native/strata
+  LIB_DIR=""
 fi
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.90}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.92}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 
 HF=/home/sum/.cache/huggingface
