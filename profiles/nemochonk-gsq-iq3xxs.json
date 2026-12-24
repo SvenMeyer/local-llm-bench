@@ -1,0 +1,12 @@
+{
+  "name": "nemochonk-gsq-iq3xxs",
+  "engine": "strata",
+  "launcher": "launchers/nemochonk-nano-95b-gsq-rco-serve.sh",
+  "launcher_env": {
+    "QUANT": "iq3xxs"
+  },
+  "port": 8099,
+  "served_model_name": "nemochonk-nano-95b-gsq-iq3xxs",
+  "measured": "2026-12-25: ISTA-DASLab GSQ-RCO IQ3_XXS (37.01 GB, 99.8% recovery, DeepSWE 69.03, TB 2.1 86.52) on optimized Strata ncx v0.2.41 + PRs #10604/#11440/#11441/#11442 + async bit-exact W1_R4 + DMTP5.strata + strp_prior_f32 (profiles/nemochonk-strp-prior.f32) + 128K q8_0 elastic KV (1,574 hot VRAM slots, 30.49 GiB pinned RAM, 11.5s load, 203 MiB free VRAM): 41.09 t/s stock ABBA (+33.8% vs official v0.2.41 plain 30.70 t/s), 35.30-35.69 t/s POWERCAP=1 (g975/g1050), 485.8 / 593.9 t/s 1K/4K PP, 8/8 PASS agent8 (0 bad calls, 36.58 t/s wt TG, 17.21 min, 0.0% brake at g975), 2/2 PASS real pi v1.11.0 --modes build (t7-calc 35.75 tok/wall_s, t8-scheduler 32.61 tok/wall_s, 0.0% brake). Use POWERCAP=1 for zero-brake sustained coding. Report: docs/2026-12-25_benchmark_nemochonk-gsq-rco-iq3s-iq3xxs.md",
+  "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
+}
