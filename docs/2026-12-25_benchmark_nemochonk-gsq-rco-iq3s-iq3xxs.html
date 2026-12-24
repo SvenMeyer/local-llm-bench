@@ -42,7 +42,7 @@
     <div class="kpi"><div class="lbl">Peak Stock Decode (IQ3_XXS)</div><div class="val green">41.09 tok/s</div><div class="note">+33.8% vs official v0.2.41 (30.70) · 1,574 VRAM slots · 56.4% hit rate</div></div>
     <div class="kpi"><div class="lbl">Real Pi CLI Sustained (IQ3_XXS)</div><div class="val blue">35.8 / 32.6 t/s</div><div class="note">2/2 PASS (rc=0) · 0.0% thermal brake at g975 · +38–50% vs UD-Q4_K_XL</div></div>
     <div class="kpi"><div class="lbl">8-Task Agent Wall Time (IQ3_S)</div><div class="val purple">16.58 min</div><div class="note">8/8 PASS · 0 bad calls · 30.7k tok (no bloat) · -28.8% vs Ultra.strata</div></div>
-    <div class="kpi"><div class="lbl">Upstream Strata PRs Filed</div><div class="val amber">3 PRs Live</div><div class="note">#11440 (deadlock fix) · #11441 (prior) · #11442 (AVX-VNNI + GPU zero-skip)</div></div>
+    <div class="kpi"><div class="lbl">Upstream Strata PRs Filed</div><div class="val amber">4 PRs Live</div><div class="note">#11440 (deadlock) · #11441 (prior) · #11442 (GPU skip) · #11446 (CPU AVX-VNNI)</div></div>
   </div>
 
   <section>
@@ -88,7 +88,8 @@
     <p>Upstream <code>Niko1221/Strata</code> PRs:
       <a href="https://github.com/Niko1221/Strata/pull/11440">#11440</a> (deadlock fix) ·
       <a href="https://github.com/Niko1221/Strata/pull/11441">#11441</a> (GGUF routing prior) ·
-      <a href="https://github.com/Niko1221/Strata/pull/11442">#11442</a> (GGUF IQ AVX-VNNI + GPU W2 zero-lane skip) ·
+      <a href="https://github.com/Niko1221/Strata/pull/11442">#11442</a> (GPU W2 zero-lane skip) ·
+      <a href="https://github.com/Niko1221/Strata/pull/11446">#11446</a> (GGUF IQ CPU AVX-VNNI + hoisted Q8_K) ·
       <a href="https://github.com/Niko1221/Strata/pull/10604">#10604</a> (MXFP4 AVX-VNNI).
     </p>
   </section>

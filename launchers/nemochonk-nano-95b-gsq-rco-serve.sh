@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ3_XXS / IQ3_S) on optimized ncx (v0.2.41 + PRs #10604/#11440/#11441/#11442 + async W1_R4).
+# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ3_XXS / IQ3_S) on optimized ncx (v0.2.41 + PRs #10604/#11440/#11441/#11442/#11446 + async W1_R4).
 # Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-25):
 #   - QUANT=iq3xxs (default, peak speed & lowest RAM): 37.01 GB GGUF, 1,574 VRAM expert slots (3.33 GiB), 30.49 GiB pinned RAM,
 #     11.5s load, 41.09 t/s stock ABBA (+33.8% vs official v0.2.41), 35.30–35.69 t/s POWERCAP=1, 485.8/593.9 t/s 1K/4K PP,

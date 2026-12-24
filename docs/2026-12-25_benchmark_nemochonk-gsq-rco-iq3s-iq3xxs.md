@@ -9,7 +9,7 @@
 
 ## Executive Verdict
 
-**Both ISTA-DASLab GSQ-RCO quants (`IQ3_XXS` and `IQ3_S`) decisively beat both `UD-Q4_K_XL` (`Strata-track-a`) AND `Ultra.strata` (`ncx v0.2.41`) on our 8 GB / 35 W laptop** — once paired with our "best of all worlds" `ncx` optimization stack (`v0.2.41` + PR `#10604` + **3 new verified upstream PRs `#11440`, `#11441`, `#11442`** + bit-exact async `W1_R4` repack).
+**Both ISTA-DASLab GSQ-RCO quants (`IQ3_XXS` and `IQ3_S`) decisively beat both `UD-Q4_K_XL` (`Strata-track-a`) AND `Ultra.strata` (`ncx v0.2.41`) on our 8 GB / 35 W laptop** — once paired with our "best of all worlds" `ncx` optimization stack (`v0.2.41` + PR `#10604` + **4 new verified upstream PRs `#11440`, `#11441`, `#11442`, `#11446`** + bit-exact async `W1_R4` repack).
 
 - **All-around speed & Pi CLI champion — `GSQ-RCO-IQ3_XXS` (`37.01 GB`):**
   - **`1,574` hot VRAM expert slots** (`3.0×` `UD-Q4_K_XL`'s `529`, `+147` over `IQ3_S`, `+324` over `Ultra.strata`), `30.49 GiB` pinned RAM, `11.5 s` cold boot, `203 MiB` free VRAM.
@@ -53,8 +53,8 @@ Starting from `Strata v0.2.41` (`b931c3063`) + our PR `#10604`, we diagnosed and
    - `.strata` packs embed Section 2 `strp_prior_f32` (`float32[14336]`, where the top `1,574` experts cover `42.5%` of all routings); `open_gguf()` previously fell back to flat `1/512`, capping VRAM hit rate at `31.9–39%`.
    - Extracted `strp_prior_f32` to [`profiles/nemochonk-strp-prior.f32`](../profiles/nemochonk-strp-prior.f32) (`57,344` bytes) and added validated loading in `ncx_pack.cpp`.
    - **Measured lift:** **`+10 to +21 pp` VRAM hit rate** (`32–43% → 50.6–56.5%`), **`+3.0 tok/s` (`+8.3%`)** on `IQ3_S` alone!
-3. **Runtime-dispatched AVX-VNNI + 2-row `M=1` + hoisted `Q8_K` CPU kernels & bit-exact GPU `W2` zero-lane skip — Upstream PR [`#11442`](https://github.com/Niko1221/Strata/pull/11442):**
-   - Added `target("avxvnni")` (`vpdpwssd`/`vpdpbusd`) + 2-row `M=1` + hoisted `Q8_K` quantization across all 9 GGUF IQ/K formats (`0 / 3,072` `M=1` and `0 / 12,288` `M=4` bit-exact parity vs `avx2`, `+5.5%–10.0%` `avxvnni` over optimized `avx2`, `+18%–45%` over stock `v0.2.41`).
+3. **Bit-exact GPU `W2` zero-lane skip — Upstream PR [`#11442`](https://github.com/Niko1221/Strata/pull/11442)** & **Runtime-dispatched AVX-VNNI + hoisted `Q8_K` CPU kernels — Upstream PR [`#11446`](https://github.com/Niko1221/Strata/pull/11446):**
+   - Added `target("avxvnni")` (`vpdpwssd`/`vpdpbusd`) + hoisted `Q8_K` quantization across all 9 GGUF IQ/K formats (`0 / 3,072` `M=1` and `0 / 12,288` `M=4` bit-exact parity vs `avx2`, `IQ3_XXS M=1 +15.9%`, `IQ3_S M=4 +18.9%`, `IQ4_XS M=1 +28.3%`).
    - Added bit-exact 8-element lane activation zero check (`iq_lane_x_nonzero`) in `ncx_iq_experts.cuh` (`w2_rows_1` and `w2_stage_dedup`) exploiting NemoChonk's `85.6%` ReLU² sparsity on GPU.
 4. **Local-only async bit-exact `W1_R4` repack (`NCX_IQ_W1_R4=1 NCX_IQ_W2_COL=0 NCX_IQ_BUILDERS=1`):**
    - Lazily repacks cold `W1` rows in 4-row-interleaved layout on 1 background thread (`0` decode stall, bit-exact `0/3,072` parity). Delivered an extra **`+3.3%` disjoint win on `IQ3_S`** (`38.57 → 39.86 t/s`) and **`+2.3%` on `IQ3_XXS` `sustained_512`** (`38.35 → 39.25 t/s`).
@@ -140,7 +140,8 @@ Starting from `Strata v0.2.41` (`b931c3063`) + our PR `#10604`, we diagnosed and
 
 - **PR [`#11440`](https://github.com/Niko1221/Strata/pull/11440):** `[Engine] ncx: fix fatal expert pool deadlock (overlap) on variable-slab GGUFs with DMTP-5` (`fix/ncx-gguf-overlap-deadlock`)
 - **PR [`#11441`](https://github.com/Niko1221/Strata/pull/11441):** `[Engine] ncx: support optional GGUF routing prior file (NCX_PRIOR_FILE)` (`feat/ncx-gguf-routing-prior`)
-- **PR [`#11442`](https://github.com/Niko1221/Strata/pull/11442):** `[Engine] ncx: add AVX-VNNI CPU kernels and GPU W2 zero-lane skip for GGUF IQ experts` (`perf/ncx-gguf-iq-avxvnni-gpu-zero-skip`)
+- **PR [`#11442`](https://github.com/Niko1221/Strata/pull/11442):** `[Engine] ncx: add bit-exact 8-element GPU W2 zero-lane skip for GGUF IQ experts` (`perf/ncx-gguf-iq-avxvnni-gpu-zero-skip`)
+- **PR [`#11446`](https://github.com/Niko1221/Strata/pull/11446):** `[Engine] ncx: add AVX-VNNI (vpdpwssd/vpdpbusd) and hoisted Q8_K for GGUF IQ CPU experts` (`perf/ncx-gguf-iq-avxvnni-cpu`)
 - **Existing PR [`#10604`](https://github.com/Niko1221/Strata/pull/10604):** `[Engine] ncx: add row-major AVX-VNNI (vpdpbusd) & sparse MXFP4 CPU expert kernels` (still `MERGEABLE`, checks passing)
 - **Production launcher:** [`launchers/nemochonk-nano-95b-gsq-rco-serve.sh`](../launchers/nemochonk-nano-95b-gsq-rco-serve.sh)
 - **Routing prior:** [`profiles/nemochonk-strp-prior.f32`](../profiles/nemochonk-strp-prior.f32)
