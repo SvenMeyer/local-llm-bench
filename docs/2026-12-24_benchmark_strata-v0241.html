@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strata v0.2.41 (Engine 0.1.93) Release Evaluation &amp; PR Report (2026-12-24)</title>
+<style>
+:root{
+  --page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+  --grid:#e1e0d9;--axis:#c3c2b7;--line:rgba(11,11,11,.10);
+  --nemo:#0ea5a4;--nemo2:#0f766e;--old:#9ca3af;--amber:#d97706;--qwen4:#14b789;--blue:#2a78d6;
+  --purple:#7a5af5;--pass:#0ca30c;--fail:#d03b3b;
+  --badge-pass:rgba(12,163,12,.14);--badge-fail:rgba(208,59,59,.14);--badge-warn:rgba(234,179,8,.18);--badge-blue:rgba(42,120,214,.14);
+  --hl:rgba(14,165,164,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+    --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+    --nemo:#2dd4bf;--nemo2:#14b8a6;--old:#6b7280;--amber:#f59e0b;--qwen4:#34d399;--blue:#60a5fa;
+    --purple:#a78bfa;--pass:#22c55e;--fail:#ef4444;
+    --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);--badge-blue:rgba(96,165,250,.18);
+    --hl:rgba(45,212,191,.10);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+  --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+  --nemo:#2dd4bf;--nemo2:#14b8a6;--old:#6b7280;--amber:#f59e0b;--qwen4:#34d399;--blue:#60a5fa;
+  --purple:#a78bfa;--pass:#22c55e;--fail:#ef4444;
+  --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);--badge-blue:rgba(96,165,250,.18);
+  --hl:rgba(45,212,191,.10);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
+header{margin-bottom:18px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px;letter-spacing:-0.015em}
+h2{font-size:20px;margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 6px;color:var(--ink)}
+p{margin:6px 0 10px}
+.sub{color:var(--ink2);font-size:14px}
+.verdict{background:var(--hl);border:1px solid var(--nemo);border-left:4px solid var(--nemo);border-radius:12px;padding:14px 18px;margin:14px 0}
+.verdict strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.tile .lab{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tile .val{font-size:27px;font-weight:700;margin:2px 0;color:var(--ink)}
+.tile .val.accent{color:var(--nemo)}
+.tile .note{color:var(--ink2);font-size:12.5px;line-height:1.35}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink2);margin:4px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+svg{width:100%;height:auto;display:block;font-family:inherit}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axisline{stroke:var(--axis);stroke-width:1.2}
+.tick{fill:var(--muted);font-size:11px}
+.axlab{fill:var(--ink2);font-size:12px;font-weight:500}
+.dlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+[data-tip]{cursor:pointer;transition:opacity .12s}
+[data-tip]:hover{opacity:.82}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:7px 10px;border-radius:7px;max-width:360px;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:middle;padding:7px 9px;border-bottom:1px solid var(--line)}
+thead th{color:var(--ink2);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.win{background:var(--hl);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.p-pass{background:var(--badge-pass);color:var(--pass)}
+.p-open{background:var(--badge-blue);color:var(--blue)}
+.p-merged{background:rgba(122,90,245,.16);color:var(--purple)}
+pre{background:var(--page);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grid);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+ul{margin:6px 0 10px 20px;padding:0}
+li{margin:4px 0}
+button.theme{float:right;background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+button.theme:hover{color:var(--ink);border-color:var(--axis)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.toc a{font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.toc a:hover{color:var(--ink);border-color:var(--nemo)}
+.kpi-delta{font-size:12px;font-weight:700;color:var(--pass)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <button class="theme" id="themeBtn" type="button">Light / dark</button>
+  <h1>Strata <code>v0.2.41</code> (Engine <code>0.1.93</code>) Release Evaluation</h1>
+  <p class="sub">
+    <strong>2026-12-24</strong> · Dell XPS 15 9530 (RTX 4070 Laptop 8 GB, <code>gpu_unlock</code> active on <code>0000:01:00.0</code>, i7-13700H 6P+8E, 125 GiB DDR5, PCIe 4.0 x8 @ 12.7–12.8 GB/s) ·
+    Cooled 2-pass reversed ABBA (<code>SEN6 &lt;= 56 °C / CPU &lt;= 62 °C</code>, 8-bit KV, Flash Attention ON) ·
+    Full report: <code>docs/2026-12-24_handover_strata-v0241-benchmarks-and-prs.md</code>
+  </p>
+  <nav class="toc">
+    <a href="#verdict">Executive Verdict</a>
+    <a href="#prs">Upstream PRs (3 Merged)</a>
+    <a href="#qwen4">Qwen4-35B-A3B ABBA</a>
+    <a href="#ncx">NemoChonk-95B ABBA</a>
+    <a href="#launchers">Updated Launchers</a>
+  </nav>
+</header>
+
+<section id="verdict">
+  <div class="verdict">
+    <strong>Executive Verdict — ADOPTED (Zero Regressions, 3 of 4 PRs Merged Upstream):</strong>
+    <code>Strata v0.2.41</code> (<code>engine 0.1.93</code>) finally bumps official <code>strata-q4-lite</code> off stale <code>0.1.89</code> and ships all three of our Qwen4/core PRs (<strong><code>#10852</code>, <code>#11104</code>, <code>#11117</code></strong>). Out-of-the-box Qwen4-35B-A3B decode jumped <strong><code>+13.5%</code> (<code>72.4 → 82.2 t/s</code>)</strong> with CPU-miss throughput jumping <strong><code>2.53×</code> (<code>10.3 → 26.1 GB/s</code>)</strong>, allowing us to retire our custom Qwen4 source build in favor of official <strong><code>strata-q4-lite 0.1.93</code></strong> (<code>86.7 t/s</code> tuned, <code>3,510</code> VRAM slots). On NemoChonk-Nano-95B (<code>ncx 0.1.93</code>), our sole remaining open PR <strong><code>#10604</code></strong> (AVX-VNNI + sparse MXFP4) cherry-picks cleanly and lifts <code>spec2</code> <strong><code>+26.5%</code> (<code>33.05 → 41.80 t/s</code>)</strong> over official FP32 and <strong><code>+5.0%</code></strong> over <code>avx2q</code>.
+  </div>
+
+  <div class="tiles">
+    <div class="card tile">
+      <div class="lab">Upstream PRs Merged</div>
+      <div class="val accent">3 / 4 Shipped</div>
+      <div class="note"><code>#10852</code>, <code>#11104</code>, <code>#11117</code> live in <code>q4_lite 0.1.93</code> · <code>#10604</code> open &amp; re-verified</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Qwen4 Stock (0 env)</div>
+      <div class="val accent">82.2 t/s (+13.5%)</div>
+      <div class="note">Up from <code>72.4 t/s</code> on <code>v0.2.40</code> · <code>1,698 tok/s</code> 5.3K PP · <code>26.1 GB/s</code> 10w pool</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Official Qwen4 <code>0.1.93</code></div>
+      <div class="val">86.7 t/s · 3,510</div>
+      <div class="note">Matches source build with <code>+8</code> extra VRAM slots · <code>12.8 GB/s</code> PCIe · <code>0/48</code> braked</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">NemoChonk <code>spec2</code> (#10604)</div>
+      <div class="val accent">41.80 t/s (+26.5%)</div>
+      <div class="note"><code>+5.0%</code> over <code>avx2q</code> (<code>39.80</code>) · disjoint passes · <code>-6.0%</code> verify latency/cycle</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Regressions Found</div>
+      <div class="val">0 Bugs</div>
+      <div class="note">Cleanroom checks pass · all 3 launchers smoke-tested (stock + <code>POWERCAP=1</code>)</div>
+    </div>
+  </div>
+</section>
+
+<section id="prs">
+  <h2>1. Upstream PR &amp; Issue Status (<code>@SvenMeyer</code> on <code>Niko1221/Strata</code>)</h2>
+  <div class="card">
+    <div class="scroll">
+    <table>
+      <thead><tr><th>PR / Issue</th><th>Status</th><th>Commit / Version</th><th>Impact Verified on <code>v0.2.41</code></th></tr></thead>
+      <tbody>
+        <tr class="win"><td><code>#10852</code> · PCIe ASPM wake-up probe</td><td><span class="pill p-merged">MERGED</span></td><td><code>e93a95ef5</code> (<code>q4_lite 0.1.93</code>)</td><td>Wakes RTX 4070 PCIe Gen4 x8 cleanly to <strong><code>12.7–12.8 GB/s</code></strong> on 8/8 runs (was <code>1.7–3.4 GB/s</code>).</td></tr>
+        <tr class="win"><td><code>#11104</code> / <code>#11103</code> · Mid-PCIe <code>1.50×</code> ratio</td><td><span class="pill p-merged">MERGED</span></td><td><code>974e0ff52</code> (<code>q4_lite 0.1.93</code>)</td><td>Prevents <code>pcie_frac=1.00</code> collapse; auto-lands on <strong><code>pcie_frac=0.25</code></strong>. Replied to <code>@pjsgsy</code>'s RTX 3060 verification.</td></tr>
+        <tr class="win"><td><code>#11117</code> · Hybrid P+E <code>STRATA_L3_PF</code> fix</td><td><span class="pill p-merged">MERGED</span></td><td><code>c88f6a47c</code> (<code>q4_lite 0.1.93</code>)</td><td>Jumps stock 10w mixed P+E CPU-miss pool <strong><code>2.53×</code> (<code>10.3 → 26.1 GB/s</code>)</strong>, beating 5w P-core pinning.</td></tr>
+        <tr><td><code>#11057</code> · Stale <code>q4_lite 0.1.89</code> feed</td><td><span class="pill p-pass">CLOSED</span></td><td>Feed #167 (<code>0.1.93</code>)</td><td>Official <code>strata update</code> now ships <code>strata-q4-lite 0.1.93</code> automatically.</td></tr>
+        <tr><td><code>#10604</code> · <code>ncx</code> AVX-VNNI + sparse MXFP4</td><td><span class="pill p-open">OPEN</span></td><td><code>MERGEABLE</code> · <code>check:SUCCESS</code></td><td>Cleanly cherry-picks onto <code>v0.2.41</code>; posted updated ABBA receipt (<strong><code>+26.5%</code></strong> vs official FP32, <strong><code>+5.0%</code></strong> vs <code>avx2q</code>).</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="qwen4">
+  <h2>2. Suite 1 — Qwen4-35B-A3B (<code>GSQ-RCO IQ3_XXS</code>, 256K <code>int8</code> KV, DFlash-2)</h2>
+  <div class="card">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--old)"></i><code>v0.2.40</code> Baseline</span>
+      <span><i class="sw" style="background:var(--qwen4)"></i><code>v0.2.41</code> Source (<code>sm_89</code>)</span>
+      <span><i class="sw" style="background:var(--nemo)"></i>Official <code>strata-q4-lite 0.1.93</code> (New Production Default)</span>
+    </div>
+    <svg viewBox="0 0 980 235" role="img" aria-label="Qwen4-35B-A3B v0.2.40 vs v0.2.41 decode and prefill">
+      <!-- Left: Decode t/s -->
+      <text x="16" y="20" class="axlab">Mean Cooled Decode Speed (t/s — 2-pass ABBA, 0 braked)</text>
+      <line x1="16" y1="195" x2="475" y2="195" class="axisline"/>
+      <line x1="16" y1="145" x2="475" y2="145" class="gridline"/>
+      <line x1="16" y1="95" x2="475" y2="95" class="gridline"/>
+      <line x1="16" y1="45" x2="475" y2="45" class="gridline"/>
+      <!-- scale: max 100 => 150px => 1.5 px per t/s -->
+
+      <rect x="28" y="86" width="66" height="109" rx="4" fill="var(--old)" data-tip="v0.2.40 stock (0 env, --prefill auto): 72.4 t/s, PCIe 1.7-3.4 GB/s, CPU pool 10.2 GB/s"/>
+      <text x="61" y="80" text-anchor="middle" class="dlab">72.4</text>
+      <text x="61" y="213" text-anchor="middle" class="tick">v0.2.40 stock</text>
+
+      <rect x="116" y="72" width="66" height="123" rx="4" fill="var(--qwen4)" data-tip="v0.2.41 stock (0 env, --prefill auto): 82.2 t/s (+13.5%), PCIe 12.7 GB/s, 10w pool 26.1 GB/s"/>
+      <text x="149" y="66" text-anchor="middle" class="dlab" fill="var(--pass)">82.2 (+13.5%)</text>
+      <text x="149" y="213" text-anchor="middle" class="tick">v0.2.41 stock</text>
+
+      <rect x="204" y="65" width="66" height="130" rx="4" fill="var(--qwen4)" data-tip="v0.2.41 CLI (0 env, tuned CLI): 87.0 t/s (+4.9% vs v0.2.40 CLI), 2,966 slots"/>
+      <text x="237" y="59" text-anchor="middle" class="dlab">87.0</text>
+      <text x="237" y="213" text-anchor="middle" class="tick">v0.2.41 CLI</text>
+
+      <rect x="292" y="68" width="66" height="127" rx="4" fill="var(--qwen4)" opacity="0.82" data-tip="v0.2.41 source tuned (CLI + 8 env): 84.6 t/s mean (p1 86.7, peak agent 100.8), 3,502 slots"/>
+      <text x="325" y="62" text-anchor="middle" class="dlab">84.6*</text>
+      <text x="325" y="213" text-anchor="middle" class="tick">v0.2.41 src</text>
+
+      <rect x="380" y="65" width="76" height="130" rx="4" fill="var(--nemo)" data-tip="Official strata-q4-lite 0.1.93 tuned: 86.7 t/s mean (p1 88.8), 3,510 VRAM slots, 12.8 GB/s PCIe"/>
+      <text x="418" y="59" text-anchor="middle" class="dlab" fill="var(--nemo)">86.7 (0.1.93)</text>
+      <text x="418" y="213" text-anchor="middle" class="tick">Official 0.1.93</text>
+
+      <!-- Right: CpuMoeMissPool GB/s jump from #11117 -->
+      <text x="520" y="20" class="axlab">Stock Mixed P+E CPU-Miss Pool Throughput (GB/s — #11117 Impact)</text>
+      <line x1="520" y1="195" x2="965" y2="195" class="axisline"/>
+      <line x1="520" y1="145" x2="965" y2="145" class="gridline"/>
+      <line x1="520" y1="95" x2="965" y2="95" class="gridline"/>
+      <!-- scale: max 30 GB/s => 150px => 5 px per GB/s -->
+
+      <rect x="555" y="144" width="95" height="51" rx="4" fill="var(--old)" data-tip="v0.2.40 default 9w mixed P+E (with static L3_PF): 10.3 GB/s (~115 us/expert)"/>
+      <text x="602" y="138" text-anchor="middle" class="dlab">10.3 GB/s</text>
+      <text x="602" y="213" text-anchor="middle" class="tick">v0.2.40 (9w stock)</text>
+
+      <rect x="695" y="79" width="95" height="116" rx="4" fill="var(--blue)" data-tip="v0.2.40 / v0.2.41 P-core pinned (5w): 23.1 GB/s (51 us/expert)"/>
+      <text x="742" y="73" text-anchor="middle" class="dlab">23.1 GB/s</text>
+      <text x="742" y="213" text-anchor="middle" class="tick">P-core pinned (5w)</text>
+
+      <rect x="835" y="65" width="95" height="130" rx="4" fill="var(--nemo)" data-tip="v0.2.41 default 10w mixed P+E (#11117 auto dynamic): 26.1 GB/s (45 us/expert, 2.53x!)"/>
+      <text x="882" y="59" text-anchor="middle" class="dlab" fill="var(--pass)">26.1 GB/s (2.53×)</text>
+      <text x="882" y="213" text-anchor="middle" class="tick">v0.2.41 (10w stock)</text>
+    </svg>
+    <p class="sub" style="margin:6px 0 0">*<code>v0.2.41-tuned</code> hit <strong>100.8 t/s</strong> peak agent; pass 2 dipped slightly due to normal DFlash-2 draft acceptance variance (60.6% vs 64.1%). Official <code>0.1.93</code> matches source builds while giving <code>3,510</code> VRAM slots (<code>+8</code>).</p>
+  </div>
+</section>
+
+<section id="ncx">
+  <h2>3. Suite 2 — NemoChonk-Nano-95B (<code>Compact.strata</code> + <code>DMTP5.strata</code>, 128K <code>q8_0</code> KV)</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3><code>ncx spec2</code> Throughput (Plain vs Speculative, 2-Pass ABBA)</h3>
+      <svg viewBox="0 0 470 225" role="img" aria-label="NemoChonk ncx v0.2.41 spec2 comparison">
+        <line x1="42" y1="22" x2="42" y2="185" class="axisline"/>
+        <line x1="42" y1="185" x2="455" y2="185" class="axisline"/>
+        <line x1="42" y1="145" x2="455" y2="145" class="gridline"/>
+        <line x1="42" y1="105" x2="455" y2="105" class="gridline"/>
+        <line x1="42" y1="65" x2="455" y2="65" class="gridline"/>
+        <text x="36" y="189" text-anchor="end" class="tick">0</text>
+        <text x="36" y="149" text-anchor="end" class="tick">15</text>
+        <text x="36" y="109" text-anchor="end" class="tick">30</text>
+        <text x="36" y="69" text-anchor="end" class="tick">45</text>
+        <!-- scale: 45 t/s => 120px => 2.667 px per t/s -->
+
+        <!-- official-fp32: 30.25 / 33.05 -->
+        <rect x="64" y="104" width="32" height="81" rx="3" fill="var(--old)" opacity="0.6" data-tip="Official 0.1.93 FP32 plain: 30.25 t/s"/>
+        <rect x="99" y="97" width="32" height="88" rx="3" fill="var(--old)" data-tip="Official 0.1.93 FP32 spec2: 33.05 t/s (verify 47.85 ms/cyc)"/>
+        <text x="115" y="91" text-anchor="middle" class="dlab">33.1</text>
+        <text x="97" y="203" text-anchor="middle" class="tick">Official FP32</text>
+
+        <!-- v0.2.41-fp32: 31.25 / 33.90 -->
+        <rect x="164" y="102" width="32" height="83" rx="3" fill="var(--amber)" opacity="0.55" data-tip="v0.2.41 sm_89 FP32 plain: 31.25 t/s"/>
+        <rect x="199" y="95" width="32" height="90" rx="3" fill="var(--amber)" data-tip="v0.2.41 sm_89 FP32 spec2: 33.90 t/s (verify 46.07 ms/cyc)"/>
+        <text x="215" y="89" text-anchor="middle" class="dlab">33.9</text>
+        <text x="197" y="203" text-anchor="middle" class="tick">sm_89 FP32</text>
+
+        <!-- v0.2.41-avx2q: 34.25 / 39.80 -->
+        <rect x="264" y="94" width="32" height="91" rx="3" fill="var(--blue)" opacity="0.55" data-tip="v0.2.41 avx2q plain: 34.25 t/s"/>
+        <rect x="299" y="79" width="32" height="106" rx="3" fill="var(--blue)" data-tip="v0.2.41 avx2q spec2: 39.80 t/s (p1 40.7 / p2 38.9, verify 40.94 ms/cyc)"/>
+        <text x="315" y="73" text-anchor="middle" class="dlab">39.8</text>
+        <text x="297" y="203" text-anchor="middle" class="tick">v0.2.41 avx2q</text>
+
+        <!-- v0.2.41-vnni (#10604): 34.55 / 41.80 -->
+        <rect x="364" y="93" width="32" height="92" rx="3" fill="var(--nemo)" opacity="0.55" data-tip="v0.2.41 + #10604 VNNI plain: 34.55 t/s"/>
+        <rect x="399" y="74" width="32" height="111" rx="3" fill="var(--nemo)" data-tip="v0.2.41 + #10604 VNNI spec2: 41.80 t/s (+26.5% vs official FP32, +5.0% vs avx2q, p1 41.6 / p2 42.0, verify 38.47 ms/cyc)"/>
+        <text x="415" y="67" text-anchor="middle" class="dlab" fill="var(--pass)">41.8 (+27%)</text>
+        <text x="397" y="203" text-anchor="middle" class="tick">#10604 VNNI</text>
+      </svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--nemo);opacity:.55"></i>Plain decode (light)</span>
+        <span><i class="sw" style="background:var(--nemo)"></i><code>spec2</code> DMTP5 + lookup (solid)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Detailed <code>ncx v0.2.41</code> ABBA Numbers</h3>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Arm</th><th class="num">4K PP</th><th class="num">Bench TG</th><th class="num">Spec2</th><th class="num">Verify ms</th><th class="num">T2 / T3 ms</th></tr></thead>
+        <tbody>
+          <tr><td><code>official-0.1.93</code></td><td class="num">876.5</td><td class="num">30.43</td><td class="num">33.05</td><td class="num">47.85</td><td class="num">48.6 / 71.2</td></tr>
+          <tr><td><code>v0.2.41-fp32</code></td><td class="num">871.6</td><td class="num">31.96</td><td class="num">33.90</td><td class="num">46.07</td><td class="num">53.6 / 75.9</td></tr>
+          <tr><td><code>v0.2.41-avx2q</code></td><td class="num">874.2</td><td class="num">33.95</td><td class="num">39.80</td><td class="num">40.94</td><td class="num">39.4 / 59.0</td></tr>
+          <tr class="win"><td><strong><code>#10604-vnni</code></strong></td><td class="num"><strong>870.2</strong></td><td class="num"><strong>34.06</strong></td><td class="num"><strong>41.80</strong></td><td class="num"><strong>38.47</strong></td><td class="num"><strong>37.9 / 58.7</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="sub" style="margin-top:10px"><strong>Also new in <code>v0.2.41</code> <code>ncx</code>:</strong> GDP halo pre-alloc &amp; sizing fixes (<code>#11047</code>, <code>abc8b28ae</code>), async H2D serialization fix (<code>#10476</code>), and opt-in lossless <code>temp &gt; 0</code> speculative decoding (<code>#11111</code>, <code>NCX_SPEC_SAMPLED=1</code>).</p>
+    </div>
+  </div>
+</section>
+
+<section id="launchers">
+  <h2>4. Updated Production Launchers (All Smoke-Tested on Control <code>0.1.93</code>)</h2>
+  <div class="card">
+    <ul>
+      <li><strong><code>launchers/qwen4-35b-strata-official-serve.sh</code>:</strong> Switched to official <strong><code>strata-q4-lite 0.1.93</code></strong> + Control <code>0.1.93</code>, removed redundant <code>STRATA_L3_PF=0</code>. Smoke verified both stock (<code>391</code>, <code>3,504</code> slots, <code>12.7 GB/s</code> PCIe, <code>workers=10</code>) and <code>POWERCAP=1</code> (<code>PL1=18/PL2=28 W</code>, <code>1200/7001 MHz</code>, clean <code>stop</code>).</li>
+      <li><strong><code>launchers/nemochonk-nano-95b-strata-serve.sh</code>:</strong> Updated to Control <code>0.1.93</code> (keeping <code>Strata-track-a</code> <code>UD-Q4_K_XL</code> as #1 heavy coder). Smoke verified with <code>POWERCAP=1</code> (<code>391</code>, <code>thr=14</code>, <code>PL1=19/PL2=28 W</code>, <code>1050/7001 MHz</code>, <code>253 MiB</code> free VRAM, clean <code>stop</code>).</li>
+      <li><strong><code>launchers/qwen38-flash-next-strata-serve.sh</code>:</strong> Updated to official <code>engine/0.1.93</code> + Control <code>0.1.93</code>.</li>
+    </ul>
+<pre><code># Daily driver (Qwen4-35B-A3B on official strata-q4-lite 0.1.93):
+POWERCAP=1 ./launchers/qwen4-35b-strata-official-serve.sh
+
+# Heavy coding agent (NemoChonk-Nano-95B UD-Q4_K_XL on Control 0.1.93):
+POWERCAP=1 ./launchers/nemochonk-nano-95b-strata-serve.sh</code></pre>
+  </div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const root=document.documentElement,btn=document.getElementById('themeBtn'),tip=document.getElementById('tip');
+btn.onclick=()=>{const cur=root.getAttribute('data-theme');root.setAttribute('data-theme',cur==='dark'?'light':'dark');};
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{tip.textContent=el.getAttribute('data-tip');tip.style.display='block';tip.style.left=Math.min(e.clientX+14,window.innerWidth-370)+'px';tip.style.top=(e.clientY+14)+'px';});
+  el.addEventListener('mouseleave',()=>{tip.style.display='none';});
+});
+</script>
+</body>
+</html>

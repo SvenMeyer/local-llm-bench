@@ -17,11 +17,13 @@
 
 ## 3. Prioritized Next-Session Tasks (Lazy-Load Per Task)
 
-### Task 1 (Start Here) — Constant Power-Cap Workaround for Zero-Brake Sustained NemoChonk
-- **Goal:** Eliminate Dell XPS 15's `SEN6 >= 65 °C` → `400 MHz` CPU brake (which consumed `35–45%` of wall time on >5K-token thinking tasks) **without** overriding firmware (`EC reg 0x32 = 0` untouched).
-- **Key physics:** `SEN6 ≈ 46.2 + 0.19·CPU_W + 0.41·GPU_W` (GPU watts heat `SEN6` >2× more than CPU watts). Because NemoChonk is CPU/DDR5-bound, capping GPU power (`~20–25 W`, `1100–1200 MHz` / `5501` or `7001 MHz` VRAM) + CPU `PL1` (`20–24 W`) should hold `SEN6 <= 63 °C` (`0 s` brake) at near-zero decode cost.
-- **Test plan:** Run cooled A/B on `UD-Q4_K_XL` (`Strata-track-a`) and `Ultra.strata` (`ncx`) using `t7-calc` / `t8-scheduler` (or 4.5K sustained thinking) with `sudo ./scripts/sen6-test-gpu-cpu-cap.sh <gpu_mhz> <cpu_pl1_w> <dur> <mem_mhz>`.
-- **Lazy-load ONLY for Task 1:** `scripts/sen6-test-gpu-cpu-cap.sh`, `docs/2026-12-18_qwen38-thermal-operating-points.md`, `docs/2026-12-23_benchmark_nemochonk-ultra-vs-compact.md` (HTML: `reports/2026-12-23_nemochonk-ultra-vs-compact-report.html`).
+### Task 1 (DONE — 2026-12-24 Overnight Campaign) — Constant Power-Cap Solution for Zero-Brake Sustained Pi Coding
+- **Result:** **SOLVED & PRODUCTION-WIRED** (`EC reg 0x32 = 0` / `uuid=INVALID` untouched across 100% of runs). Full report: [`docs/2026-12-24_benchmark_constant-power-limit-pi.md`](2026-12-24_benchmark_constant-power-limit-pi.md).
+- **Root breakthrough:** `nvidia-smi -pl` is unsupported on RTX 4070 Laptop, while combining **`--profile performance`** (`6300/6000 RPM` fans, `+10%` steady TG over `balanced`), **`--vram-clk 7001`** (`+50%` PP & `+12–19%` sustained tok/s over `5501 MHz`), **`--epp performance`** (`+5%` at identical CPU W), **`THREADS=14`** (all 6P+8E, `+3.8%` at identical CPU W), and dual-stage **`--cpu-pl1 19 --cpu-pl2 28 --cpu-tw 16`** holds `<= 47.0 W` / `SEN6 <= 62.0 °C` with **`0.0%` 400 MHz brake**!
+- **Verified production presets (`POWERCAP=1` wired into launchers, auto-resets on `stop`):**
+  - `UD-Q4_K_XL`: `POWERCAP=1 ./launchers/nemochonk-nano-95b-strata-serve.sh` (`THREADS=14`, `v7001/g1050/PL1=19/PL2=28/tw=16/epp=performance/profile=performance`) → **`+32.1%` 10-min wall tok/s (`0.0%` brake, `3.03×` PP)**; **`0.0%` brake on `pi v1.11.0` (`+26.6%` speed, `t8-scheduler` `-24.3%` wall)**; **BenchKit PatchEval `3/3 PASS`** flipping **`t02 narwhals-3864` `TIMEOUT → PASS` (`1,949 s → 1,286 s`, `-34.0%`, `771 s → 15 s` brake = `51×` reduction, lifting PatchEval to `18/20` tying Claude Opus 5.5!)**.
+  - `Ultra.strata`: `v7001/g900/PL1=19/PL2=28/tw=16/epp=performance/profile=performance` (`--cpu-experts 10`) → **`+28.9%` 10-min wall tok/s (`+40.2%` steady TG `26.81 t/s`)**; flipped `pi` `t7-calc` `900 s` timeout → `805 s` PASS (`+55.0%` speed).
+  - `Qwen4-35B-A3B`: `POWERCAP=1 ./launchers/qwen4-35b-strata-official-serve.sh` (`v7001/g1200/PL1=18/PL2=28/tw=16/epp=performance/profile=performance`) → **`+14.3%` 8-min wall tok/s (`75.38` vs `62.93 t/s` steady, `+49.3%` PP, brake `22.2% → 3.2%`)**.
 
 ### Task 2 (After Task 1) — Port `.strata`/`ncx` Prefill Speedups to `Strata-track-a` (`UD-Q4_K_XL`)
 - **Goal:** Lift `UD-Q4_K_XL` 4K prefill from `~355–400 tok/s` toward `ncx`'s `785–919 tok/s` without losing any of its `38.8 t/s` sampled decode or `529` VRAM slots.

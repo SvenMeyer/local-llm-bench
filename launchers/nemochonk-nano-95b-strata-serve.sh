@@ -13,7 +13,10 @@
 # Starts the OpenAI-compatible HTTP+SSE server on :8099 and leaves it running.
 # Usage: ./nemochonk-nano-95b-strata-serve.sh [stop]
 # Optional env overrides:
-#   PORT=8099  HOST=127.0.0.1  CTX=131072  KV_INIT=4096  VRAM_RESERVE=0.35  CHUNK=1024  THREADS=10 (or 14 for short bursts)
+#   PORT=8099  HOST=127.0.0.1  CTX=131072  KV_INIT=4096  VRAM_RESERVE=0.35  CHUNK=1024  THREADS=10 (auto 14 when POWERCAP=1)
+#   POWERCAP=0|1  (1 = apply validated zero-brake Dell XPS 15 constant power limit via /usr/local/sbin/xps15-powercap:
+#                  --profile performance --vram-clk 7001 --gpu-clk 1050 --cpu-pl1 19 --cpu-pl2 28 --cpu-tw 16 --epp performance;
+#                  automatically reset on `stop`)
 #   MTP=1  MTP_DIR=<DMTP5.strata>  MTP_DEPTH=3  MTP_ADAPTIVE=1  STRATA_NC_MTP_SHORT_VOCAB=65536  STRATA_NC_MTP_VRAM_MIB=0
 #   LOOKUP=3  LOOKUP_MAX_T=5  CUDA_GRAPH=1  STRATA_NC_CPU_SIGNAL=1  STRATA_NC_GPU_MXFP4_SPARSE_W2=1  MODEL_NAME=nemochonk-nano-95b-udq4kxl
 #   EXE=<binary>  MODEL=<shard-1.gguf>  EPROF=<profile.bin>  EXTRA="<extra flags>"  LOG=<log>
@@ -27,7 +30,7 @@ PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 WEBUI=${WEBUI:-1}
 OPEN=${OPEN:-0}
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.92}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.93}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 TOK_DIR=${TOK_DIR:-$HOME/DEV/AI/models/nemochonk-strata/strata-tokenizer}
 TEKKEN_JSON=${TEKKEN_JSON:-$HOME/DEV/AI/models/nemochonk-strata/tekken.json}
@@ -43,11 +46,17 @@ MTP_ADAPTIVE=${MTP_ADAPTIVE:-1}
 EPROF_SRC=${EPROF:-$ROOT/profiles/nemochonk-nano-95b-eprof.bin}
 MODEL_NAME=${MODEL_NAME:-nemochonk-nano-95b-udq4kxl}
 
+POWERCAP=${POWERCAP:-0}
+POWERCAP_BIN=${POWERCAP_BIN:-/usr/local/sbin/xps15-powercap}
 CTX=${CTX:-131072}
 KV_INIT=${KV_INIT:-4096}
 VRAM_RESERVE=${VRAM_RESERVE:-0.35}
 CHUNK=${CHUNK:-1024}
-THREADS=${THREADS:-10}
+if [[ "$POWERCAP" == "1" ]]; then
+  THREADS=${THREADS:-14}
+else
+  THREADS=${THREADS:-10}
+fi
 LOOKUP=${LOOKUP:-3}
 LOOKUP_MAX_T=${LOOKUP_MAX_T:-5}
 CUDA_GRAPH=${CUDA_GRAPH:-1}
@@ -60,11 +69,25 @@ stop() {
   for _ in $(seq 1 20); do pgrep -f "serve/server.py --engine strata|strata-nemochonk.*(--port $PORT|--serve)" >/dev/null || break; sleep 1; done
   pkill -KILL -f "serve/server.py --engine strata|strata-nemochonk.*(--port $PORT|--serve)" 2>/dev/null || true
   rm -f /tmp/nemochonk-serve-runtime.eprof
+  if [[ -f /tmp/strata-powercap-active && -x "$POWERCAP_BIN" ]]; then
+    sudo -n "$POWERCAP_BIN" reset >/dev/null 2>&1 || true
+    rm -f /tmp/strata-powercap-active
+  fi
 }
 [[ "${1:-}" == stop ]] && { stop; echo stopped; exit 0; }
 [[ -x "$EXE" ]] || { echo "ERROR: strata-nemochonk binary not found at $EXE"; exit 1; }
 [[ -f "$MODEL" ]] || { echo "ERROR: NemoChonk UD-Q4_K_XL shard 1 not found"; exit 1; }
 stop
+if [[ "$POWERCAP" == "1" ]]; then
+  if [[ -x "$POWERCAP_BIN" ]]; then
+    sudo -n "$POWERCAP_BIN" reset >/dev/null 2>&1 || true
+    sudo -n "$POWERCAP_BIN" apply --profile performance --vram-clk 7001 --gpu-clk 1050 --cpu-pl1 19 --cpu-pl2 28 --cpu-tw 16 --epp performance >/dev/null \
+      && touch /tmp/strata-powercap-active \
+      || echo "WARNING: POWERCAP=1 failed to apply $POWERCAP_BIN; continuing at stock power" >&2
+  else
+    echo "WARNING: POWERCAP=1 requested but $POWERCAP_BIN not installed" >&2
+  fi
+fi
 
 eprof_arg="off"
 if [[ -f "$EPROF_SRC" ]]; then

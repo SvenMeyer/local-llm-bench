@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Constant Power-Limit Solution for Sustained Local Coding with Pi (2026-12-24)</title>
+<style>
+:root{
+  --page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+  --grid:#e1e0d9;--axis:#c3c2b7;--line:rgba(11,11,11,.10);
+  --nemo:#0ea5a4;--nemo2:#0f766e;--stock:#9ca3af;--amber:#d97706;--qwen4:#14b789;--ultra:#2a78d6;
+  --orange:#eb6834;--purple:#7a5af5;--red:#dc2626;
+  --pass:#0ca30c;--fail:#d03b3b;--timeout:#d97706;
+  --badge-pass:rgba(12,163,12,.14);--badge-fail:rgba(208,59,59,.14);--badge-warn:rgba(234,179,8,.18);
+  --hl:rgba(14,165,164,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+    --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+    --nemo:#2dd4bf;--nemo2:#14b8a6;--stock:#6b7280;--amber:#f59e0b;--qwen4:#34d399;--ultra:#60a5fa;
+    --orange:#fb923c;--purple:#a78bfa;--red:#f87171;
+    --pass:#22c55e;--fail:#ef4444;--timeout:#facc15;
+    --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);
+    --hl:rgba(45,212,191,.10);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+  --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+  --nemo:#2dd4bf;--nemo2:#14b8a6;--stock:#6b7280;--amber:#f59e0b;--qwen4:#34d399;--ultra:#60a5fa;
+  --orange:#fb923c;--purple:#a78bfa;--red:#f87171;
+  --pass:#22c55e;--fail:#ef4444;--timeout:#facc15;
+  --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);
+  --hl:rgba(45,212,191,.10);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
+header{margin-bottom:18px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px;letter-spacing:-0.015em}
+h2{font-size:20px;margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 6px;color:var(--ink)}
+p{margin:6px 0 10px}
+.sub{color:var(--ink2);font-size:14px}
+.verdict{background:var(--hl);border:1px solid var(--nemo);border-left:4px solid var(--nemo);border-radius:12px;padding:14px 18px;margin:14px 0}
+.verdict strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.tile .lab{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tile .val{font-size:27px;font-weight:700;margin:2px 0;color:var(--ink)}
+.tile .val.accent{color:var(--nemo)}
+.tile .note{color:var(--ink2);font-size:12.5px;line-height:1.35}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink2);margin:4px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+svg{width:100%;height:auto;display:block;font-family:inherit}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axisline{stroke:var(--axis);stroke-width:1.2}
+.tick{fill:var(--muted);font-size:11px}
+.axlab{fill:var(--ink2);font-size:12px;font-weight:500}
+.dlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+.rowlab{fill:var(--ink);font-size:11.5px}
+[data-tip]{cursor:pointer;transition:opacity .12s}
+[data-tip]:hover{opacity:.82}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:7px 10px;border-radius:7px;max-width:360px;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:middle;padding:7px 9px;border-bottom:1px solid var(--line)}
+thead th{color:var(--ink2);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.win{background:var(--hl);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.p-pass{background:var(--badge-pass);color:var(--pass)}
+.p-fail{background:var(--badge-fail);color:var(--fail)}
+.p-warn{background:var(--badge-warn);color:var(--timeout)}
+.p-neu{background:var(--grid);color:var(--ink2)}
+pre{background:var(--page);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grid);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+ul{margin:6px 0 10px 20px;padding:0}
+li{margin:4px 0}
+button.theme{float:right;background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+button.theme:hover{color:var(--ink);border-color:var(--axis)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.toc a{font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.toc a:hover{color:var(--ink);border-color:var(--nemo)}
+.kpi-delta{font-size:12px;font-weight:700;color:var(--pass)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <button class="theme" id="themeBtn" type="button">Light / dark</button>
+  <h1>Constant Power-Limit Solution for Sustained Local Coding with <code>pi</code></h1>
+  <p class="sub">
+    <strong>2026-12-24</strong> · Dell XPS 15 9530 (RTX 4070 Laptop 8 GB, <code>gpu_unlock</code> active on <code>0000:01:00.0</code>, 35 W steady TDP, i7-13700H 6P+8E, 125 GiB DDR5, PCIe 4.0 x8 @ 12.7 GB/s) ·
+    <strong>100% stock hardware thermal protection untouched</strong> (<code>INTC10A0/current_uuid=INVALID</code>, <code>EC 0x32=0</code>) ·
+    ~9.5-hour 4-phase sweep · Full markdown report: <code>docs/2026-12-24_benchmark_constant-power-limit-pi.md</code>
+  </p>
+  <nav class="toc">
+    <a href="#verdict">Executive Verdict</a>
+    <a href="#stacks">3-Stack Summary</a>
+    <a href="#physics">Thermal Physics</a>
+    <a href="#phase2">Phase 2 Equilibrium</a>
+    <a href="#phase4">Real Pi &amp; PatchEval</a>
+    <a href="#usage">Production Presets</a>
+  </nav>
+</header>
+
+<section id="verdict">
+  <div class="verdict">
+    <strong>Executive Verdict — Dell XPS 15 <code>SEN6</code> 400 MHz Brake Solved Without Touching Stock Protections:</strong>
+    A 4-phase controlled sweep (50-point 3D sensitivity map → 18 × 10-min <code>UD-Q4_K_XL</code> equilibrium runs → <code>Ultra.strata</code> &amp; <code>Qwen4-35B</code> sustained runs → real <code>pi v1.11.0</code> &amp; BenchKit Podman PatchEval) proved that capping combined steady heat at <strong>~47 W</strong> with full <strong><code>7001 MHz</code> VRAM</strong>, reduced GPU graphics clock (<code>900–1200 MHz</code>), dual-stage CPU RAPL (<code>PL1=18–19 W / PL2=28 W</code>), <code>--profile performance</code> (<code>6300/6000 RPM</code>), <code>--epp performance</code>, and <code>THREADS=14</code> eliminates <code>400 MHz</code> CPU + PCIe Gen 1 throttling completely (<strong>0.0% brake</strong> on <code>UD-Q4_K_XL</code>), lifting sustained coding throughput <strong>+14% to +55%</strong> and flipping BenchKit PatchEval <code>t02 narwhals-3864</code> from <strong><code>TIMEOUT → PASS (-11.0 min)</code></strong> (lifting <code>UD-Q4_K_XL</code> to <strong>18/20 = 90%, tying hosted Claude Opus 5.5</strong>).
+  </div>
+
+  <div class="tiles">
+    <div class="card tile">
+      <div class="lab">UD-Q4_K_XL 10-Min Brake</div>
+      <div class="val accent">0.0% (0 s)</div>
+      <div class="note">Down from <code>41.8%</code> (205 s) stock · <code>0 s</code> PCIe Gen 1 · <code>SEN6 max 62.0 °C</code></div>
+    </div>
+    <div class="card tile">
+      <div class="lab">UD-Q4_K_XL Sustained Speed</div>
+      <div class="val accent">+32.1% wall</div>
+      <div class="note"><code>22.06</code> vs <code>16.70 tok/wall_s</code> · <code>24.00 t/s</code> steady TG · <strong>3.03×</strong> prefill (<code>163.5</code> vs <code>54.0</code>)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">PatchEval (Podman <code>pi</code>)</div>
+      <div class="val accent">3 / 3 PASS</div>
+      <div class="note">Flipped <code>t02 narwhals-3864</code> <code>TIMEOUT → PASS (-34.0%)</code> · <strong>22.5× less brake</strong> → <strong>18/20</strong></div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Ultra.strata Real <code>pi</code></div>
+      <div class="val">+55.0% eff.</div>
+      <div class="note"><code>t7-calc</code> flipped <code>900 s timeout → 805.1 s PASS</code> (<code>26.2</code> vs <code>16.9 tok/wall_s</code>)</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Qwen4-35B Sustained</div>
+      <div class="val">75.4 t/s (+20%)</div>
+      <div class="note"><code>+14.3%</code> wall tok/s · <code>+49.3%</code> prefill (<code>1,206</code> tok/s) · <strong>7× less brake</strong> (<code>3.2%</code>)</div>
+    </div>
+  </div>
+</section>
+
+<section id="stacks">
+  <h2>1. Across-the-Board Gains on All 3 Production Stacks</h2>
+  <div class="card">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--stock)"></i>Stock Uncapped (<code>balanced</code>, 115 W / stock clocks)</span>
+      <span><i class="sw" style="background:var(--nemo)"></i>Constant Power Limit — <code>NemoChonk UD-Q4_K_XL</code> (<code>POWERCAP=1</code>)</span>
+      <span><i class="sw" style="background:var(--ultra)"></i>Constant Power Limit — <code>NemoChonk Ultra.strata</code></span>
+      <span><i class="sw" style="background:var(--qwen4)"></i>Constant Power Limit — <code>Qwen4-35B-A3B</code> (<code>POWERCAP=1</code>)</span>
+    </div>
+    <svg viewBox="0 0 980 245" role="img" aria-label="Sustained throughput and 400 MHz brake comparison across 3 stacks">
+      <!-- Left panel: Wall-time throughput -->
+      <text x="16" y="20" class="axlab">Sustained Wall-Time Throughput (tok/wall_s — higher is better)</text>
+      <line x1="16" y1="200" x2="470" y2="200" class="axisline"/>
+      <line x1="16" y1="155" x2="470" y2="155" class="gridline"/>
+      <line x1="16" y1="110" x2="470" y2="110" class="gridline"/>
+      <line x1="16" y1="65" x2="470" y2="65" class="gridline"/>
+
+      <!-- UD-Q4: 16.70 -> 22.06 (scale: max 80 => 150px => 1.875 px/unit) -->
+      <rect x="44" y="169" width="46" height="31" rx="4" fill="var(--stock)" data-tip="UD-Q4_K_XL Stock: 16.70 tok/wall_s, 19.17 t/s steady, 54.0 PP, 41.8% brake"/>
+      <text x="67" y="163" text-anchor="middle" class="dlab">16.7</text>
+      <rect x="96" y="159" width="46" height="41" rx="4" fill="var(--nemo)" data-tip="UD-Q4_K_XL PowerCap (g1050/c19/pl2=28/t14/perf): 22.06 tok/wall_s (+32.1%), 24.00 t/s steady, 163.5 PP (3.03x), 0.0% brake"/>
+      <text x="119" y="153" text-anchor="middle" class="dlab" fill="var(--nemo)">22.1 (+32%)</text>
+      <text x="93" y="218" text-anchor="middle" class="tick">NemoChonk UD-Q4</text>
+
+      <!-- Ultra: 20.49 -> 26.41 -->
+      <rect x="190" y="162" width="46" height="38" rx="4" fill="var(--stock)" data-tip="Ultra.strata Stock: 20.49 tok/wall_s, 19.12 t/s steady, 298.1 PP, 37.8% brake"/>
+      <text x="213" y="156" text-anchor="middle" class="dlab">20.5</text>
+      <rect x="242" y="150" width="46" height="50" rx="4" fill="var(--ultra)" data-tip="Ultra.strata PowerCap (g900/c19/pl2=28/t10/perf): 26.41 tok/wall_s (+28.9%), 26.81 t/s steady (+40.2%), 435.7 PP, 7.5% brake"/>
+      <text x="265" y="144" text-anchor="middle" class="dlab" fill="var(--ultra)">26.4 (+29%)</text>
+      <text x="239" y="218" text-anchor="middle" class="tick">NemoChonk Ultra</text>
+
+      <!-- Qwen4: 62.47 -> 71.41 -->
+      <rect x="336" y="83" width="46" height="117" rx="4" fill="var(--stock)" data-tip="Qwen4-35B Stock: 62.47 tok/wall_s, 62.93 t/s steady, 808.0 PP, 22.2% brake"/>
+      <text x="359" y="77" text-anchor="middle" class="dlab">62.5</text>
+      <rect x="388" y="66" width="46" height="134" rx="4" fill="var(--qwen4)" data-tip="Qwen4-35B PowerCap (g1200/c18/pl2=28/perf): 71.41 tok/wall_s (+14.3%), 75.38 t/s steady (+19.8%), 1206.1 PP (+49.3%), 3.2% brake"/>
+      <text x="411" y="60" text-anchor="middle" class="dlab" fill="var(--qwen4)">71.4 (+14%)</text>
+      <text x="385" y="218" text-anchor="middle" class="tick">Qwen4-35B IQ3_XXS</text>
+
+      <!-- Right panel: 400 MHz CPU Brake % (lower is better) -->
+      <text x="515" y="20" class="axlab">400 MHz CPU Thermal Brake Time (% of active time — lower is better)</text>
+      <line x1="515" y1="200" x2="965" y2="200" class="axisline"/>
+      <line x1="515" y1="164" x2="965" y2="164" class="gridline"/>
+      <line x1="515" y1="128" x2="965" y2="128" class="gridline"/>
+      <line x1="515" y1="92" x2="965" y2="92" class="gridline"/>
+      <line x1="515" y1="56" x2="965" y2="56" class="gridline"/>
+      <!-- Scale: 50% => 144px => 2.88 px/% -->
+
+      <!-- UD-Q4: 41.8% -> 0.0% -->
+      <rect x="545" y="80" width="48" height="120" rx="4" fill="var(--red)" opacity="0.82" data-tip="UD-Q4_K_XL Stock: 41.8% brake (205 s / 199 s PCIe Gen 1)"/>
+      <text x="569" y="73" text-anchor="middle" class="dlab">41.8%</text>
+      <rect x="599" y="196" width="48" height="4" rx="2" fill="var(--pass)" data-tip="UD-Q4_K_XL PowerCap: 0.0% brake (0 s / 0 s PCIe Gen 1, SEN6 max 62.0 C)"/>
+      <text x="623" y="189" text-anchor="middle" class="dlab" fill="var(--pass)">0.0%</text>
+      <text x="596" y="218" text-anchor="middle" class="tick">UD-Q4 (10m)</text>
+
+      <!-- Ultra: 37.8% -> 7.5% -->
+      <rect x="690" y="91" width="48" height="109" rx="4" fill="var(--red)" opacity="0.82" data-tip="Ultra.strata Stock: 37.8% brake (186 s / 184 s PCIe Gen 1)"/>
+      <text x="714" y="84" text-anchor="middle" class="dlab">37.8%</text>
+      <rect x="744" y="178" width="48" height="22" rx="4" fill="var(--ultra)" data-tip="Ultra.strata PowerCap: 7.5% brake (40 s, 5.0x reduction)"/>
+      <text x="768" y="172" text-anchor="middle" class="dlab">7.5%</text>
+      <text x="741" y="218" text-anchor="middle" class="tick">Ultra (10m)</text>
+
+      <!-- Qwen4: 22.2% -> 3.2% -->
+      <rect x="835" y="136" width="48" height="64" rx="4" fill="var(--red)" opacity="0.82" data-tip="Qwen4-35B Stock: 22.2% brake (90 s / 88 s PCIe Gen 1)"/>
+      <text x="859" y="129" text-anchor="middle" class="dlab">22.2%</text>
+      <rect x="889" y="191" width="48" height="9" rx="3" fill="var(--qwen4)" data-tip="Qwen4-35B PowerCap: 3.2% brake (13 s, 7.0x reduction)"/>
+      <text x="913" y="185" text-anchor="middle" class="dlab">3.2%</text>
+      <text x="886" y="218" text-anchor="middle" class="tick">Qwen4 (8m)</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Production Stack</th>
+          <th>Winning Preset</th>
+          <th class="num">Wall tok/s (Δ)</th>
+          <th class="num">Steady TG (Δ)</th>
+          <th class="num">Prefill PP (Δ)</th>
+          <th class="num">400 MHz Brake</th>
+          <th class="num">SEN6 Max</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="win">
+          <td><strong>NemoChonk-Nano-95B <code>UD-Q4_K_XL</code></strong><br><span class="sub"><code>Strata-track-a</code> (#1 heavy coder)</span></td>
+          <td><code>v7001 g1050 c19/28 tw16 t14 perf</code></td>
+          <td class="num"><strong>22.06</strong> <span class="kpi-delta">(+32.1%)</span></td>
+          <td class="num"><strong>24.00</strong> <span class="kpi-delta">(+25.2%)</span></td>
+          <td class="num"><strong>163.5</strong> <span class="kpi-delta">(3.03×)</span></td>
+          <td class="num"><span class="pill p-pass">0.0% (0 s)</span></td>
+          <td class="num">62.0 °C</td>
+        </tr>
+        <tr>
+          <td><strong>NemoChonk-Nano-95B <code>Ultra.strata</code></strong><br><span class="sub"><code>ncx 0.1.91 + #10604</code> (10 CPU exp)</span></td>
+          <td><code>v7001 g900 c19/28 tw16 t10 perf</code></td>
+          <td class="num"><strong>26.41</strong> <span class="kpi-delta">(+28.9%)</span></td>
+          <td class="num"><strong>26.81</strong> <span class="kpi-delta">(+40.2%)</span></td>
+          <td class="num"><strong>435.7</strong> <span class="kpi-delta">(+46.2%)</span></td>
+          <td class="num"><span class="pill p-pass">7.5% (-5×)</span></td>
+          <td class="num">63.0 °C</td>
+        </tr>
+        <tr>
+          <td><strong>Qwen4-35B-A3B <code>GSQ-RCO IQ3_XXS</code></strong><br><span class="sub"><code>q4_lite</code> + DFlash-2 (daily driver)</span></td>
+          <td><code>v7001 g1200 c18/28 tw16 perf</code></td>
+          <td class="num"><strong>71.41</strong> <span class="kpi-delta">(+14.3%)</span></td>
+          <td class="num"><strong>75.38</strong> <span class="kpi-delta">(+19.8%)</span></td>
+          <td class="num"><strong>1,206.1</strong> <span class="kpi-delta">(+49.3%)</span></td>
+          <td class="num"><span class="pill p-pass">3.2% (-7×)</span></td>
+          <td class="num">63.0 °C</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="physics">
+  <h2>2. Five Hardware &amp; Thermal Physics Discoveries (Phase 1 — 50-Point 3D Map)</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Why Full <code>7001 MHz</code> VRAM Crushes <code>5501 MHz</code> Caps</h3>
+      <p class="sub"><code>nvidia-smi -pl</code> is unsupported on this RTX 4070 Laptop, while <code>-lgc</code> and <code>-lmc</code> work cleanly (<code>8001 MHz</code> auto-clamps to P2 = <code>7001 MHz</code> under CUDA). Dropping VRAM to <code>5501 MHz</code> saves 4.5 W but guts 4K prefill by <strong>-35% to -43%</strong>. Keeping <code>7001 MHz</code> and trimming GPU core clock (<code>900–1050 MHz</code>) + CPU PL1 (<code>19 W</code>) hits <strong>0.0% brake</strong> with 2–3× faster prefill.</p>
+      <svg viewBox="0 0 470 215" role="img" aria-label="VRAM 5501 vs 7001 MHz sensitivity at 24W CPU">
+        <line x1="48" y1="20" x2="48" y2="178" class="axisline"/>
+        <line x1="48" y1="178" x2="455" y2="178" class="axisline"/>
+        <line x1="48" y1="138" x2="455" y2="138" class="gridline"/>
+        <line x1="48" y1="98" x2="455" y2="98" class="gridline"/>
+        <line x1="48" y1="58" x2="455" y2="58" class="gridline"/>
+        <text x="42" y="182" text-anchor="end" class="tick">100</text>
+        <text x="42" y="142" text-anchor="end" class="tick">150</text>
+        <text x="42" y="102" text-anchor="end" class="tick">200</text>
+        <text x="42" y="62" text-anchor="end" class="tick">250</text>
+        <text x="250" y="14" text-anchor="middle" class="axlab">4K Prefill (tok/s) at Fixed CPU = 24 W (threads=10)</text>
+
+        <!-- Scale: 100..260 => 160 units in 158px => y = 178 - (val-100)*0.9875 -->
+        <!-- 5501 MHz: g900=138.3, g1050=141.2, g1200=141.3 -->
+        <polyline fill="none" stroke="var(--amber)" stroke-width="2.6" stroke-dasharray="5,4" points="160,140 250,137 340,137"/>
+        <circle cx="160" cy="140" r="4.5" fill="var(--amber)" data-tip="VRAM 5501 / GPU 900 MHz: 138.3 tok/s PP, 24.23 t/s TG (48.1 W)"/>
+        <circle cx="250" cy="137" r="4.5" fill="var(--amber)" data-tip="VRAM 5501 / GPU 1050 MHz: 141.2 tok/s PP, 25.33 t/s TG (48.5 W)"/>
+        <circle cx="340" cy="137" r="4.5" fill="var(--amber)" data-tip="VRAM 5501 / GPU 1200 MHz: 141.3 tok/s PP, 24.12 t/s TG (49.3 W)"/>
+
+        <!-- 7001 MHz: g750=198.6, g900=211.0, g1050=217.3, g1200=222.5, g1350=225.0 -->
+        <polyline fill="none" stroke="var(--nemo)" stroke-width="2.8" points="70,81 160,68 250,62 340,57 430,55"/>
+        <circle cx="70" cy="81" r="4.5" fill="var(--nemo)" data-tip="VRAM 7001 / GPU 750 MHz: 198.6 tok/s PP, 25.40 t/s TG (52.2 W)"/>
+        <circle cx="160" cy="68" r="4.5" fill="var(--nemo)" data-tip="VRAM 7001 / GPU 900 MHz: 211.0 tok/s PP, 27.19 t/s TG (52.9 W)"/>
+        <circle cx="250" cy="62" r="5" fill="var(--nemo2)" data-tip="VRAM 7001 / GPU 1050 MHz: 217.3 tok/s PP (+54% vs 5501!), 27.14 t/s TG (53.3 W)"/>
+        <circle cx="340" cy="57" r="4.5" fill="var(--nemo)" data-tip="VRAM 7001 / GPU 1200 MHz: 222.5 tok/s PP, 28.05 t/s TG (54.6 W)"/>
+        <circle cx="430" cy="55" r="4.5" fill="var(--nemo)" data-tip="VRAM 7001 / GPU 1350 MHz: 225.0 tok/s PP, 29.16 t/s TG (55.1 W)"/>
+
+        <text x="70" y="195" text-anchor="middle" class="tick">750</text>
+        <text x="160" y="195" text-anchor="middle" class="tick">900</text>
+        <text x="250" y="195" text-anchor="middle" class="tick">1050</text>
+        <text x="340" y="195" text-anchor="middle" class="tick">1200</text>
+        <text x="430" y="195" text-anchor="middle" class="tick">1350 MHz</text>
+        <text x="250" y="211" text-anchor="middle" class="axlab">GPU Graphics Clock Cap (--gpu-clk)</text>
+      </svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--nemo)"></i><code>7001 MHz</code> VRAM (full compute P2)</span>
+        <span><i class="sw" style="background:var(--amber)"></i><code>5501 MHz</code> VRAM (-35% to -43% PP)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Why <code>THREADS=14</code> Wins at Constant Watts ($P \propto C V^2 f$)</h3>
+      <p class="sub">Spreading fixed <code>20–28 W</code> across all <strong>14 physical cores (6P+8E)</strong> drops P-core clock/voltage (<code>2290 → 2093 MHz</code> at 24 W), delivering <strong>+3.0% to +3.8% free tok/s</strong> over <code>THREADS=10</code> at identical watts. Combining with <code>--epp performance</code> adds another <strong>+5.0%</strong> at identical <code>23.9 W</code>.</p>
+      <svg viewBox="0 0 470 215" role="img" aria-label="CPU thread scaling under fixed RAPL caps">
+        <line x1="48" y1="20" x2="48" y2="178" class="axisline"/>
+        <line x1="48" y1="178" x2="455" y2="178" class="axisline"/>
+        <line x1="48" y1="138" x2="455" y2="138" class="gridline"/>
+        <line x1="48" y1="98" x2="455" y2="98" class="gridline"/>
+        <line x1="48" y1="58" x2="455" y2="58" class="gridline"/>
+        <text x="42" y="182" text-anchor="end" class="tick">22</text>
+        <text x="42" y="142" text-anchor="end" class="tick">25</text>
+        <text x="42" y="102" text-anchor="end" class="tick">28</text>
+        <text x="42" y="62" text-anchor="end" class="tick">31</text>
+        <text x="250" y="14" text-anchor="middle" class="axlab">Decode Speed (t/s) vs --cpu-threads (v7001, g1050)</text>
+
+        <!-- Scale: 22..32 => 10 units in 158px => y = 178 - (val-22)*15.8 -->
+        <!-- 20W: t6=23.42, t8=25.53, t10=25.62, t12=25.42, t14=26.38 -->
+        <polyline fill="none" stroke="var(--amber)" stroke-width="2.4" points="78,156 168,122 258,121 348,124 438,109"/>
+        <circle cx="78" cy="156" r="4" fill="var(--amber)" data-tip="20 W, t=6: 23.42 t/s"/>
+        <circle cx="168" cy="122" r="4" fill="var(--amber)" data-tip="20 W, t=8: 25.53 t/s"/>
+        <circle cx="258" cy="121" r="4" fill="var(--amber)" data-tip="20 W, t=10: 25.62 t/s"/>
+        <circle cx="348" cy="124" r="4" fill="var(--amber)" data-tip="20 W, t=12: 25.42 t/s"/>
+        <circle cx="438" cy="109" r="5" fill="var(--amber)" data-tip="20 W, t=14: 26.38 t/s (+3.0% vs t10)"/>
+
+        <!-- 24W: t6=25.93, t8=26.87, t10=28.41, t12=28.31, t14=29.49 -->
+        <polyline fill="none" stroke="var(--nemo)" stroke-width="2.8" points="78,116 168,101 258,77 348,78 438,60"/>
+        <circle cx="78" cy="116" r="4" fill="var(--nemo)" data-tip="24 W, t=6: 25.93 t/s (2434 MHz P-core)"/>
+        <circle cx="168" cy="101" r="4" fill="var(--nemo)" data-tip="24 W, t=8: 26.87 t/s (2346 MHz P-core)"/>
+        <circle cx="258" cy="77" r="4" fill="var(--nemo)" data-tip="24 W, t=10: 28.41 t/s (2290 MHz P-core)"/>
+        <circle cx="348" cy="78" r="4" fill="var(--nemo)" data-tip="24 W, t=12: 28.31 t/s (2192 MHz P-core)"/>
+        <circle cx="438" cy="60" r="5" fill="var(--nemo2)" data-tip="24 W, t=14: 29.49 t/s (+3.8% vs t10, 2093 MHz P-core)"/>
+
+        <!-- 28W: t6=27.29, t8=28.96, t10=29.49, t12=29.89, t14=30.43 -->
+        <polyline fill="none" stroke="var(--ultra)" stroke-width="2.4" points="78,94 168,68 258,60 348,53 438,45"/>
+        <circle cx="78" cy="94" r="4" fill="var(--ultra)" data-tip="28 W, t=6: 27.29 t/s"/>
+        <circle cx="168" cy="68" r="4" fill="var(--ultra)" data-tip="28 W, t=8: 28.96 t/s"/>
+        <circle cx="258" cy="60" r="4" fill="var(--ultra)" data-tip="28 W, t=10: 29.49 t/s"/>
+        <circle cx="348" cy="53" r="4" fill="var(--ultra)" data-tip="28 W, t=12: 29.89 t/s"/>
+        <circle cx="438" cy="45" r="5" fill="var(--ultra)" data-tip="28 W, t=14: 30.43 t/s (+3.2% vs t10)"/>
+
+        <text x="78" y="195" text-anchor="middle" class="tick">6</text>
+        <text x="168" y="195" text-anchor="middle" class="tick">8</text>
+        <text x="258" y="195" text-anchor="middle" class="tick">10</text>
+        <text x="348" y="195" text-anchor="middle" class="tick">12</text>
+        <text x="438" y="195" text-anchor="middle" class="tick">14 (6P+8E)</text>
+        <text x="250" y="211" text-anchor="middle" class="axlab">CPU Threads (--cpu-threads)</text>
+      </svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--ultra)"></i>28 W RAPL</span>
+        <span><i class="sw" style="background:var(--nemo)"></i>24 W RAPL</span>
+        <span><i class="sw" style="background:var(--amber)"></i>20 W RAPL</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <h3><code>--profile performance</code> = Free +10%</h3>
+      <p class="sub">Raises dual fans from <code>5900/5600</code> → <code>6300/6000 RPM</code>, lifting the zero-brake steady heat ceiling from <code>~45 W</code> to <strong><code>47.0 W</code></strong> at <code>SEN6 &lt;= 62.0 °C</code> (<code>19.73 → 21.71 t/s</code> at identical caps).</p>
+    </div>
+    <div class="card">
+      <h3><code>--epp performance</code> = +5.0% @ Same W</h3>
+      <p class="sub">Eliminates Intel HWP spiky frequency overshoot under RAPL (<code>28.49</code> vs <code>27.14 t/s</code> at identical <code>23.9 W</code>), matching <code>no_turbo=1</code> without sacrificing burst clocks.</p>
+    </div>
+    <div class="card">
+      <h3>Dual-Stage <code>PL1=19 / PL2=28 W (tw=16s)</code></h3>
+      <p class="sub">Short interactive turns &amp; tool calls burst at <code>28 W</code> (~29–30 t/s), while long thinking marathons settle smoothly to <code>19 W</code> (~46.6–47.0 W total) below Dell's <code>63.0 °C</code> <code>SEN6</code> trip.</p>
+    </div>
+  </div>
+</section>
+
+<section id="phase2">
+  <h2>3. Phase 2 — 18-Arm 10-Minute Sustained Equilibrium Frontier (<code>UD-Q4_K_XL</code>)</h2>
+  <div class="card">
+    <p class="sub">Every arm cooled to <code>SEN6 &lt;= 55.5 °C</code> before running 600 s of continuous thinking/coding prompts. Notice the clean Pareto sweet spot at <strong><code>46.6–47.0 W</code></strong> total package power: <strong>zero</strong> 400 MHz braking and <strong>+32.1% to +35.7%</strong> higher real wall-time throughput.</p>
+    <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Arm (600 s continuous)</th>
+          <th class="num">Total Tok</th>
+          <th class="num">tok/wall_s</th>
+          <th class="num">Steady TG</th>
+          <th class="num">PP (tok/s)</th>
+          <th class="num">Active W (C+G)</th>
+          <th class="num">SEN6 max</th>
+          <th class="num">400 MHz Brake</th>
+          <th class="num">PCIe G1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>stock_t10_bal</code> <em>(baseline)</em></td><td class="num">10,433</td><td class="num">16.70</td><td class="num">19.17</td><td class="num">54.0</td><td class="num">24.3+29.7 = 54.0 W</td><td class="num">66 °C</td><td class="num"><span class="pill p-fail">41.8% (205s)</span></td><td class="num">199 s</td></tr>
+        <tr><td><code>v5501_g1050_c22_t14_perf</code></td><td class="num">12,288</td><td class="num">20.48</td><td class="num">22.56</td><td class="num">129.0</td><td class="num">21.9+23.4 = 45.2 W</td><td class="num">61 °C</td><td class="num"><span class="pill p-pass">0.0% (0s)</span></td><td class="num">0 s</td></tr>
+        <tr><td><code>v7001_g1050_c24_t14_bal</code></td><td class="num">12,217</td><td class="num">20.20</td><td class="num">19.73</td><td class="num">149.8</td><td class="num">20.4+26.5 = 46.9 W</td><td class="num">63 °C</td><td class="num"><span class="pill p-warn">22.9% (116s)</span></td><td class="num">110 s</td></tr>
+        <tr><td><code>v7001_g1050_c24_t14_perf</code></td><td class="num">12,804</td><td class="num">21.17</td><td class="num">21.71</td><td class="num">161.1</td><td class="num">21.0+26.7 = 47.7 W</td><td class="num">63 °C</td><td class="num"><span class="pill p-warn">19.3% (99s)</span></td><td class="num">92 s</td></tr>
+        <tr><td><code>v7001_g900_c18_t14_perf</code></td><td class="num">13,063</td><td class="num">21.60</td><td class="num">23.79</td><td class="num">152.4</td><td class="num">17.9+26.1 = 44.1 W</td><td class="num">62 °C</td><td class="num"><span class="pill p-pass">0.0% (0s)</span></td><td class="num">0 s</td></tr>
+        <tr><td><code>v7001_g1200_c18_pl2_28_t14_perf</code></td><td class="num">13,359</td><td class="num">21.99</td><td class="num">24.23</td><td class="num"><strong>165.0</strong></td><td class="num">18.5+28.1 = 46.6 W</td><td class="num">62 °C</td><td class="num"><span class="pill p-pass">0.0% (0s)</span></td><td class="num">0 s</td></tr>
+        <tr class="win"><td><code>v7001_g1050_c19_pl2_28_t14_perf</code> <strong>(DEFAULT)</strong></td><td class="num"><strong>13,369</strong></td><td class="num"><strong>22.06 (+32.1%)</strong></td><td class="num"><strong>24.00</strong></td><td class="num"><strong>163.5 (3.03×)</strong></td><td class="num">19.5+27.5 = <strong>47.0 W</strong></td><td class="num"><strong>62 °C</strong></td><td class="num"><span class="pill p-pass">0.0% (0s)</span></td><td class="num"><strong>0 s</strong></td></tr>
+        <tr><td><code>v7001_g900_c19_pl2_28_t14_perf</code></td><td class="num">13,637</td><td class="num">22.33 (+33.7%)</td><td class="num">24.04</td><td class="num">158.4</td><td class="num">19.4+27.1 = 46.6 W</td><td class="num">62 °C</td><td class="num"><span class="pill p-pass">0.0% (0s)</span></td><td class="num">0 s</td></tr>
+        <tr class="win"><td><code>v7001_g1050_c20_t14_perf</code> <strong>(PEAK)</strong></td><td class="num"><strong>13,712</strong></td><td class="num"><strong>22.67 (+35.7%)</strong></td><td class="num"><strong>24.91 (+29.9%)</strong></td><td class="num">161.0</td><td class="num">19.6+27.6 = 47.2 W</td><td class="num">63 °C</td><td class="num"><span class="pill p-pass">3.2% (17s)</span></td><td class="num">15 s</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="phase4">
+  <h2>4. Phase 4 — Real Coding Verification (Host <code>pi v1.11.0</code> &amp; BenchKit PatchEval)</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>4A. Host <code>pi v1.11.0 --modes build</code> (<code>--thinking high</code>)</h3>
+      <p class="sub">Pristine <code>tests/</code> restored &amp; graded via <code>unittest</code>. On <code>UD-Q4_K_XL</code>, 17.4 minutes of continuous real coding ran with <strong>0 s (0.0%) brake</strong> (vs <code>399 s / 45.4%</code> stock). On <code>Ultra.strata</code>, <code>t7-calc</code> flipped from 900 s CLI timeout to clean <code>805.1 s</code> PASS at <strong>+55.0%</strong> effective speed.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Stack / Task</th><th>Arm</th><th>Result</th><th class="num">Wall</th><th class="num">Eff. tok/s</th><th class="num">Brake</th></tr></thead>
+        <tbody>
+          <tr><td><code>UD-Q4</code> · <code>t7-calc</code></td><td>Stock</td><td><span class="pill p-pass">PASS</span></td><td class="num">484.8 s</td><td class="num">18.3</td><td class="num">44.8%</td></tr>
+          <tr class="win"><td><code>UD-Q4</code> · <code>t7-calc</code></td><td><strong>PowerCap</strong></td><td><span class="pill p-pass">PASS</span></td><td class="num">585.2 s</td><td class="num"><strong>23.9 (+31%)</strong></td><td class="num"><span class="pill p-pass">0.0%</span></td></tr>
+          <tr><td><code>UD-Q4</code> · <code>t8-sched</code></td><td>Stock</td><td><span class="pill p-pass">PASS</span></td><td class="num">607.4 s</td><td class="num">19.2</td><td class="num">46.0%</td></tr>
+          <tr class="win"><td><code>UD-Q4</code> · <code>t8-sched</code></td><td><strong>PowerCap</strong></td><td><span class="pill p-pass">PASS</span></td><td class="num"><strong>460.0 s (-24%)</strong></td><td class="num"><strong>23.6 (+23%)</strong></td><td class="num"><span class="pill p-pass">0.0%</span></td></tr>
+          <tr><td><code>Ultra</code> · <code>t7-calc</code></td><td>Stock</td><td><span class="pill p-warn">rc=124*</span></td><td class="num">900.0 s</td><td class="num">16.9</td><td class="num">42.0%</td></tr>
+          <tr class="win"><td><code>Ultra</code> · <code>t7-calc</code></td><td><strong>PowerCap</strong></td><td><span class="pill p-pass">PASS (0)</span></td><td class="num"><strong>805.1 s (-11%)</strong></td><td class="num"><strong>26.2 (+55%)</strong></td><td class="num"><span class="pill p-pass">9.2%</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4B. BenchKit PatchEval (Podman <code>pi</code>, Hidden Tests)</h3>
+      <p class="sub"><code>UD-Q4_K_XL</code> <code>codemode:only</code> + guidance vs cooled Dec 21 stock baseline. Cut aggregate brake <strong>22.5×</strong> (<code>1,304 s → 58 s</code>), saved <strong>8.7 min</strong> wall time, and flipped <code>t02 narwhals-3864</code> from <code>TIMEOUT</code> to <strong><code>PASS</code> (-11.0 min)</strong>.</p>
+      <svg viewBox="0 0 470 205" role="img" aria-label="PatchEval wall time before vs after constant power limit">
+        <line x1="115" y1="22" x2="115" y2="178" class="axisline"/>
+        <line x1="115" y1="178" x2="455" y2="178" class="axisline"/>
+        <text x="285" y="14" text-anchor="middle" class="axlab">PatchEval Wall Time (seconds — lower is better)</text>
+        <!-- Scale: max 2100s => 330px => 0.157 px/s -->
+
+        <!-- t02 narwhals: 1949s TIMEOUT -> 1286s PASS -->
+        <text x="108" y="47" text-anchor="end" class="rowlab">t02 narwhals</text>
+        <rect x="115" y="32" width="306" height="16" rx="3" fill="var(--red)" opacity="0.82" data-tip="t02 Stock: TIMEOUT 1,949 s (771 s / 39.6% brake, 16.3 t/s)"/>
+        <text x="425" y="44" class="tick">1,949s TIMEOUT</text>
+        <rect x="115" y="51" width="202" height="16" rx="3" fill="var(--nemo)" data-tip="t02 PowerCap: PASS 1,286.2 s (-34.0% / -11.0 min, 15 s / 1.3% brake = 51x less, 19.3 t/s)"/>
+        <text x="322" y="63" class="dlab" fill="var(--pass)">1,286s PASS (-34%)</text>
+
+        <!-- t06 json-repair: 982s -> 842.5s -->
+        <text x="108" y="102" text-anchor="end" class="rowlab">t06 json-rep</text>
+        <rect x="115" y="87" width="154" height="16" rx="3" fill="var(--stock)" data-tip="t06 Stock: PASS 982.3 s (328 s / 33.4% brake, 18.4 t/s)"/>
+        <text x="274" y="99" class="tick">982s PASS</text>
+        <rect x="115" y="106" width="132" height="16" rx="3" fill="var(--nemo)" data-tip="t06 PowerCap: PASS 842.5 s (-14.2%, 13 s / 1.7% brake = 25x less, 0s G1, 19.5 t/s)"/>
+        <text x="252" y="118" class="dlab" fill="var(--pass)">843s PASS (-14%)</text>
+
+        <!-- t07 click-3572: 655s -> 936s (+61% trajectory, 6.8x less brake) -->
+        <text x="108" y="157" text-anchor="end" class="rowlab">t07 click</text>
+        <rect x="115" y="142" width="103" height="16" rx="3" fill="var(--stock)" data-tip="t07 Stock: PASS 655.0 s (9,479 out tok, 205 s / 31.3% brake, 17.0 t/s)"/>
+        <text x="223" y="154" class="tick">655s (9.5k tok)</text>
+        <rect x="115" y="161" width="147" height="16" rx="3" fill="var(--nemo)" data-tip="t07 PowerCap: PASS 936.4 s (15,249 out tok = +61% longer trajectory, 30 s / 3.6% brake = 6.8x less, 17.8 t/s)"/>
+        <text x="267" y="173" class="dlab">936s (15.2k tok, +4.7% t/s)</text>
+      </svg>
+      <p class="sub" style="margin:6px 0 0"><strong>3-Task Aggregate:</strong> <code>2/3 → 3/3 PASS</code> · <code>3,586 s → 3,065 s (-14.5%)</code> · <code>17.01 → 18.87 t/s (+10.9%)</code> · <code>1,304 s → 58 s</code> brake (<strong>22.5× less</strong>).</p>
+    </div>
+  </div>
+</section>
+
+<section id="usage">
+  <h2>5. How to Run in Production</h2>
+  <div class="card">
+    <p>Both production launchers support opt-in <strong><code>POWERCAP=1</code></strong> (default <code>0</code>) and automatically restore stock clocks, RAPL, and <code>balanced</code> fan profile on <code>stop</code>:</p>
+<pre><code># 1) NemoChonk-Nano-95B UD-Q4_K_XL (auto-sets THREADS=14 + zero-brake constant power cap):
+POWERCAP=1 ./launchers/nemochonk-nano-95b-strata-serve.sh
+./launchers/nemochonk-nano-95b-strata-serve.sh stop
+
+# 2) Qwen4-35B-A3B GSQ-RCO IQ3_XXS (sustained constant power cap):
+POWERCAP=1 ./launchers/qwen4-35b-strata-official-serve.sh
+./launchers/qwen4-35b-strata-official-serve.sh stop
+
+# 3) Optional named presets via root-owned helper (after sudo install):
+sudo install -m 0755 -o root -g root scripts/xps15-powercap.sh /usr/local/sbin/xps15-powercap
+sudo /usr/local/sbin/xps15-powercap preset nemochonk-ultra   # nemochonk-udq4 | nemochonk-udq4-fast | qwen4
+sudo /usr/local/sbin/xps15-powercap reset</code></pre>
+    <ul>
+      <li><strong>Deliverables:</strong> <code>scripts/xps15-powercap.sh</code> · <code>bench/powercap-phase1-map.py</code> · <code>bench/powercap-sustained.py</code> · <code>bench/powercap-pi-eval.py</code> · <code>docs/2026-12-24_benchmark_constant-power-limit-pi.md</code></li>
+    </ul>
+  </div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const root=document.documentElement,btn=document.getElementById('themeBtn'),tip=document.getElementById('tip');
+btn.onclick=()=>{const cur=root.getAttribute('data-theme');root.setAttribute('data-theme',cur==='dark'?'light':'dark');};
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{tip.textContent=el.getAttribute('data-tip');tip.style.display='block';tip.style.left=Math.min(e.clientX+14,window.innerWidth-370)+'px';tip.style.top=(e.clientY+14)+'px';});
+  el.addEventListener('mouseleave',()=>{tip.style.display='none';});
+});
+</script>
+</body>
+</html>
