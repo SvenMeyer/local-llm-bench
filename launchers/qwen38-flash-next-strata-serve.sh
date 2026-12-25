@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Qwen3.8-Flash-Next (125B) on Strata (native sm_89 + AVX-VNNI flash_next build from v0.2.32 / 5b5df5c20, engine 0.1.81).
-# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-17):
+# Qwen3.8-Flash-Next (125B) on Strata (official v0.2.42 / engine 0.1.94 + Control 0.1.94).
+# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-25 v0.2.42 verified):
 #   ISTA-DASLab GSQ-RCO IQ3_XXS + learned expert profile (+ --expert-profile-save) + DFlash2 (--spec 6 --draft-conf 0.5)
 #   + 256k int8 KV (--kv-resident 16384 --vram-reserve-mib 128 --pool-affinity p-cores --pool-workers 5) + winning 0-ULP env flags:
-#     1,031 VRAM expert slots (342 MiB post-load free, 3.09 GiB pinned RAM), 33.6 t/s steady mean / 35.9 t/s 5.3k agent
-#     (within 0.3 t/s of 64k's 33.9 t/s!), 0 KV overflows through 159.2k (4/4 exact needle recall, 94.4-95.0% KV VRAM hit,
-#     39.8-47.2 t/s decode @ 42-121k). Override CTX=131072 (1,172 slots, 80.3% hit, 597.5 PP) or CTX=65536 KV_RES=8192 (1,303 slots).
+#     1,026 VRAM expert slots (1.70 GiB VRAM, 211 MiB min free, layer-major prefill auto-ON at 128 MiB on engine 0.1.94),
+#     36.4 t/s code / 42.1 t/s 5.3K agent (598 tok/s PP) / 37.3 t/s @ 38K (609 tok/s PP), 0 s brake, SEN6 max 63.0 C.
+#     (Do NOT bump --vram-reserve-mib to 208 on engine 0.1.94: loses -49 slots and regresses code -10.7%, 5.3K PP -11.2%, 38K TG -14.2%.)
 # Starts the OpenAI-compatible server on :8099 and leaves it running.   Usage: ./qwen38-flash-next-strata-serve.sh [stop]
 # Optional env overrides:
 #   PORT=8099   CTX=262144   KV_RES=16384   SPEC=6   DRAFT_CONF=0.5   WORKERS=5   EXTRA="<engine flags>"
+#   POWERCAP=0|1  GPU_CLK=1200  VRAM_CLK=5501  CPU_PL1=24  CPU_PL2=28  (validated sustained thermal cap via xps15-powercap; auto-reset on stop)
 #   EXE=<engine bin>   SRV=<server dir>   TPY=<python>   PACK=<pack dir>   MODEL_DIR=<gguf dir>
 #   MODEL_NAME=<served id>   ENGINE_ENV="K=V ..."   LOG=<server log>
 set -uo pipefail
@@ -50,12 +51,31 @@ WORKERS=${WORKERS:-5}
 EXTRA=${EXTRA---draft dflash2 --draft-model $DF2/qwen3.8-flash-next-dflash2.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab $DF2/draft_vocab.bin --spec $SPEC --draft-conf $DRAFT_CONF --kv-resident $KV_RES}
 
 CFG=$PACK/strata-qwen38-iq3xxs.json
+POWERCAP=${POWERCAP:-0}
+POWERCAP_BIN=${POWERCAP_BIN:-/usr/local/sbin/xps15-powercap}
+GPU_CLK=${GPU_CLK:-1200}
+VRAM_CLK=${VRAM_CLK:-5501}
+CPU_PL1=${CPU_PL1:-24}
+CPU_PL2=${CPU_PL2:-28}
 LOG=${LOG:-runs/strata-serve-qwen38-iq3xxs-$(date +%Y%m%d-%H%M).log}
 
 stop() { pkill -TERM -f "serve/server.py --engine strata --config "; pkill -TERM -x strata-host
-         for i in $(seq 1 30); do pgrep -x strata-host >/dev/null || break; sleep 1; done; pkill -KILL -x strata-host; }
+         for i in $(seq 1 30); do pgrep -x strata-host >/dev/null || break; sleep 1; done; pkill -KILL -x strata-host;
+         if [[ -f /tmp/strata-powercap-active && -x "$POWERCAP_BIN" ]]; then sudo -n "$POWERCAP_BIN" reset >/dev/null 2>&1 || true; rm -f /tmp/strata-powercap-active; fi; }
 [[ "${1:-}" == stop ]] && { stop; echo stopped; exit 0; }
 stop
+
+if [[ "$POWERCAP" == "1" ]]; then
+  if [[ -x "$POWERCAP_BIN" ]]; then
+    sudo -n "$POWERCAP_BIN" reset >/dev/null 2>&1 || true
+    sudo -n "$POWERCAP_BIN" apply --profile performance --vram-clk "$VRAM_CLK" --gpu-clk "$GPU_CLK" \
+      --cpu-pl1 "$CPU_PL1" --cpu-pl2 "$CPU_PL2" --cpu-tw 16 --epp performance >/dev/null \
+      && touch /tmp/strata-powercap-active \
+      || echo "WARNING: POWERCAP=1 failed to apply $POWERCAP_BIN; continuing at stock power" >&2
+  else
+    echo "WARNING: POWERCAP=1 requested but $POWERCAP_BIN not installed" >&2
+  fi
+fi
 
 args=(--pack "$PACK" --native "$S1" --ple-gguf "$S2" --ple-io ram
       --expert-profile "$PROF" --expert-profile-save "$PROF_SAVE" --expert-cache auto --prefill "$PREFILL"

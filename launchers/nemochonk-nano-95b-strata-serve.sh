@@ -18,6 +18,7 @@
 #                  --profile performance --vram-clk 7001 --gpu-clk 1050 --cpu-pl1 19 --cpu-pl2 28 --cpu-tw 16 --epp performance;
 #                  automatically reset on `stop`)
 #   MTP=1  MTP_DIR=<DMTP5.strata>  MTP_DEPTH=3  MTP_ADAPTIVE=1  STRATA_NC_MTP_SHORT_VOCAB=65536  STRATA_NC_MTP_VRAM_MIB=0
+#   MMPROJ=<mmproj-q8_0.gguf>  MMPROJ_RAM=1  (optional Pixtral Vision projector; kept in RAM as BF16 to protect 8 GB VRAM slots)
 #   LOOKUP=3  LOOKUP_MAX_T=5  CUDA_GRAPH=1  STRATA_NC_CPU_SIGNAL=1  STRATA_NC_GPU_MXFP4_SPARSE_W2=1  MODEL_NAME=nemochonk-nano-95b-udq4kxl
 #   EXE=<binary>  MODEL=<shard-1.gguf>  EPROF=<profile.bin>  EXTRA="<extra flags>"  LOG=<log>
 set -uo pipefail
@@ -43,6 +44,8 @@ MTP_DIR=${MTP_DIR:-$HOME/DEV/AI/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-D
 MTP=${MTP:-1}
 MTP_DEPTH=${MTP_DEPTH:-3}
 MTP_ADAPTIVE=${MTP_ADAPTIVE:-1}
+MMPROJ=${MMPROJ:-}
+MMPROJ_RAM=${MMPROJ_RAM:-1}
 EPROF_SRC=${EPROF:-$ROOT/profiles/nemochonk-nano-95b-eprof.bin}
 MODEL_NAME=${MODEL_NAME:-nemochonk-nano-95b-udq4kxl}
 
@@ -111,6 +114,9 @@ engine_args=(
 )
 if [[ "$MTP" != "0" && -f "$MTP_DIR" ]]; then
   engine_args+=(--mtp 1 --mtp-dir "$MTP_DIR" --mtp-depth "$MTP_DEPTH" --mtp-adaptive "$MTP_ADAPTIVE")
+fi
+if [[ -n "$MMPROJ" && -f "$MMPROJ" ]]; then
+  engine_args+=(--mmproj "$MMPROJ" --mmproj-ram "$MMPROJ_RAM")
 fi
 [[ -n "$EXTRA" ]] && read -r -a _extra <<< "$EXTRA" && engine_args+=("${_extra[@]}")
 
