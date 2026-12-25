@@ -31,7 +31,7 @@ Dedicated configuration, launchers, telemetry scripts, and benchmark reports for
 ## Engine & CUDA Notes (Pascal `sm_61`)
 
 - **Do not install Arch/Manjaro's `cuda 13.5` package** on `xps15-9560`: CUDA 13 dropped `sm_61` compilation, and driver `580.196.11` caps at CUDA 13.0 runtime.
-- **Strata (Qwen4-35B-A3B):** Official prebuilt **CUDA 12.9 `q4_lite` Linux release** (`strata-q4-lite-0.1.84-linux-x86_64-cuda-cuda12.tar.gz` from `v0.2.34`, built with `-DSTRATA_EXPERIMENTAL_SM60=ON` for `sm_60;sm_61;sm_70;sm_86` and bundled `libcudart.so.12` / `libcublas.so.12`), installed at `~/DEV/AI/engines/strata-q4-lite-0.1.84-cuda12/` alongside Strata Terminal `0.1.77` at `~/.local/share/strata/terminal/0.1.77/`.
+- **Strata (Qwen4-35B-A3B):** Official prebuilt **CUDA 12.9 `q4_lite` Linux release** (`strata-q4-lite-0.1.94-linux-x86_64-cuda-cuda12.tar.gz` from `v0.2.42`, built for `sm_60;sm_61;sm_70;sm_75;sm_80;sm_86;sm_90;sm_120;sm_89` with bundled `libcudart.so.12` / `libcublas.so.12`), installed at `~/DEV/AI/engines/strata-q4-lite-0.1.94-cuda12/` alongside Strata Control `0.1.94` at `~/.local/share/strata/control/0.1.94/` (previous `0.1.84` kept alongside for rollback).
 - **`llama.cpp` (LFM3-1.7B):** Official prebuilt **`b13565` CUDA 12.8 Linux release** at `~/DEV/AI/engines/llama-b13565-cuda12.8/` (reusing Strata's bundled CUDA 12.9 runtime `.so` libs via `LD_LIBRARY_PATH`; Vulkan fallback also installed at `~/DEV/AI/engines/llama-b13565-vulkan/`).
 
 ## Quick Usage (on `xps15-9560`)
@@ -66,7 +66,7 @@ EFFORT=off CTX=32768 ~/DEV/AI/serve-qwen4.sh start
 
 *\*Unlocked PLE pages were counted as reclaimable page cache by Linux `free -h`.*
 
-See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for full details and telemetry notes.
+See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline and [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`) upgrade benchmark (`+66` VRAM slots `375→441`, `+11–16 pp` cache hits, `2.2–2.3×` faster prefill, `-15.7%` total wall time).
 
 ## Summary of Measured Results (`LFM3-1.7B` `QAD-Q4_0`, `llama.cpp` `b13565`, `Q8_0` KV, FA on)
 
@@ -79,3 +79,8 @@ See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-
 | Vulkan (`d=0`) | 450.1 tok/s | 438.4 tok/s | 56.9 tok/s | — |
 
 See [`reports/2026-12-21_lfm3-1.7b-bench.md`](reports/2026-12-21_lfm3-1.7b-bench.md) for full details and tool-calling smoke tests.
+
+## Open Tasks (`xps15-9560`)
+
+- **Investigate 800 MHz CPU cap & run AC power-limit / clock sweep:** During the 2026-12-25 `v0.2.42` benchmark (on battery, `ac_online=0`, `P3`), the i7-7700HQ stayed clamped at `<= 800 MHz` (`584–803 MHz`) even though CPU package temp stayed cool (`<= 62 °C`) and VRM sensors stayed moderate (`SEN2 <= 59 °C`). Re-test on AC (`P0`) and check whether the 800 MHz cap is purely battery-mode EC policy, `BD_PROCHOT` / Dell power-profile clamping, or charger wattage negotiation, then sweep safe CPU/GPU power limits for higher sustained throughput without triggering VRM shutdowns.
+- **Prevent post-suspend I2C touchpad freeze:** Deploy `/etc/udev/rules.d/99-xps9560-touchpad-pm.rules` (`0000:00:15.1` `power/control=on`) + `/usr/lib/systemd/system-sleep/99-xps9560-touchpad.sh` (unload/reload `i2c_hid_acpi` around S3 suspend) and mirror into `xps15-9560/config/`.
