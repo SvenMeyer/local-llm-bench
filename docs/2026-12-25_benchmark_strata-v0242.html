@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strata v0.2.42 (Engine 0.1.94) vs. Our Stack — Release Evaluation &amp; PR Strategy (2026-12-25)</title>
+<style>
+:root{
+  --page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+  --grid:#e1e0d9;--axis:#c3c2b7;--line:rgba(11,11,11,.10);
+  --nemo:#0ea5a4;--nemo2:#0f766e;--old:#9ca3af;--amber:#d97706;--qwen4:#14b789;--blue:#2a78d6;
+  --purple:#7a5af5;--pass:#0ca30c;--fail:#d03b3b;
+  --badge-pass:rgba(12,163,12,.14);--badge-fail:rgba(208,59,59,.14);--badge-warn:rgba(234,179,8,.18);--badge-blue:rgba(42,120,214,.14);--badge-purple:rgba(122,90,245,.15);
+  --hl:rgba(14,165,164,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+    --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+    --nemo:#2dd4bf;--nemo2:#14b8a6;--old:#6b7280;--amber:#f59e0b;--qwen4:#34d399;--blue:#60a5fa;
+    --purple:#a78bfa;--pass:#22c55e;--fail:#ef4444;
+    --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);--badge-blue:rgba(96,165,250,.18);--badge-purple:rgba(167,139,250,.18);
+    --hl:rgba(45,212,191,.10);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d;--card:#181817;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;
+  --grid:#2c2c2a;--axis:#3c3c39;--line:rgba(255,255,255,.10);
+  --nemo:#2dd4bf;--nemo2:#14b8a6;--old:#6b7280;--amber:#f59e0b;--qwen4:#34d399;--blue:#60a5fa;
+  --purple:#a78bfa;--pass:#22c55e;--fail:#ef4444;
+  --badge-pass:rgba(34,197,94,.18);--badge-fail:rgba(239,68,68,.18);--badge-warn:rgba(250,204,21,.20);--badge-blue:rgba(96,165,250,.18);--badge-purple:rgba(167,139,250,.18);
+  --hl:rgba(45,212,191,.10);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
+header{margin-bottom:18px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px;letter-spacing:-0.015em}
+h2{font-size:20px;margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:14px 0 6px;color:var(--ink)}
+p{margin:6px 0 10px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.sub{color:var(--ink2);font-size:14px}
+.verdict{background:var(--hl);border:1px solid var(--nemo);border-left:4px solid var(--nemo);border-radius:12px;padding:14px 18px;margin:14px 0}
+.verdict strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.tile .lab{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tile .val{font-size:26px;font-weight:700;margin:2px 0;color:var(--ink)}
+.tile .val.accent{color:var(--nemo)}
+.tile .val.green{color:var(--pass)}
+.tile .note{color:var(--ink2);font-size:12.5px;line-height:1.35}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink2);margin:4px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+svg{width:100%;height:auto;display:block;font-family:inherit}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axisline{stroke:var(--axis);stroke-width:1.2}
+.tick{fill:var(--muted);font-size:11px}
+.axlab{fill:var(--ink2);font-size:12px;font-weight:500}
+.dlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+[data-tip]{cursor:pointer;transition:opacity .12s}
+[data-tip]:hover{opacity:.82}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:7px 10px;border-radius:7px;max-width:380px;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:middle;padding:7px 9px;border-bottom:1px solid var(--line)}
+thead th{color:var(--ink2);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.win{background:var(--hl);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.p-pass{background:var(--badge-pass);color:var(--pass)}
+.p-open{background:var(--badge-blue);color:var(--blue)}
+.p-warn{background:var(--badge-warn);color:var(--amber)}
+.p-close{background:var(--badge-purple);color:var(--purple)}
+.p-fail{background:var(--badge-fail);color:var(--fail)}
+pre{background:var(--page);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grid);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+ul{margin:6px 0 10px 20px;padding:0}
+li{margin:5px 0}
+button.theme{float:right;background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+button.theme:hover{color:var(--ink);border-color:var(--axis)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.toc a{font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.toc a:hover{color:var(--ink);border-color:var(--nemo)}
+.box-up{border-left:4px solid var(--blue)}
+.box-ours{border-left:4px solid var(--nemo)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <button class="theme" id="themeBtn" type="button">Light / dark</button>
+  <h1>Strata <code>v0.2.42</code> (Engine <code>0.1.94</code>) vs. Our Stack — Release &amp; PR Evaluation</h1>
+  <p class="sub">
+    <strong>2026-12-25</strong> · Dell XPS 15 9530 (RTX 4070 Laptop 8 GB @ 35 W, <code>gpu_unlock</code> active on <code>0000:01:00.0</code>, i7-13700H 6P+8E AVX-VNNI, 125 GiB DDR5, PCIe 4.0 x8 @ 12.7 GB/s) ·
+    Cooled 2-pass reversed ABBA (<code>SEN6 &lt;= 56 °C / CPU &lt;= 62 °C</code>, 8-bit KV, Flash Attention ON, <code>0 s</code> brake on GSQ-RCO &amp; Qwen4) ·
+    Handover: <code>docs/2026-12-25_handover_strata-v0242-benchmarks-and-prs.md</code>
+  </p>
+  <nav class="toc">
+    <a href="#verdict">Executive Verdict</a>
+    <a href="#compare">What v0.2.42 Built Better vs. Ours</a>
+    <a href="#prs">5-PR Scorecard &amp; #11441</a>
+    <a href="#gsq">NemoChonk GSQ-RCO ABBA</a>
+    <a href="#compact-qwen">Compact.strata &amp; Qwen4</a>
+    <a href="#launchers">Updated Production Stack</a>
+  </nav>
+</header>
+
+<section id="verdict">
+  <div class="verdict">
+    <strong>Executive Verdict — BEST OF BOTH WORLDS ADOPTED (<code>Strata-v0242-ncx-best</code> + Official <code>q4_lite 0.1.94</code>):</strong>
+    <code>Strata v0.2.42</code> (<code>engine 0.1.94</code>, commit <code>64056e7d7</code>) made a huge leap on ISTA-DASLab NemoChonk GSQ-RCO GGUFs by <strong>embedding Strata's 28×512 routing prior directly inside <code>ncx</code> &amp; <code>ncsy</code></strong> (commit <code>1e4384073</code>, superseding our PR <code>#11441</code> with zero external files or env vars). Official <code>0.1.94</code> jumped <code>+10.7%</code> OOB (<code>30.70 → 33.97 t/s</code>) and <code>+29.9%</code> with <code>--spec 1 NCX_SPEC_SAMPLED=1</code> (<code>39.88 t/s</code> on <code>IQ3_XXS</code>). However, <strong>our other 4 open PRs (<code>#11440</code>, <code>#11442</code>, <code>#11446</code>, <code>#10604</code>) were not merged and still add real stability and speed on top of <code>v0.2.42</code></strong>: fixing a confirmed <code>EXIT_CODE=7</code> tight-VRAM deadlock, fixing a new <code>v0.2.42</code> <code>IQ1_S</code> scalar-fallback bug, cutting <code>IQ3_S</code> verify latency <strong><code>-4.9%</code></strong> (<code>50.96 → 48.45 ms/cyc</code>), and lifting <code>Compact.strata</code> <code>spec2</code> <strong><code>+25.1%</code></strong>. Meanwhile, official <code>q4_lite 0.1.94</code> on Qwen4-35B-A3B climbed to <strong><code>88.5 t/s</code></strong> (<code>+10–12</code> extra VRAM slots, <code>0</code> regressions).
+  </div>
+
+  <div class="tiles">
+    <div class="card tile">
+      <div class="lab">Official <code>0.1.94</code> GGUF Leap</div>
+      <div class="val accent">39.88 t/s (+30%)</div>
+      <div class="note"><code>IQ3_XXS</code> w/ spec (<code>33.97</code> OOB 0-env) vs <code>0.1.93</code> <code>30.70</code> · built-in 28×512 prior</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Our <code>v0.2.42</code> Best (IQ3_XXS / S)</div>
+      <div class="val green">40.75 / 39.29 t/s</div>
+      <div class="note"><code>-4.9%</code> ms/cyc on <code>IQ3_S</code> (<code>48.45</code> vs <code>50.96</code>) · <code>+4.1%</code> <code>sust512</code> · 0 external prior</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Qwen4-35B (<code>q4_lite 0.1.94</code>)</div>
+      <div class="val accent">88.5 t/s (+2.1%)</div>
+      <div class="note">Peak <code>103.7 t/s</code> agent · <code>3,522</code> slots (<code>+12</code>) · <code>12.7 GB/s</code> PCIe · <code>0/12</code> brake</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Compact.strata (<code>#10604</code>)</div>
+      <div class="val">40.90 t/s (+25%)</div>
+      <div class="note">Plain TG <code>34.25 t/s</code> (<code>+14.1%</code>, disjoint vs <code>avx2q</code>) · <code>0</code> regressions</div>
+    </div>
+    <div class="card tile">
+      <div class="lab">Upstream PR Action</div>
+      <div class="val">4 Keep · 1 Close</div>
+      <div class="note">Close <code>#11441</code> (in <code>1e4384073</code>) · Rebase <code>#11446</code> (+<code>IQ1_S</code> + 2-row <code>M=1</code>)</div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <h2>1. Did Strata <code>v0.2.42</code> Build Anything Better Than Us — and Where Do Our PRs Still Win?</h2>
+  <div class="grid2">
+    <div class="card box-up">
+      <h3>What Upstream <code>v0.2.42</code> Built Better (Adopted!)</h3>
+      <ul>
+        <li><strong>Built-in 28×512 GGUF routing prior (<code>ncx_gguf_prior.hpp</code>, <code>1e4384073</code>):</strong> Strictly cleaner than our external <code>NCX_PRIOR_FILE</code> (<code>#11441</code>). Linearly quantized <code>uint16_t</code> (28.7 KiB static data, <code>max_abs_diff = 2.58e-7</code>, <strong>1,574/1,574 identical top slots</strong>), works with <strong>0 env vars / 0 files</strong> across both CUDA/HIP (<code>ncx</code>) and Intel Arc SYCL (<code>ncsy</code>), plus adds round-robin layer-balanced seeding for uniform-prior GGUFs.</li>
+        <li><strong>Expected-hit-mass auto-<code>--spec</code> gating (<code>1e4384073</code>):</strong> Gates auto-spec on expected routing mass (<code>&gt;= 40%</code>) rather than raw slot share (<code>11%</code> on 8 GB VRAM).</li>
+        <li><strong>Full cleanroom <code>IQ1_S</code> (type 19) across all 4 backends (<code>b07594a07</code>):</strong> Unlocks <code>GSQ-RCO-IQ2_XXS</code> (previously failed to load in <code>v0.2.41</code>).</li>
+        <li><strong>Correctness &amp; UX hardening:</strong> <code>ev_promo</code> sync before non-decode pool steps (<code>9b11e4ba0</code>), clamped <code>Tmax</code> propagation at 128K (<code>c7d194d2f</code>), non-fatal DMTP-5 load fallback, 2-GPU GGUF split-slab peer reads, fresh random default seed per <code>--serve</code> request, <code>GEN hold=N:ID</code>, and CPU-default Vision on <code>&lt;= 32 GB</code> discrete cards (<code>64056e7d7</code>).</li>
+        <li><strong>Qwen4 <code>q4_lite 0.1.94</code>:</strong> Freed <code>+10–12</code> more hot VRAM slots (<code>3,520–3,522</code>) and nudged steady decode up to <code>88.5 t/s</code>.</li>
+      </ul>
+    </div>
+    <div class="card box-ours">
+      <h3>Where Our PRs &amp; Local Optimizations Still Beat <code>v0.2.42</code></h3>
+      <ul>
+        <li><strong>Confirmed <code>v0.2.42</code> crash fixed by <code>#11440</code>:</strong> Official <code>0.1.94</code> still aborts with <code>expert pool deadlock (overlap)</code> (<code>EXIT_CODE=7</code>) under tight VRAM (<code>IQ3_S</code>, <code>--vram-gib 4.2</code>, <code>NCX_SCRATCH_MAX=4</code>, <code>--cpu-experts 0</code>). <code>#11440</code> passes 3/3 prompts bit-exact (<code>T1..T8</code>) at a cost of only <strong>4 hot slots</strong>. Also enables safe <code>NCX_SCRATCH_MAX=16</code> (+112 hot VRAM slots on 8 GB, pushing <code>IQ3_XXS</code> expected hit mass from <code>40% → 42%</code>).</li>
+        <li><strong>Confirmed <code>v0.2.42</code> <code>IQ1_S</code> bug + CPU speedup in rebased <code>#11446</code>:</strong> Official <code>0.1.94</code> left <code>code &gt;= 32</code> (instead of <code>31</code>) in <code>ncx_cpu_expert_avx2.cpp</code> &amp; <code>avx512.cpp</code>, so <code>IQ1_S</code> silently falls back to scalar! Rebased <code>#11446</code> fixes <code>IQ1_S</code> dispatch AND adds hoisted <code>Q8_K</code> + 32-line <strong>2-row <code>M=1</code></strong> + AVX-VNNI (<code>vpdpwssd/vpdpbusd</code>) across all 10 formats — speeding up <strong>even non-VNNI AVX2 CPUs</strong> (<code>+19.4%</code> <code>IQ3_XXS</code> <code>lat-n1</code>, <code>+9.8%</code> <code>IQ3_S</code> <code>lat-n4</code>, <code>0</code> floats differ).</li>
+        <li><strong>Bit-exact GPU <code>W2</code> 8-element zero-lane skip (<code>#11442</code>):</strong> Exploits NemoChonk's <code>85.6%</code> ReLU² sparsity inside active 32-elem sub-blocks across all CUDA/HIP GPUs (only 36 lines).</li>
+        <li><strong><code>.strata</code> MXFP4/E8P AVX-VNNI (<code>#10604</code>):</strong> Lifts <code>Compact.strata</code> <code>+14.1%</code> plain / <code>+25.1%</code> <code>spec2</code> over official <code>0.1.94</code> FP32.</li>
+        <li><strong>Local async bit-exact <code>W1_R4</code> repack (<code>Strata-v0242-ncx-best</code>):</strong> Cuts <code>IQ3_S</code> cycle latency <strong><code>-4.9%</code></strong> vs official <code>0.1.94</code> spec (<code>50.96 → 48.45 ms/cyc</code>) and boosts <code>sustained_512</code> <code>+4.1%</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="prs">
+  <h2>2. Upstream PR Scorecard — Would Strata Benefit From All of Them?</h2>
+  <div class="card">
+    <p><strong>Short answer:</strong> Upstream Strata would clearly benefit from merging <strong>4 of our 5 PRs (<code>#11440</code>, <code>#11442</code>, rebased <code>#11446</code>, <code>#10604</code>)</strong> — they are orthogonal to <code>v0.2.42</code>, cleanroom-verified, runtime-dispatched with zero penalty on older CPUs, and fix two real upstream bugs (overlap deadlock + <code>IQ1_S</code> scalar fallback). <strong><code>#11441</code> should be closed</strong> because upstream <code>1e4384073</code> solved the exact same problem more cleanly with zero env vars.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>PR</th><th>Scope &amp; Size</th><th><code>v0.2.42</code> Status</th><th>Rebase?</th><th>Upstream Benefit &amp; Recommended Action</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://github.com/Niko1221/Strata/pull/11441"><code>#11441</code></a> · <code>NCX_PRIOR_FILE</code></td>
+          <td>1 file, +25 lines</td>
+          <td><span class="pill p-close">SUPERSEDED</span> <code>CONFLICTING</code></td>
+          <td><strong>No — Close</strong></td>
+          <td>Replaced by built-in <code>ncx_gguf_prior.hpp</code> (<code>1e4384073</code>, 1,574/1,574 identical top slots, zero user setup). Keeping an env-var override conflicts with Strata's zero-env-soup design; dynamic promotion + <code>--expert-profile</code> already handle domain adaptation.</td>
+        </tr>
+        <tr class="win">
+          <td><a href="https://github.com/Niko1221/Strata/pull/11440"><code>#11440</code></a> · Overlap deadlock fix</td>
+          <td>1 file, +21/-2 lines</td>
+          <td><span class="pill p-pass">REVIEWED</span> <code>MERGEABLE</code></td>
+          <td><strong>No</strong> *(after review)*</td>
+          <td><strong>High benefit:</strong> Eliminates hard <code>EXIT_CODE=7</code> crash still reproduced on official <code>0.1.94</code> at 4.2 GiB VRAM. Reviewed by <code>@Burntgogi</code> (<em>"looks good to merge"</em>); reply with <code>v0.2.42</code> repro + 4-slot delta.</td>
+        </tr>
+        <tr class="win">
+          <td><a href="https://github.com/Niko1221/Strata/pull/11442"><code>#11442</code></a> · GPU W2 zero-skip</td>
+          <td>1 file, +26/-10 lines</td>
+          <td><span class="pill p-open">OPEN</span> <code>MERGEABLE</code></td>
+          <td><strong>No</strong></td>
+          <td><strong>High benefit / tiny diff:</strong> Bit-exact 8-elem ReLU² zero-lane skip for all CUDA/HIP GPUs on GGUF IQ experts (verified bit-exact for <code>IQ1_S</code> too).</td>
+        </tr>
+        <tr class="win">
+          <td><a href="https://github.com/Niko1221/Strata/pull/11446"><code>#11446</code></a> · GGUF IQ CPU AVX-VNNI + 2-row <code>M=1</code></td>
+          <td>5 files, +500/-43 lines</td>
+          <td><span class="pill p-warn">REBASE READY</span></td>
+          <td><strong>Yes</strong> *(<code>87b9b910d</code>)*</td>
+          <td><strong>Highest CPU benefit:</strong> Fixes <code>v0.2.42</code>'s <code>IQ1_S</code> scalar fallback bug, speeds up <strong>both AVX2 and AVX-VNNI</strong> via hoisted <code>Q8_K</code> + 32-line 2-row <code>M=1</code> + <code>vpdpwssd/vpdpbusd</code>. 0/3,072 <code>M=1</code> &amp; 0/12,288 <code>M=4</code> bit-exact across all 10 formats.</td>
+        </tr>
+        <tr class="win">
+          <td><a href="https://github.com/Niko1221/Strata/pull/10604"><code>#10604</code></a> · MXFP4/E8P AVX-VNNI</td>
+          <td>7 files, +282/-119 lines</td>
+          <td><span class="pill p-open">OPEN</span> <code>MERGEABLE</code></td>
+          <td><strong>No</strong></td>
+          <td><strong>High benefit on <code>.strata</code> packs:</strong> <code>+14.1%</code> plain TG and <code>+25.1%</code> <code>spec2</code> on <code>Compact.strata</code> vs official <code>0.1.94</code> FP32; beats <code>avx2q</code> cleanly on multi-token verify.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="gsq">
+  <h2>3. NemoChonk GSQ-RCO <code>IQ3_XXS</code> &amp; <code>IQ3_S</code> — Official <code>v0.2.42</code> vs. Our Stack (2-Pass Cooled ABBA)</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3><code>IQ3_XXS</code> Mean Decode Throughput (tok/s, 128K <code>q8_0</code> KV)</h3>
+      <svg viewBox="0 0 470 230" role="img" aria-label="IQ3_XXS v0.2.41 vs v0.2.42 ABBA decode throughput">
+        <line x1="42" y1="20" x2="42" y2="185" class="axisline"/>
+        <line x1="42" y1="185" x2="455" y2="185" class="axisline"/>
+        <line x1="42" y1="149" x2="455" y2="149" class="gridline"/>
+        <line x1="42" y1="112" x2="455" y2="112" class="gridline"/>
+        <line x1="42" y1="76" x2="455" y2="76" class="gridline"/>
+        <line x1="42" y1="40" x2="455" y2="40" class="gridline"/>
+        <text x="36" y="189" text-anchor="end" class="tick">0</text>
+        <text x="36" y="153" text-anchor="end" class="tick">10</text>
+        <text x="36" y="116" text-anchor="end" class="tick">20</text>
+        <text x="36" y="80" text-anchor="end" class="tick">30</text>
+        <text x="36" y="44" text-anchor="end" class="tick">40</text>
+        <!-- scale: 45 t/s => 162px => 3.6 px per t/s -->
+
+        <rect x="56" y="74" width="60" height="111" rx="4" fill="var(--old)" data-tip="Official v0.2.41 (0.1.93) plain: 30.70 t/s, 32-35% hit rate (no prior)"/>
+        <text x="86" y="68" text-anchor="middle" class="dlab">30.70</text>
+        <text x="86" y="203" text-anchor="middle" class="tick">0.1.93 OOB</text>
+
+        <rect x="136" y="63" width="60" height="122" rx="4" fill="var(--amber)" data-tip="Official v0.2.42 (0.1.94) OOB (0 env, built-in prior, spec auto->off): 33.97 t/s (+10.7%), 52-58% hit"/>
+        <text x="166" y="57" text-anchor="middle" class="dlab">33.97</text>
+        <text x="166" y="203" text-anchor="middle" class="tick">0.1.94 OOB</text>
+
+        <rect x="216" y="41" width="60" height="144" rx="4" fill="var(--blue)" data-tip="Official v0.2.42 (0.1.94) + --spec 1 NCX_SPEC_SAMPLED=1: 39.88 t/s (+29.9% vs 0.1.93), 47.72 wall ms/cyc"/>
+        <text x="246" y="35" text-anchor="middle" class="dlab">39.88</text>
+        <text x="246" y="203" text-anchor="middle" class="tick">0.1.94 spec</text>
+
+        <rect x="296" y="40" width="60" height="145" rx="4" fill="var(--qwen4)" data-tip="v0.2.42 + 4 PRs (#10604/#11440/#11442/#11446) + sc16 (42% exp hit): 40.40 t/s, 46.37 wall ms/cyc"/>
+        <text x="326" y="34" text-anchor="middle" class="dlab">40.40</text>
+        <text x="326" y="203" text-anchor="middle" class="tick">v0.2.42 PRs</text>
+
+        <rect x="376" y="38" width="66" height="147" rx="4" fill="var(--nemo)" data-tip="v0.2.42 + 4 PRs + async W1_R4 (Strata-v0242-ncx-best): 40.75 t/s (+20.0% vs OOB, eng 41.46 ms/cyc vs v0241 43.38)"/>
+        <text x="409" y="32" text-anchor="middle" class="dlab" fill="var(--pass)">40.75 (+20%)</text>
+        <text x="409" y="203" text-anchor="middle" class="tick">v0.2.42 best</text>
+      </svg>
+      <p class="sub" style="margin:6px 0 0"><code>v0242-best</code> runs <strong><code>41.46 ms/cyc</code></strong> (<code>-4.4%</code> faster per verify cycle than <code>v0241-best</code>'s <code>43.38 ms/cyc</code>) with <code>0</code> external prior file and <code>0 s</code> thermal brake.</p>
+    </div>
+
+    <div class="card">
+      <h3><code>IQ3_S</code> Per-Cycle Verify Latency (<code>wall_ms/cyc</code>, lower is better)</h3>
+      <svg viewBox="0 0 470 230" role="img" aria-label="IQ3_S per-cycle latency comparison showing 2-row M=1 and W1_R4 wins">
+        <line x1="42" y1="20" x2="42" y2="185" class="axisline"/>
+        <line x1="42" y1="185" x2="455" y2="185" class="axisline"/>
+        <line x1="42" y1="144" x2="455" y2="144" class="gridline"/>
+        <line x1="42" y1="103" x2="455" y2="103" class="gridline"/>
+        <line x1="42" y1="62" x2="455" y2="62" class="gridline"/>
+        <text x="36" y="189" text-anchor="end" class="tick">40</text>
+        <text x="36" y="148" text-anchor="end" class="tick">45</text>
+        <text x="36" y="107" text-anchor="end" class="tick">50</text>
+        <text x="36" y="66" text-anchor="end" class="tick">55</text>
+        <!-- scale: 40..56 => 16ms over 132px => 8.25 px/ms -->
+
+        <!-- 0.1.94 spec (50.96) -->
+        <rect x="64" y="95" width="66" height="90" rx="4" fill="var(--blue)" data-tip="Official 0.1.94 spec (default scratch, 1-row avx2): 50.96 ms/cyc (39.07 t/s, sust512 35.45)"/>
+        <text x="97" y="89" text-anchor="middle" class="dlab">50.96 ms</text>
+        <text x="97" y="203" text-anchor="middle" class="tick">0.1.94 spec</text>
+
+        <!-- v0242 PRs + 2-row M=1 (50.27) -->
+        <rect x="164" y="100" width="66" height="85" rx="4" fill="var(--qwen4)" data-tip="v0.2.42 + 4 PRs + 32-line 2-row M=1 + sc16: 50.27 ms/cyc (-1.4% vs 0.1.94 spec; down from 51.82 before 2-row M=1)"/>
+        <text x="197" y="94" text-anchor="middle" class="dlab">50.27 ms</text>
+        <text x="197" y="203" text-anchor="middle" class="tick">v0.2.42 PRs+r2</text>
+
+        <!-- v0241 best (48.55) -->
+        <rect x="264" y="114" width="66" height="71" rx="4" fill="var(--purple)" data-tip="Previous v0.2.41 best (with external NCX_PRIOR_FILE + 2-row M=1 + async W1_R4): 48.55 ms/cyc (39.78 t/s)"/>
+        <text x="297" y="108" text-anchor="middle" class="dlab">48.55 ms</text>
+        <text x="297" y="203" text-anchor="middle" class="tick">v0.2.41 best</text>
+
+        <!-- v0242 best + 2-row M=1 + W1_R4 (48.45) -->
+        <rect x="364" y="115" width="72" height="70" rx="4" fill="var(--nemo)" data-tip="New v0.2.42 best (4 PRs + 2-row M=1 + async W1_R4, 0 external prior): 48.45 ms/cyc (-4.9% vs 0.1.94 spec, 39.29 t/s, sust512 36.90 +4.1%)"/>
+        <text x="400" y="109" text-anchor="middle" class="dlab" fill="var(--pass)">48.45 (-4.9%)</text>
+        <text x="400" y="203" text-anchor="middle" class="tick">v0.2.42 best</text>
+      </svg>
+      <p class="sub" style="margin:6px 0 0">Restoring the 32-line templated <strong>2-row <code>M=1</code></strong> loop inside <code>#11446</code> completely closed the 3% gap we spotted on Suite 2 — <code>v0.2.42 best</code> now beats both official <code>0.1.94</code> (<code>-4.9%</code> ms/cyc, <code>+4.1%</code> <code>sust512</code>) and <code>v0.2.41 best</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="compact-qwen">
+  <h2>4. Suite 3 &amp; 4 — NemoChonk <code>Compact.strata</code> (<code>#10604</code>) &amp; Qwen4-35B-A3B (<code>q4_lite 0.1.94</code>)</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>NemoChonk <code>Compact.strata</code> (<code>ncx 0.1.94</code>, 128K <code>q8_0</code> KV)</h3>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Arm (2-pass ABBA)</th><th class="num">1K / 4K PP</th><th class="num">Bench TG</th><th class="num">Spec2 Plain</th><th class="num">Spec2 DMTP5</th></tr></thead>
+        <tbody>
+          <tr><td><code>official-0.1.94-fp32</code></td><td class="num">381.0 / 870.8</td><td class="num">30.02</td><td class="num">30.35</td><td class="num">32.70</td></tr>
+          <tr><td><code>v0.2.42-fp32</code> (<code>sm_89</code>)</td><td class="num">378.8 / 869.7</td><td class="num">31.70</td><td class="num">31.40</td><td class="num">33.60</td></tr>
+          <tr><td><code>v0.2.42-avx2q</code></td><td class="num">381.3 / 876.5</td><td class="num">33.89</td><td class="num">33.20</td><td class="num">40.30</td></tr>
+          <tr class="win"><td><strong><code>v0.2.42-vnni</code> (<code>#10604</code>)</strong></td><td class="num">379.6 / 872.5</td><td class="num"><strong>34.25 (+14.1%)</strong></td><td class="num"><strong>33.25</strong></td><td class="num"><strong>40.90 (+25.1%)</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="sub" style="margin-top:8px">Zero regressions vs <code>v0.2.41</code>; <code>bench</code> plain TG is completely disjoint over <code>avx2q</code> (<code>34.15/34.36</code> vs <code>33.79/34.00</code>).</p>
+    </div>
+
+    <div class="card">
+      <h3>Qwen4-35B-A3B (<code>GSQ-RCO IQ3_XXS</code>, 256K <code>int8</code> KV, DFlash-2)</h3>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Version</th><th class="num">Mean Decode</th><th class="num">Peak Agent</th><th class="num">5.3K PP</th><th class="num">VRAM Slots</th><th class="num">PCIe / Brake</th></tr></thead>
+        <tbody>
+          <tr><td><code>official-0.1.93</code> (<code>v0.2.41</code>)</td><td class="num">86.7 t/s</td><td class="num">100.8 t/s</td><td class="num">1,564.5</td><td class="num">3,510 (311 MiB free)</td><td class="num">12.8 GB/s · 0</td></tr>
+          <tr class="win"><td><strong><code>official-0.1.94</code> (<code>v0.2.42</code>)</strong></td><td class="num"><strong>88.5 t/s (+2.1%)</strong></td><td class="num"><strong>103.7 t/s</strong></td><td class="num">1,553.8</td><td class="num"><strong>3,522 (319 MiB free)</strong></td><td class="num"><strong>12.7 GB/s · 0</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="sub" style="margin-top:8px">All 3 merged Qwen4 PRs (<code>#10852</code>, <code>#11104</code>, <code>#11117</code>) remain rock-solid in <code>0.1.94</code> with <code>+10–12</code> extra VRAM slots and <code>0/12</code> braked requests.</p>
+    </div>
+  </div>
+</section>
+
+<section id="launchers">
+  <h2>5. Updated Production Launchers (All Smoke-Tested on Control <code>0.1.94</code>)</h2>
+  <div class="card">
+    <ul>
+      <li><strong><code>launchers/nemochonk-nano-95b-gsq-rco-serve.sh</code>:</strong> Upgraded to <code>Strata-v0242-ncx-best/build-ncx/ncx</code> + Control <code>0.1.94</code>; dropped redundant default external <code>NCX_PRIOR_FILE</code> (built into <code>v0.2.42</code>). Smoke-tested (<code>391</code>, <code>203 MiB</code> free VRAM, clean stop).</li>
+      <li><strong><code>launchers/qwen4-35b-strata-official-serve.sh</code>:</strong> Upgraded to official <code>q4_lite 0.1.94</code> + Control <code>0.1.94</code>. Smoke-tested (<code>391</code>, <code>7,550 MiB</code> VRAM, clean stop).</li>
+      <li><strong><code>launchers/nemochonk-nano-95b-strata-serve.sh</code> &amp; <code>launchers/qwen38-flash-next-strata-serve.sh</code>:</strong> Upgraded to Control <code>0.1.94</code> / official <code>engine 0.1.94</code>.</li>
+    </ul>
+<pre><code># 95B coding champion (GSQ-RCO IQ3_XXS default, QUANT=iq3s for 99.9% quality, POWERCAP=1 for 0% brake):
+POWERCAP=1 ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh
+
+# Fast 35B daily driver (official strata-q4-lite 0.1.94 + Control 0.1.94):
+POWERCAP=1 ./launchers/qwen4-35b-strata-official-serve.sh</code></pre>
+  </div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const root=document.documentElement,btn=document.getElementById('themeBtn'),tip=document.getElementById('tip');
+btn.onclick=()=>{const cur=root.getAttribute('data-theme');root.setAttribute('data-theme',cur==='dark'?'light':'dark');};
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{tip.textContent=el.getAttribute('data-tip');tip.style.display='block';tip.style.left=Math.min(e.clientX+14,window.innerWidth-390)+'px';tip.style.top=(e.clientY+14)+'px';});
+  el.addEventListener('mouseleave',()=>{tip.style.display='none';});
+});
+</script>
+</body>
+</html>

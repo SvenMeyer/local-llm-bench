@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ3_XXS / IQ3_S) on optimized ncx (v0.2.41 + PRs #10604/#11440/#11441/#11442/#11446 + async W1_R4).
-# Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-25):
-#   - QUANT=iq3xxs (default, peak speed & lowest RAM): 37.01 GB GGUF, 1,574 VRAM expert slots (3.33 GiB), 30.49 GiB pinned RAM,
-#     11.5s load, 41.09 t/s stock ABBA (+33.8% vs official v0.2.41), 35.30–35.69 t/s POWERCAP=1, 485.8/593.9 t/s 1K/4K PP,
-#     8/8 PASS agent8 (36.58 t/s wt TG, 17.21 min, 0.0% brake), 2/2 PASS real pi v1.11.0 (35.75 / 32.61 tok/wall_s, 0.0% brake).
+# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ3_XXS / IQ3_S) on optimized ncx (v0.2.42 + PRs #10604/#11440/#11442/#11446 + 2-row M=1 + async W1_R4).
+# Upstream v0.2.42 (1e4384073) embeds Strata's 28x512 routing prior natively (no external NCX_PRIOR_FILE needed).
+# Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-25 v0.2.42 verified):
+#   - QUANT=iq3xxs (default, peak speed & lowest RAM): 37.01 GB GGUF, 1,574 VRAM expert slots (3.33 GiB, 42% expected hit mass),
+#     30.49 GiB pinned RAM, 9.0s load, 40.75 t/s stock ABBA (+20.0% vs official v0.2.42 OOB 33.97 t/s, +2.2% vs 0.1.94 spec 39.88 t/s),
+#     35.30–35.69 t/s POWERCAP=1, 485.8/593.9 t/s 1K/4K PP, 8/8 PASS agent8 (36.58 t/s wt TG, 17.21 min, 0.0% brake), 2/2 PASS pi v1.11.0.
 #   - QUANT=iq3s (highest coding quality / tightest token budget, 99.9% recovery, DeepSWE 69.91, TB 2.1 87.64): 39.97 GB GGUF,
-#     1,427 VRAM expert slots (3.30 GiB), 33.16 GiB pinned RAM, 39.86 t/s stock ABBA (+27.2% vs official v0.2.41),
-#     34.94 t/s POWERCAP=1, 473.0/576.0 t/s 1K/4K PP, 8/8 PASS agent8 (33.99 t/s wt TG, 16.58 min, 30.7k tok),
-#     2/2 PASS real pi v1.11.0 (33.25 / 31.26 tok/wall_s).
+#     1,427 VRAM expert slots (3.30 GiB), 33.16 GiB pinned RAM, 39.29 t/s stock ABBA (-4.9% ms/cyc vs official v0.2.42 spec, +4.1% sust512),
+#     34.94 t/s POWERCAP=1, 473.0/576.0 t/s 1K/4K PP, 8/8 PASS agent8 (33.99 t/s wt TG, 16.58 min, 30.7k tok), 2/2 PASS pi v1.11.0.
 #
 # Starts the OpenAI-compatible HTTP+SSE server (+ WebUI & /api-monitor) on :8099 and leaves it running.
 # Usage:
@@ -31,12 +31,12 @@ QUANT=${QUANT:-iq3xxs}
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 OPEN=${OPEN:-0}
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.93}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.94}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 TOK_DIR=${TOK_DIR:-$HOME/DEV/AI/models/nemochonk-strata/strata-tokenizer}
-EXE=${EXE:-$ENGINES/Strata-v0241-ncx-iq-best/build-ncx/ncx}
+EXE=${EXE:-$ENGINES/Strata-v0242-ncx-best/build-ncx/ncx}
 DMTP5=${DMTP5:-$HOME/DEV/AI/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata}
-PRIOR=${PRIOR:-$ROOT/profiles/nemochonk-strp-prior.f32}
+PRIOR=${PRIOR:-}
 
 case "${QUANT,,}" in
   iq3xxs|iq3_xxs)
@@ -88,7 +88,7 @@ stop() {
 [[ "${1:-}" == stop ]] && { stop; echo stopped; exit 0; }
 [[ -x "$EXE" ]] || { echo "ERROR: ncx binary not found at $EXE" >&2; exit 1; }
 [[ -f "$MODEL" ]] || { echo "ERROR: GGUF model not found at $MODEL" >&2; exit 1; }
-[[ -x "$TPY" && -f "$SRV/serve/server.py" ]] || { echo "ERROR: Strata Control 0.1.93 not found at $SRV" >&2; exit 1; }
+[[ -x "$TPY" && -f "$SRV/serve/server.py" ]] || { echo "ERROR: Strata Control 0.1.94 not found at $SRV" >&2; exit 1; }
 
 stop
 

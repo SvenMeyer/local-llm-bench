@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Qwen4-35B-A3B on Strata (official v0.2.41 / q4_lite 0.1.93 + Control 0.1.93 — includes merged PRs #10852 ASPM wake, #11104 1.50x CpuMoeMissPool fix, and #11117 hybrid P+E L3_PF fix).
-# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-24 v0.2.41 verified):
+# Qwen4-35B-A3B on Strata (official v0.2.42 / q4_lite 0.1.94 + Control 0.1.94 — includes merged PRs #10852 ASPM wake, #11104 1.50x CpuMoeMissPool fix, and #11117 hybrid P+E L3_PF fix).
+# Tuned for the 8 GB RTX 4070 Laptop + 125 GB RAM (2026-12-25 v0.2.42 verified):
 #   QUANT=gsq-iq3xxs (default): ISTA-DASLab GSQ-RCO IQ3_XXS (15.5 GB, 3.25 bpw) + DFlash2 + --kv-resident 16384 --prefill auto
 #     + --vram-reserve-mib 160 + default hybrid 10w (6P+4E) dynamic pool (#11117 auto-disables static L3_PF slices on hybrid CPUs),
-#     256k int8 KV + 8 winning env flags: 3,510 VRAM expert slots (311 MiB free), 86.7–88.8 t/s steady 34.5W ABBA mean
-#     (100.8 t/s peak agent), 1,698+ tok/s 5.3k PP, 25.9–26.1 GB/s dynamic 10w CPU pool + 12.8 GB/s PCIe Gen4 x8 -> pcie_frac 0.25.
+#     256k int8 KV + 8 winning env flags: 3,520–3,522 VRAM expert slots (319 MiB free), 88.5 t/s steady 34.7W ABBA mean
+#     (103.7 t/s peak agent), 1,554–1,698 tok/s 5.3k PP, 12.7 GB/s PCIe Gen4 x8 -> pcie_frac 0.35.
 #   QUANT=ud-q4kxl: Unsloth UD-Q4_K_XL (24 GB) + DFlash2 + --kv-resident 8192 --prefill 4096, 64k int8 KV (1,612 slots, 68.4 t/s).
 # Starts the OpenAI-compatible server on :8099 and leaves it running.   Usage: [QUANT=gsq-iq3xxs|ud-q4kxl] ./qwen4-35b-strata-official-serve.sh [stop]
 # Optional env overrides:
@@ -22,10 +22,10 @@ QUANT=${QUANT:-gsq-iq3xxs}
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 OPEN=${OPEN:-0}
-EXE=${EXE:-/home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.93-linux-x86_64-cuda-cuda13/strata}
+EXE=${EXE:-/home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata}
+[[ -x "$EXE" ]] || EXE=/home/sum/.local/share/strata/components/shapes/q4_lite/engine/0.1.93-linux-x86_64-cuda-cuda13/strata
 [[ -x "$EXE" ]] || EXE=$ENGINES/Strata-v0241-q4/build-q4/strata
-[[ -x "$EXE" ]] || EXE=$ENGINES/Strata/build-q4-native/strata
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.93}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.94}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 M=/home/sum/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF
 S2=${S2:-$M/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf}                # PLE / n-gram table (IQ4_NL, 11 GB in RAM)
