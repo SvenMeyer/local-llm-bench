@@ -271,6 +271,18 @@ def main():
     md.append("3. **Full 20-task PatchEval (~5.5 h overnight):** Reserve for promoting a major new default engine or quant.")
     md.append("")
 
+    md.append("## 6. Why Sustained Coding (~29.4 tok/s) Trails Short Burst Decode (40–45 tok/s) & `Strata v0.2.44` Upgrade")
+    md.append("")
+    md.append("The gap between short-prompt greedy ABBA decode (`40.8–44.8 tok/s`) and full 20-task sustained PatchEval (`29.43 tok/s` weighted stream TG, `24.19 tok/wall_s` aggregate) breaks down into four concrete, measured factors:")
+    md.append("")
+    md.append("1. **`POWERCAP=1` thermal budget (`-6 to -8 tok/s`):** Locking CPU to `PL1=19 W` and GPU to `975 MHz` (`~30.5 W` avg vs `34–39 W` stock) intentionally lowers burst decode from `41–45 t/s` to `~35.5 t/s` — trading peak speed to cut Dell XPS 15's `400 MHz` thermal brake from `33.5%` down to `0.17%` (eliminating thermal timeouts and `15 t/s` collapse).")
+    md.append("2. **Long context (`20K–70K` active tokens) + multi-turn expert churn (`-3 to -4 tok/s`):** Short ABBA prompts run at `<1K` context with a warm `54–58%` hot-expert hit rate. Real PatchEval repositories run at `20K–70K` context (higher `q8_0` KV bandwidth + long-context attention/top-K) with a `52.0%` average hit rate across `762` turns.")
+    md.append("3. **Sampled `T=1.0` + `THINKING=high` vs greedy `T=0` (`-1.5 to -2.5 tok/s`):** Deterministic greedy code (`code_lru_256`) reaches `tau ≈ 2.0` tokens/cycle on `DMTP-5`, whereas open-ended `T=1.0` debugging reasoning averages `tau ≈ 1.5–1.6` plus GPU sampling overhead.")
+    md.append("4. **Per-turn overhead & `Strata v0.2.44` uplift (`~1–2 tok/s`):** BenchKit's `29.43 tok/s` spans `762` agent turns (with `24.19 tok/wall_s` also including `44.6M` input tokens prefilled and Podman `pytest` execution). PatchEval ran on `v0.2.42` (`43.0 t/s` burst); our subsequent upgrade to **`Strata-v0244-ncx-best`** (`v0.2.44` + `#10604/#11442/#11446/#11608/#11636` + CPU IQ grouping) raised steady-34 W burst decode to **`44.78 tok/s` (`+11.0%` vs stock `v0.2.44` `40.35 t/s` @ 34 W)** and 5K prefill to **`~741.4 tok/s` (`+33.7%` vs stock `v0.2.44` `554.5 t/s`)**, which should lift sustained PatchEval to **`~31–32 tok/s`**.")
+    md.append("")
+    md.append("*(For reference, Dec 21 `UD-Q4_K_XL` at stock power fell from `~25–28 t/s` burst to **`17.19 tok/s`** sustained on PatchEval — so `29.4 → ~31+ tok/s` sustained on a 95B model on an 8 GB 35 W laptop GPU holds up strongly.)*")
+    md.append("")
+
     with open(args.md_out, "w") as f:
         f.write("\n".join(md))
 
@@ -497,6 +509,18 @@ def main():
       </thead>
       <tbody>{''.join(tb_rows)}</tbody>
     </table>
+  </section>
+
+  <section>
+    <h2>7. Why Sustained Coding (~29.4 tok/s) Trails Short Burst Decode (40–45 tok/s) &amp; <code>Strata v0.2.44</code> Uplift</h2>
+    <p>The gap between short-prompt greedy ABBA decode (<code>40.8–44.8 tok/s</code>) and full 20-task sustained PatchEval (<code>29.43 tok/s</code> weighted stream TG, <code>24.19 tok/wall_s</code> aggregate) comes from four stacked, measured factors:</p>
+    <ol>
+      <li><strong><code>POWERCAP=1</code> thermal budget (<code>-6 to -8 tok/s</code>):</strong> Locking CPU to <code>PL1=19 W</code> and GPU to <code>975 MHz</code> (<code>~30.5 W</code> avg vs <code>34–39 W</code> stock) drops burst decode from <code>41–45 t/s</code> to <code>~35.5 t/s</code> — the deliberate trade-off that cuts Dell's <code>400 MHz</code> thermal brake from <code>33.5%</code> down to <code>0.17%</code> and eliminates thermal timeouts.</li>
+      <li><strong>Long context (<code>20K–70K</code> tokens) + multi-turn expert churn (<code>-3 to -4 tok/s</code>):</strong> Short ABBA prompts run at <code>&lt;1K</code> context with <code>54–58%</code> expert hit rate; PatchEval repositories run at <code>20K–70K</code> active context (higher <code>q8_0</code> KV bandwidth + long-context attention/top-K) with a <code>52.0%</code> average hit rate across <code>762</code> turns.</li>
+      <li><strong>Sampled <code>T=1.0</code> + <code>THINKING=high</code> vs greedy <code>T=0</code> (<code>-1.5 to -2.5 tok/s</code>):</strong> Deterministic greedy code reaches <code>tau ≈ 2.0</code> tokens/cycle on <code>DMTP-5</code>, whereas open-ended <code>T=1.0</code> debugging reasoning averages <code>tau ≈ 1.5–1.6</code> plus GPU sampling overhead.</li>
+      <li><strong>Per-turn overhead &amp; <code>Strata v0.2.44</code> uplift (<code>~1–2 tok/s</code>):</strong> BenchKit's <code>29.43 tok/s</code> averages across <code>762</code> turns (with <code>24.19 tok/wall_s</code> also including <code>44.6M</code> input tokens prefilled and Podman <code>pytest</code> runs). PatchEval ran on <code>v0.2.42</code> (<code>43.0 t/s</code> burst); our follow-up upgrade to <strong><code>Strata-v0244-ncx-best</code></strong> (<code>v0.2.44</code> + <code>#10604/#11442/#11446/#11608/#11636</code> + CPU IQ grouping) reaches <strong><code>44.78 tok/s</code></strong> steady 34 W (<strong><code>+11.0%</code></strong> vs stock <code>v0.2.44</code> <code>40.35 t/s</code> @ 34 W) and <strong><code>~741.4 tok/s</code></strong> 5K prefill (<strong><code>+33.7%</code></strong> vs stock <code>v0.2.44</code> <code>554.5 t/s</code>), which should lift sustained PatchEval to <strong><code>~31–32 tok/s</code></strong>.</li>
+    </ol>
+    <div class="callout"><strong>Context:</strong> Dec 21 <code>UD-Q4_K_XL</code> at stock power fell from <code>~25–28 t/s</code> burst to <strong><code>17.19 tok/s</code></strong> sustained on PatchEval — so <code>29.4 → ~31+ tok/s</code> sustained on a 95B model on an 8 GB 35 W laptop GPU holds up strongly.</div>
   </section>
 </div>
 </body>

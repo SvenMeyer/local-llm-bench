@@ -1,6 +1,6 @@
 # NemoChonk-Nano-95B — PatchEval Benchmark (`IQ3_XXS` 20/20 vs `IQ3_S` Matched 8/8 vs `UD-Q4_K_XL` 20/20) & Lossless Strata `ncx` Optimization Report
 
-- **Generated:** 2026-12-26 11:48 AEDT
+- **Generated:** 2026-12-26 13:34 AEDT
 - **Interactive HTML Report with SVG Charts:** [`2026-12-26_benchmark_nemochonk-patcheval20-3quants.html`](2026-12-26_benchmark_nemochonk-patcheval20-3quants.html)
 - **Host:** Dell XPS 15 9530 · Intel Core i7-13700H (6P/12t + 8E, `avx_vnni`) · 125 GiB DDR5 · RTX 4070 Laptop **8 GB** (`sm_89`, 35 W steady TDP, PCIe 4.0 x8 `12.7 GB/s`, `gpu_unlock` active on `0000:01:00.0`)
 - **Benchmark:** BenchKit PatchEval `pilot-20-local1` (`t00..t19`, 20 real-world Python repo bugfixes, hidden-test grading, rootless Podman, `pi` harness `v1.10.0`, `THINKING=high`, `maxTokens=16384`, `1800 s` per-task cap)
@@ -85,3 +85,14 @@ Because `Niko1221/Strata` ships new releases almost daily (`v0.2.40 → v0.2.44`
 1. **Per-release fast gate (~20 min):** Run `strata-release-eval` cooled 2-pass ABBA synthetics (`PP1k/5k/16k/64k`, `TG`, `DMTP-5`, exact-parity check) on `IQ3_XXS` + `IQ3_S` (+ `Qwen4-35B-A3B`).
 2. **High-signal 5-task PatchEval canary (~60–90 min):** Run only `t01, t02, t04, t14, t16` (hardest long-context + all 3 `IQ3_XXS` failure boundaries) to compare quants/releases quickly.
 3. **Full 20-task PatchEval (~5.5 h overnight):** Reserve for promoting a major new default engine or quant.
+
+## 6. Why Sustained Coding (~29.4 tok/s) Trails Short Burst Decode (40–45 tok/s) & `Strata v0.2.44` Upgrade
+
+The gap between short-prompt greedy ABBA decode (`40.8–44.8 tok/s`) and full 20-task sustained PatchEval (`29.43 tok/s` weighted stream TG, `24.19 tok/wall_s` aggregate) breaks down into four concrete, measured factors:
+
+1. **`POWERCAP=1` thermal budget (`-6 to -8 tok/s`):** Locking CPU to `PL1=19 W` and GPU to `975 MHz` (`~30.5 W` avg vs `34–39 W` stock) intentionally lowers burst decode from `41–45 t/s` to `~35.5 t/s` — trading peak speed to cut Dell XPS 15's `400 MHz` thermal brake from `33.5%` down to `0.17%` (eliminating thermal timeouts and `15 t/s` collapse).
+2. **Long context (`20K–70K` active tokens) + multi-turn expert churn (`-3 to -4 tok/s`):** Short ABBA prompts run at `<1K` context with a warm `54–58%` hot-expert hit rate. Real PatchEval repositories run at `20K–70K` context (higher `q8_0` KV bandwidth + long-context attention/top-K) with a `52.0%` average hit rate across `762` turns.
+3. **Sampled `T=1.0` + `THINKING=high` vs greedy `T=0` (`-1.5 to -2.5 tok/s`):** Deterministic greedy code (`code_lru_256`) reaches `tau ≈ 2.0` tokens/cycle on `DMTP-5`, whereas open-ended `T=1.0` debugging reasoning averages `tau ≈ 1.5–1.6` plus GPU sampling overhead.
+4. **Per-turn overhead & `Strata v0.2.44` uplift (`~1–2 tok/s`):** BenchKit's `29.43 tok/s` spans `762` agent turns (with `24.19 tok/wall_s` also including `44.6M` input tokens prefilled and Podman `pytest` execution). PatchEval ran on `v0.2.42` (`43.0 t/s` burst); our subsequent upgrade to **`Strata-v0244-ncx-best`** (`v0.2.44` + `#10604/#11442/#11446/#11608/#11636` + CPU IQ grouping) raised steady-34 W burst decode to **`44.78 tok/s` (`+11.0%` vs stock `v0.2.44` `40.35 t/s` @ 34 W)** and 5K prefill to **`~741.4 tok/s` (`+33.7%` vs stock `v0.2.44` `554.5 t/s`)**, which should lift sustained PatchEval to **`~31–32 tok/s`**.
+
+*(For reference, Dec 21 `UD-Q4_K_XL` at stock power fell from `~25–28 t/s` burst to **`17.19 tok/s`** sustained on PatchEval — so `29.4 → ~31+ tok/s` sustained on a 95B model on an 8 GB 35 W laptop GPU holds up strongly.)*
