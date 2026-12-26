@@ -11,10 +11,10 @@ and parses exact engine ms/cyc, tau, MTP acceptance, VRAM slots, and hit rate.
 import argparse, datetime, glob, hashlib, json, os, re, statistics as st, subprocess, sys, threading, time, urllib.request
 
 ROOT = "/home/sum/DEV/AI/local-llm-bench"
-SRV = "/home/sum/.local/share/strata/components/control/0.1.94"
+SRV = sorted(p for p in glob.glob("/home/sum/.local/share/strata/components/control/*") if os.path.isdir(p))[-1]
 TPY = f"{SRV}/python/bin/python3.12"
 TOK = os.path.expanduser("~/DEV/AI/models/nemochonk-strata/strata-tokenizer")
-DEFAULT_EXE = os.path.expanduser("~/DEV/AI/engines/Strata-v0242-ncx-best/build-ncx/ncx")
+DEFAULT_EXE = os.path.expanduser("~/DEV/AI/engines/Strata-v0244-ncx-best/build-ncx/ncx")
 MODELS = {
     "iq3xxs": os.path.expanduser("~/DEV/AI/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf"),
     "iq3s": os.path.expanduser("~/DEV/AI/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_S.gguf"),
@@ -187,7 +187,7 @@ def call_chat(model_name, prompt, max_tokens, temp, seed=42, effort="none"):
     )
 
 
-def start_server(exe, model_path, model_name, env_overrides, log_path, threads=10, spec=1, powercap=0, gpu_clk=975):
+def start_server(exe, model_path, model_name, env_overrides, log_path, threads=10, spec=1, powercap=0, gpu_clk=975, clean_env=False):
     stop_server()
     if powercap:
         subprocess.run(
@@ -195,7 +195,7 @@ def start_server(exe, model_path, model_name, env_overrides, log_path, threads=1
              "--gpu-clk", str(gpu_clk), "--cpu-pl1", "19", "--cpu-pl2", "28", "--cpu-tw", "16", "--epp", "performance"],
             check=True, stdout=subprocess.DEVNULL,
         )
-    base_env = {
+    base_env = {} if clean_env else {
         "NCX_CPU_INT8": "1",
         "NCX_GPU_SAMPLE": "1",
         "NCX_SPEC_SAMPLED": "1",
@@ -208,10 +208,12 @@ def start_server(exe, model_path, model_name, env_overrides, log_path, threads=1
     base_env.update({k: str(v) for k, v in env_overrides.items()})
     args = ["serve", "--model", model_path, "--ctx", "131072", "--kv", "q8_0", "--spec", str(spec), "--cpu-experts", str(threads)]
     cfg_path = "/tmp/strata-ncx-opt-abba.json"
+    exe_dir = os.path.dirname(os.path.abspath(exe))
+    lib_dirs = [exe_dir] if os.path.exists(os.path.join(exe_dir, "libcublas.so.13")) else []
     obj = {
         "arch": "nemochonk", "exe": exe, "args": args, "args_written": args, "cwd": SRV,
         "tokenizer": TOK, "model_name": model_name,
-        "log": log_path + ".engine", "lib_dirs": [], "port": 8099,
+        "log": log_path + ".engine", "lib_dirs": lib_dirs, "port": 8099,
         "env": base_env, "gpu": 0, "gpus_asked": True, "engine_ready_s": 300,
     }
     if spec != 0:
@@ -288,7 +290,7 @@ def run_arm_pass(arm_name, cfg, pass_idx, quant, out_dir, mode, include_pp, powe
     tel = Telemetry()
     tel.start()
     try:
-        proc, load_s = start_server(exe, model_path, model_name, cfg.get("env", {}), log_path, threads=threads, spec=spec, powercap=powercap, gpu_clk=gpu_clk)
+        proc, load_s = start_server(exe, model_path, model_name, cfg.get("env", {}), log_path, threads=threads, spec=spec, powercap=powercap, gpu_clk=gpu_clk, clean_env=bool(cfg.get("clean_env")))
         load_info = parse_load_info(eng_path)
         print(f"  loaded in {load_s}s: {load_info}", flush=True)
         # Identical pre-warm (smoke + 64-tok warm prompt, plus optional extra warm turns for lazy caches)
@@ -385,7 +387,8 @@ def main():
         mtg = round(st.mean(r["mean_tg"] for r in rs), 2)
         mcs = [r["mean_ms_cyc"] for r in rs if r["mean_ms_cyc"]]
         mmc = round(st.mean(mcs), 2) if mcs else 0.0
-        mhit = round(st.mean(r["mean_hit"] for r in rs if r["mean_hit"]), 2)
+        hits = [r["mean_hit"] for r in rs if r["mean_hit"] is not None]
+        mhit = round(st.mean(hits), 2) if hits else 0.0
         taus = [r["mean_tau"] for r in rs if r["mean_tau"]]
         mtau = round(st.mean(taus), 3) if taus else 0.0
         slots = rs[0]["load_info"].get("hot_slots")

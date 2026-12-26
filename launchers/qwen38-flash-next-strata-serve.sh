@@ -27,7 +27,7 @@ if [[ ! -x "$EXE" ]]; then
   EXE=$ENGINES/Strata/build-fn-native/strata
   LIB_DIR=""
 fi
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.94}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.96}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 
 HF=/home/sum/.cache/huggingface

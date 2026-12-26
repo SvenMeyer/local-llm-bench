@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ3_XXS / IQ3_S) on optimized ncx (v0.2.42 + PRs #10604/#11440/#11442/#11446 + 2-row M=1 + async W1_R4).
-# Upstream v0.2.42 (1e4384073) embeds Strata's 28x512 routing prior natively (no external NCX_PRIOR_FILE needed).
-# Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-25 v0.2.42 verified):
-#   - QUANT=iq3xxs (default, peak speed & lowest RAM): 37.01 GB GGUF, 1,574 VRAM expert slots (3.33 GiB, 42% expected hit mass),
-#     30.49 GiB pinned RAM, 9.0s load, 40.75 t/s stock ABBA (+20.0% vs official v0.2.42 OOB 33.97 t/s, +2.2% vs 0.1.94 spec 39.88 t/s),
-#     35.30–35.69 t/s POWERCAP=1, 485.8/593.9 t/s 1K/4K PP, 8/8 PASS agent8 (36.58 t/s wt TG, 17.21 min, 0.0% brake), 2/2 PASS pi v1.11.0.
-#   - QUANT=iq3s (highest coding quality / tightest token budget, 99.9% recovery, DeepSWE 69.91, TB 2.1 87.64): 39.97 GB GGUF,
-#     1,427 VRAM expert slots (3.30 GiB), 33.16 GiB pinned RAM, 39.29 t/s stock ABBA (-4.9% ms/cyc vs official v0.2.42 spec, +4.1% sust512),
-#     34.94 t/s POWERCAP=1, 473.0/576.0 t/s 1K/4K PP, 8/8 PASS agent8 (33.99 t/s wt TG, 16.58 min, 30.7k tok), 2/2 PASS pi v1.11.0.
+# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ3_XXS / IQ3_S) on optimized ncx (v0.2.44 + PRs #10604/#11442/#11446/#11608/#11636 + CPU IQ grouping + 2-row M=1).
+# Upstream v0.2.44 ships our #11440 deadlock fix, P09 auto conversation cache, P13 pinned host buffers, P15 serve super-batches, P17 6-way fused GDP, P20 parallel verify, P22 O(1) LRU.
+# Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-26 v0.2.44 verified):
+#   - QUANT=iq3xxs (default, peak speed & lowest RAM): 37.01 GB GGUF, 1,660 VRAM expert slots (3.48 GiB), 30.49 GiB pinned RAM,
+#     44.78 t/s steady 34 W ABBA (+11.0% vs v0.2.44 official 40.35 t/s @ 34 W, +4.1% vs v0.2.42 best 43.02 t/s, peak 50.5 t/s),
+#     +33.7% 5K PP via #11636 (~741 vs 555 t/s), PatchEval 20/20: 17/20 (85%, 0 TO, 29.43 t/s weighted stream, 0.17% brake @ POWERCAP=1).
+#   - QUANT=iq3s (highest coding quality / -10.9% fewer tokens, 99.9% recovery): 39.97 GB GGUF, PatchEval matched t00..t07: 7/8 PASS (100% same pass/fail as IQ3_XXS).
 #
 # Starts the OpenAI-compatible HTTP+SSE server (+ WebUI & /api-monitor) on :8099 and leaves it running.
 # Usage:
@@ -31,10 +29,10 @@ QUANT=${QUANT:-iq3xxs}
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 OPEN=${OPEN:-0}
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.94}
+SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.96}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 TOK_DIR=${TOK_DIR:-$HOME/DEV/AI/models/nemochonk-strata/strata-tokenizer}
-EXE=${EXE:-$ENGINES/Strata-v0242-ncx-best/build-ncx/ncx}
+EXE=${EXE:-$ENGINES/Strata-v0244-ncx-best/build-ncx/ncx}
 DMTP5=${DMTP5:-$HOME/DEV/AI/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata}
 PRIOR=${PRIOR:-}
 
@@ -88,7 +86,7 @@ stop() {
 [[ "${1:-}" == stop ]] && { stop; echo stopped; exit 0; }
 [[ -x "$EXE" ]] || { echo "ERROR: ncx binary not found at $EXE" >&2; exit 1; }
 [[ -f "$MODEL" ]] || { echo "ERROR: GGUF model not found at $MODEL" >&2; exit 1; }
-[[ -x "$TPY" && -f "$SRV/serve/server.py" ]] || { echo "ERROR: Strata Control 0.1.94 not found at $SRV" >&2; exit 1; }
+[[ -x "$TPY" && -f "$SRV/serve/server.py" ]] || { echo "ERROR: Strata Control 0.1.96 not found at $SRV" >&2; exit 1; }
 
 stop
 
