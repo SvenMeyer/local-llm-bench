@@ -13,8 +13,10 @@ Usage:
 import argparse, datetime, glob, json, os, re, subprocess, sys, threading, time
 
 ROOT = os.path.expanduser("~/DEV/AI/local-llm-bench")
-LAUNCHER = os.path.join(ROOT, "launchers/nemochonk-nano-95b-gsq-rco-serve.sh")
+GSQ_LAUNCHER = os.path.join(ROOT, "launchers/nemochonk-nano-95b-gsq-rco-serve.sh")
+UDQ4_LAUNCHER = os.path.join(ROOT, "launchers/nemochonk-nano-95b-strata-serve.sh")
 PE_WRAPPER = os.path.join(ROOT, "bench/patcheval-qwen4-35b.sh")
+BK_DIR = os.path.expanduser("~/DEV/AI/engines/BenchKit")
 
 
 def rf(p):
@@ -73,21 +75,29 @@ def parse_tasks(spec):
 
 
 def run_one_task(i, quant, out_dir, powercap, gpu_clk, pi_timeout, tag_date):
-    subprocess.run([LAUNCHER, "stop"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    launcher = UDQ4_LAUNCHER if quant == "udq4kxl" else GSQ_LAUNCHER
+    subprocess.run([GSQ_LAUNCHER, "stop"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run([UDQ4_LAUNCHER, "stop"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     cs, s6_0, cpu_0 = cooldown()
-    label = f"nemochonk-95b-gsq-{quant}-t{i}-{tag_date}"
+    label = f"nemochonk-95b-{quant}-t{i}-{tag_date}"
     slc = f"patcheval:{i}-{i + 1}"
     print(f"\n=== PATCHEVAL t{i:02d} ({slc}, {quant}, pcap={powercap}) [cooled {cs}s: SEN6={s6_0:.1f}C CPU={cpu_0:.1f}C] ===", flush=True)
 
     srv_log_path = os.path.join(out_dir, f"t{i}-server.log")
     eng_log_path = srv_log_path + ".engine"
     launch_env = os.environ.copy()
-    launch_env.update({
-        "QUANT": quant,
-        "POWERCAP": str(powercap),
-        "GPU_CLK": str(gpu_clk),
-        "LOG": srv_log_path,
-    })
+    if quant == "udq4kxl":
+        launch_env.update({
+            "POWERCAP": str(powercap),
+            "LOG": srv_log_path,
+        })
+    else:
+        launch_env.update({
+            "QUANT": quant,
+            "POWERCAP": str(powercap),
+            "GPU_CLK": str(gpu_clk),
+            "LOG": srv_log_path,
+        })
 
     stop = threading.Event()
     samples = []
@@ -127,7 +137,7 @@ def run_one_task(i, quant, out_dir, powercap, gpu_clk, pi_timeout, tag_date):
     pe_rc = -1
     pe_out = ""
     try:
-        lp = subprocess.run([LAUNCHER], cwd=ROOT, env=launch_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+        lp = subprocess.run([launcher], cwd=ROOT, env=launch_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
         if lp.returncode != 0:
             raise RuntimeError(f"Launcher failed (rc={lp.returncode}):\n{lp.stdout[-800:]}")
         print(f"  [server] {lp.stdout.strip().splitlines()[-1]}", flush=True)
@@ -149,7 +159,7 @@ def run_one_task(i, quant, out_dir, powercap, gpu_clk, pi_timeout, tag_date):
             nv.wait(timeout=2)
         except Exception:
             pass
-        subprocess.run([LAUNCHER, "stop"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([launcher, "stop"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     with open(os.path.join(out_dir, f"t{i}-wrapper.log"), "w") as f:
         f.write(pe_out)
@@ -173,13 +183,39 @@ def run_one_task(i, quant, out_dir, powercap, gpu_clk, pi_timeout, tag_date):
                 status = kw
                 break
 
-    # Parse ncx REQ_HITS & DONE stats from engine log (skip first smoke request)
+    # Parse BenchKit saved results.json (works identically for ncx GSQ and Track-A UD-Q4_K_XL!)
+    bk_saved = None
+    bk_metrics = {}
+    m_sv = re.search(r"Saved:\s+(\S+)", pe_out) or re.search(r"Saved:\s+(\S+)", bk_txt)
+    if m_sv:
+        bk_saved = os.path.join(BK_DIR, m_sv.group(1))
+        rj = os.path.join(bk_saved, "results.json")
+        if os.path.exists(rj):
+            try:
+                arr = json.load(open(rj))
+                if arr and isinstance(arr, list):
+                    b0 = arr[0]
+                    bk_metrics = {
+                        "bk_results_dir": m_sv.group(1),
+                        "stream_tps": b0.get("tok_s"),
+                        "agg_tps": b0.get("tok_s_aggregate"),
+                        "out_tok": b0.get("total_output_tokens"),
+                        "in_tok": b0.get("total_input_tokens"),
+                        "gen_s": b0.get("sum_generation_time"),
+                        "req_s": b0.get("sum_request_time"),
+                        "bk_wall_s": b0.get("total_time"),
+                        "turns": b0.get("model_turns"),
+                        "loop_kills": b0.get("loop_kills", 0),
+                    }
+            except Exception:
+                pass
+
+    # Parse ncx REQ_HITS & spec/DONE stats from engine log (skip first smoke request)
     hits = [float(x) for x in re.findall(r"REQ_HITS hits=\d+ lookups=\d+ rate=([\d.]+)%", eng_txt)][1:]
-    dones = re.findall(r"^DONE (\d+) (\d+) ([\d.]+) ([\d.]+)", eng_txt, re.M)[1:]
-    tot_tg = sum(int(d[0]) for d in dones)
-    tot_pp = sum(int(d[1]) for d in dones)
-    tot_tg_s = sum(float(d[3]) for d in dones) / 1000.0
-    weighted_tg = round(tot_tg / tot_tg_s, 2) if tot_tg_s > 0 else 0.0
+    specs = re.findall(r"spec: .*?(\d+) tokens in (\d+) ms", eng_txt)[1:]
+    tot_tg = bk_metrics.get("out_tok") or sum(int(x[0]) for x in specs)
+    tot_tg_s = bk_metrics.get("gen_s") or (sum(int(x[1]) for x in specs) / 1000.0)
+    weighted_tg = bk_metrics.get("stream_tps") or (round(tot_tg / tot_tg_s, 2) if tot_tg_s > 0 else 0.0)
     mean_hit = round(sum(hits) / len(hits), 1) if hits else 0.0
 
     s6s = [s["sen6"] for s in samples if s.get("sen6") is not None]
@@ -191,9 +227,11 @@ def run_one_task(i, quant, out_dir, powercap, gpu_clk, pi_timeout, tag_date):
 
     res = {
         "index": i, "task_id": task_id, "quant": quant, "status": status, "rc": pe_rc,
-        "wall_s": wall, "cool_s": cs, "n_reqs": len(dones),
-        "tot_pp_tok": tot_pp, "tot_tg_tok": tot_tg,
-        "engine_tg_tps": weighted_tg, "mean_hit_pct": mean_hit,
+        "wall_s": wall, "cool_s": cs, "n_reqs": bk_metrics.get("turns") or len(specs),
+        "tot_in_tok": bk_metrics.get("in_tok", 0), "tot_tg_tok": tot_tg,
+        "gen_s": bk_metrics.get("gen_s"), "req_s": bk_metrics.get("req_s"),
+        "bk_wall_s": bk_metrics.get("bk_wall_s"), "bk_results_dir": bk_metrics.get("bk_results_dir"),
+        "engine_tg_tps": weighted_tg, "agg_tps": bk_metrics.get("agg_tps"), "mean_hit_pct": mean_hit,
         "sen6": f"{s6s[0]:.1f}->{max(s6s):.1f}->{s6s[-1]:.1f}" if s6s else None,
         "cpu": f"{cpus[0]:.0f}->{max(cpus):.0f}" if cpus else None,
         "dimm_max_c": max(dimms) if dimms else None,
@@ -216,7 +254,7 @@ def run_one_task(i, quant, out_dir, powercap, gpu_clk, pi_timeout, tag_date):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--quant", default="iq3xxs", choices=["iq3xxs", "iq3s"])
+    ap.add_argument("--quant", default="iq3xxs", choices=["iq3xxs", "iq3s", "udq4kxl"])
     ap.add_argument("--tasks", default="0-19", help="Indices/ranges e.g. 0-19 or 0,1,2,7")
     ap.add_argument("--powercap", type=int, default=1, choices=[0, 1])
     ap.add_argument("--gpu-clk", type=int, default=975)

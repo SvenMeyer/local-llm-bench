@@ -19,7 +19,7 @@
 # Optional env overrides:
 #   QUANT=iq3xxs|iq3s  PORT=8099  HOST=127.0.0.1  CTX=131072  KV=q8_0  SPEC=1  THREADS=10 (auto 14 when POWERCAP=1)
 #   POWERCAP=0|1  GPU_CLK=975  CPU_PL1=19  CPU_PL2=28
-#   NCX_SCRATCH_MAX=16  NCX_SPEC_SAMPLED=1  NCX_IQ_FAST_CPU=1  NCX_IQ_W1_R4=1  NCX_IQ_W2_COL=0  NCX_IQ_BUILDERS=1
+#   NCX_SCRATCH_MAX=16  NCX_SPEC_SAMPLED=1  NCX_TMAX=64  NCX_PP_CHUNK=8192  NCX_IQ_FAST_CPU=1  NCX_IQ_W1_R4=1  NCX_IQ_W2_COL=0  NCX_IQ_BUILDERS=1
 #   PRIOR=<path.f32>  DMTP5=<path.strata>  EXE=<ncx binary>  MODEL=<gguf>  MODEL_NAME=<name>  OPEN=0|1  LOG=<log>
 set -uo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -119,6 +119,8 @@ NCX_CPU_INT8="${NCX_CPU_INT8:-1}" \
 NCX_GPU_SAMPLE="${NCX_GPU_SAMPLE:-1}" \
 NCX_SPEC_SAMPLED="${NCX_SPEC_SAMPLED:-1}" \
 NCX_SCRATCH_MAX="${NCX_SCRATCH_MAX:-16}" \
+NCX_TMAX="${NCX_TMAX:-64}" \
+NCX_PP_CHUNK="${NCX_PP_CHUNK:-8192}" \
 NCX_IQ_FAST_CPU="${NCX_IQ_FAST_CPU:-1}" \
 NCX_IQ_W1_R4="${NCX_IQ_W1_R4:-1}" \
 NCX_IQ_W2_COL="${NCX_IQ_W2_COL:-0}" \
@@ -128,6 +130,7 @@ import json, os, sys
 cfg, exe, tok, log, srv, *args = sys.argv[1:]
 env = {k: os.environ[k] for k in (
     "NCX_CPU_INT8", "NCX_GPU_SAMPLE", "NCX_SPEC_SAMPLED", "NCX_SCRATCH_MAX",
+    "NCX_TMAX", "NCX_PP_CHUNK",
     "NCX_IQ_FAST_CPU", "NCX_IQ_W1_R4", "NCX_IQ_W2_COL", "NCX_IQ_BUILDERS",
 ) if k in os.environ}
 prior = os.environ.get("PRIOR", "")

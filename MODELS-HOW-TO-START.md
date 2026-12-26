@@ -1,11 +1,11 @@
 # How to start each model (tuned defaults from our benchmarks)
 
-As of 2026-12-25. Box: RTX 4070 Laptop 8 GB + 125 GB RAM. House rules in every config: **8-bit KV**, flash attention on.
+As of 2026-12-26. Box: RTX 4070 Laptop 8 GB + 125 GB RAM. House rules in every config: **8-bit KV**, flash attention on.
 Stop any running server before starting another (one model fits on the GPU at a time).
 
 | Model | Engine | Start | Stop | Port | Speed (decode) | Use |
 |---|---|---|---|---|---|---|
-| **NemoChonk-Nano-95B** GSQ-RCO `IQ3_XXS` / `IQ3_S` | Strata `ncx` `v0.2.42` + PRs `#10604`/`#11440`/`#11442`/`#11446` + 2-row `M=1` + `W1_R4` + `DMTP-5` | `./serve.sh nemochonk-gsq-iq3xxs` (or `POWERCAP=1 ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh`; `QUANT=iq3s` for `IQ3_S`) | `./serve.sh nemochonk-gsq-iq3xxs stop` | 8099 | **40.8 t/s** burst (`39.3` `IQ3_S`, `-4.9%` ms/cyc vs official `0.1.94`); **35.8 / 32.6 tok/wall_s** real `pi` (`0.0%` brake at `g975`) | **95B coding champion** (`128k q8_0` KV, built-in `v0.2.42` prior, `1,574` / `1,427` VRAM slots, `8/8` agent8, `2/2` real `pi`) |
+| **NemoChonk-Nano-95B** GSQ-RCO `IQ3_XXS` / `IQ3_S` | Strata `ncx` `v0.2.42` + PRs `#10604`/`#11440`/`#11442`/`#11446`/`#11608`/`#11636` + CPU IQ grouping + `NCX_TMAX=64` + `NCX_PP_CHUNK=8192` + `DMTP-5` | `./serve.sh nemochonk-gsq-iq3xxs` (or `POWERCAP=1 ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh`; `QUANT=iq3s` for `IQ3_S`) | `./serve.sh nemochonk-gsq-iq3xxs stop` | 8099 | **43.9–45.5 t/s** burst (`+21%` 5K PP via `#11636`); **29.43 tok/s** weighted stream across full 20-task PatchEval (`0.17%` brake at `POWERCAP=1 g975`) | **95B coding champion** (`128k q8_0` KV, `1,682` VRAM slots, **PatchEval 17/20 = 85%, 0 TO** — ties `UD-Q4_K_XL` at `+71.2%` higher tok/s & `-50%` RAM; `IQ3_S` matched `7/8` with `-10.9%` tokens) |
 | **Qwen4-35B-A3B** GSQ-RCO IQ3_XXS | Strata official `v0.2.42` (`q4_lite 0.1.94` + Control `0.1.94`, includes `#10852`/`#11104`/`#11117`) | `./serve.sh qwen4-35b-a3b` (add `POWERCAP=1` for sustained coding) | `./serve.sh qwen4-35b-a3b stop` | 8099 | **88.5 t/s** ABBA mean (**103.7 t/s** peak agent, `1,554–1,698` 5.3K PP, **80.8 t/s at 148k**) | **Daily pick** (256k int8 KV, `3,522` GPU slots, `0 s` brake; `QUANT=ud-q4kxl` for Unsloth) |
 | **MedGemma-2 26B-A4B** UD-Q4_K_XL | llama.cpp `b13604` (CUDA 13.5) | `./serve.sh medgemma2-26b-a4b` | `./serve.sh medgemma2-26b-a4b stop` | 8097 | ~33 t/s | Medical Q&A |
 | **MedGemma-2 E4B** UD-Q6_K_XL | llama.cpp `b13604` (CUDA 13.5) | `./serve.sh medgemma2-e4b` | `./serve.sh medgemma2-e4b stop` | 8096 | 65-74 t/s text, 110-126 t/s page copy | PDF page -> Markdown (vision) |
