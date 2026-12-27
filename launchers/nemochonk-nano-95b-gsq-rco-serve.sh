@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
-# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ3_XXS / IQ3_S) on optimized ncx (v0.2.44 + PRs #10604/#11442/#11446/#11608/#11636 + CPU IQ grouping + 2-row M=1).
+# NemoChonk-Nano-95B-A7B-Preview (ISTA-DASLab GSQ-RCO IQ2_S / IQ3_XXS / IQ3_S) on optimized ncx (v0.2.44 + PRs #10604/#11442/#11446/#11608/#11636 + CPU IQ grouping + 2-row M=1).
 # Upstream v0.2.44 ships our #11440 deadlock fix, P09 auto conversation cache, P13 pinned host buffers, P15 serve super-batches, P17 6-way fused GDP, P20 parallel verify, P22 O(1) LRU.
-# Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-26 v0.2.44 verified):
-#   - QUANT=iq3xxs (default, peak speed & lowest RAM): 37.01 GB GGUF, 1,660 VRAM expert slots (3.48 GiB), 30.49 GiB pinned RAM,
+# Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB dedicated inference + i7-13700H 6P+8E + 125 GB RAM, 2026-12-26..27 v0.2.44 verified):
+#   - QUANT=iq2s (fastest decode & lowest RAM, 2.75 bpw): 34.05 GB GGUF, 1,838 VRAM expert slots (3.48 GiB), 27.86 GiB pinned RAM,
+#     44.95 t/s POWERCAP=1 (g975/PL1=19/t14, +8.0% vs IQ3_XXS 41.62 t/s, +13.1% vs IQ3_S 39.75 t/s, 0s brake), 48.67 t/s stock @ 34 W (52.4 peak), 408 / 572 t/s 1K/5K PP @ POWERCAP=1.
+#   - QUANT=iq3xxs (default, 99.8% recovery): 37.01 GB GGUF, 1,658 VRAM expert slots (3.48 GiB), 30.49 GiB pinned RAM,
 #     44.78 t/s steady 34 W ABBA (+11.0% vs v0.2.44 official 40.35 t/s @ 34 W, +4.1% vs v0.2.42 best 43.02 t/s, peak 50.5 t/s),
 #     +33.7% 5K PP via #11636 (~741 vs 555 t/s), PatchEval 20/20: 17/20 (85%, 0 TO, 29.43 t/s weighted stream, 0.17% brake @ POWERCAP=1).
-#   - QUANT=iq3s (highest coding quality / -10.9% fewer tokens, 99.9% recovery): 39.97 GB GGUF, PatchEval matched t00..t07: 7/8 PASS (100% same pass/fail as IQ3_XXS).
+#   - QUANT=iq3s (highest coding quality / -10.9% fewer tokens, 99.9% recovery): 39.97 GB GGUF, 1,499 VRAM expert slots, PatchEval matched t00..t07: 7/8 PASS (100% same pass/fail as IQ3_XXS).
 #
 # Starts the OpenAI-compatible HTTP+SSE server (+ WebUI & /api-monitor) on :8099 and leaves it running.
 # Usage:
 #   ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh              # stock power, IQ3_XXS (default)
 #   POWERCAP=1 ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh   # zero-brake sustained coding (g975/PL1=19/t14)
+#   QUANT=iq2s POWERCAP=1 ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh
 #   QUANT=iq3s POWERCAP=1 ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh
 #   ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh stop
 #
 # Optional env overrides:
-#   QUANT=iq3xxs|iq3s  PORT=8099  HOST=127.0.0.1  CTX=131072  KV=q8_0  SPEC=1  THREADS=10 (auto 14 when POWERCAP=1)
+#   QUANT=iq2s|iq3xxs|iq3s  PORT=8099  HOST=127.0.0.1  CTX=131072  KV=q8_0  SPEC=1  THREADS=10 (auto 14 when POWERCAP=1)
 #   POWERCAP=0|1  GPU_CLK=975  CPU_PL1=19  CPU_PL2=28
 #   NCX_SCRATCH_MAX=16  NCX_SPEC_SAMPLED=1  NCX_TMAX=64  NCX_PP_CHUNK=8192  NCX_IQ_FAST_CPU=1  NCX_IQ_W1_R4=1  NCX_IQ_W2_COL=0  NCX_IQ_BUILDERS=1
 #   PRIOR=<path.f32>  DMTP5=<path.strata>  EXE=<ncx binary>  MODEL=<gguf>  MODEL_NAME=<name>  OPEN=0|1  LOG=<log>
@@ -37,6 +40,10 @@ DMTP5=${DMTP5:-$HOME/DEV/AI/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5
 PRIOR=${PRIOR:-}
 
 case "${QUANT,,}" in
+  iq2s|iq2_s)
+    DEFAULT_MODEL="$HOME/DEV/AI/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf"
+    DEFAULT_NAME="nemochonk-nano-95b-gsq-iq2s"
+    ;;
   iq3xxs|iq3_xxs)
     DEFAULT_MODEL="$HOME/DEV/AI/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf"
     DEFAULT_NAME="nemochonk-nano-95b-gsq-iq3xxs"
@@ -46,7 +53,7 @@ case "${QUANT,,}" in
     DEFAULT_NAME="nemochonk-nano-95b-gsq-iq3s"
     ;;
   *)
-    echo "ERROR: unsupported QUANT='$QUANT' (use iq3xxs or iq3s)" >&2
+    echo "ERROR: unsupported QUANT='$QUANT' (use iq2s, iq3xxs, or iq3s)" >&2
     exit 1
     ;;
 esac

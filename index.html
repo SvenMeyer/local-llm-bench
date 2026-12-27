@@ -26,8 +26,18 @@ h2{margin:0 0 4px;font-size:17px}
   <h1>local-llm-bench</h1>
   <p class="sub">Big open-weight MoE models on an 8 GB RTX 4070 Laptop GPU + 125 GB RAM (Dell XPS 15 9530) — PatchEval, agent tool-calling, long-context stress tests, and engine tuning.</p>
   <div class="grid">
-    <a class="card featured" href="reports/2026-12-21_patcheval-pi-codemode-report.html">
-      <span class="tag">Latest · 2026-12-21</span>
+    <a class="card featured" href="reports/2026-12-27_nemochonk-iq-vs-speed-report.html">
+      <span class="tag">Latest · 2026-12-27</span>
+      <h2>NemoChonk-Nano-95B: Intelligence Index vs Local Speed (IQ2_S / IQ3_XXS / IQ3_S / UD-Q4_K_XL)</h2>
+      <p class="desc">Pareto comparison of OpenEvals Intelligence Index (with 95% CI) &amp; ISTA-DASLab recovery against cooled Strata v0.2.44 decode/prefill speeds on 8 GB RTX 4070: IQ2_S hits 44.95 t/s POWERCAP=1 (+8.0% vs IQ3_XXS, +13.1% vs IQ3_S, 1,838 VRAM slots, 48.67 t/s stock), plus IQ2_XS (74.8) vs IQ2_S (70.4) n=1 CI audit.</p>
+    </a>
+    <a class="card" href="docs/2026-12-26_benchmark_nemochonk-patcheval20-3quants.html">
+      <span class="tag g">2026-12-26</span>
+      <h2>NemoChonk-Nano-95B PatchEval 20/20 (GSQ-RCO IQ3_XXS vs IQ3_S vs UD-Q4_K_XL) &amp; Strata v0.2.44</h2>
+      <p class="desc">17/20 PASS (0 timeouts) on GSQ-RCO IQ3_XXS at 29.43 tok/s weighted stream (+71.2% vs UD-Q4_K_XL, -99.5% thermal braking), matched 7/8 IQ3_S (-10.9% tokens), and Strata v0.2.44 + PR #11636 (+33.7% 5K prefill).</p>
+    </a>
+    <a class="card" href="reports/2026-12-21_patcheval-pi-codemode-report.html">
+      <span class="tag g">2026-12-21</span>
       <h2>NemoChonk-Nano-95B + Pi v1.10.0 <code>codemode:only</code>: Full 20/20 PatchEval (17/20 PASS)</h2>
       <p class="desc">First full 20-task cooled PatchEval run on NemoChonk-Nano-95B (UD-Q4_K_XL + DMTP5.strata, 8 GB RTX 4070 Laptop) in Pi v1.10.0 codemode:only + JS filtering guidance: 17/20 PASS (tying hosted DeepSeek V4.1 Flash &amp; Qwen4-35B), 485/510 (95.1%) clean QuickJS scripts, -26.7% uncached input (-49.2% peak ctx &amp; 1.81&times; faster on pypdf-3982), and -75.5% peak ctx on real-repo status queries.</p>
     </a>

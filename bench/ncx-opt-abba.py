@@ -18,6 +18,7 @@ DEFAULT_EXE = os.path.expanduser("~/DEV/AI/engines/Strata-v0244-ncx-best/build-n
 MODELS = {
     "iq3xxs": os.path.expanduser("~/DEV/AI/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf"),
     "iq3s": os.path.expanduser("~/DEV/AI/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_S.gguf"),
+    "iq2s": os.path.expanduser("~/DEV/AI/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf"),
 }
 DMTP5 = os.path.expanduser("~/DEV/AI/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata")
 POWERCAP_BIN = "/usr/local/sbin/xps15-powercap"
@@ -283,8 +284,9 @@ def run_arm_pass(arm_name, cfg, pass_idx, quant, out_dir, mode, include_pp, powe
     exe = cfg.get("exe", DEFAULT_EXE)
     threads = cfg.get("threads", 14 if powercap else 10)
     spec = cfg.get("spec", 1)
-    model_path = MODELS[quant]
-    model_name = f"nemochonk-gsq-{quant}"
+    arm_quant = cfg.get("quant", quant)
+    model_path = MODELS[arm_quant]
+    model_name = f"nemochonk-gsq-{arm_quant}"
 
     print(f"\n--- [{arm_name} p{pass_idx}] env={cfg.get('env', {})} thr={threads} spec={spec} pcap={powercap} ---", flush=True)
     tel = Telemetry()
@@ -358,7 +360,7 @@ def run_arm_pass(arm_name, cfg, pass_idx, quant, out_dir, mode, include_pp, powe
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True, help="JSON file with dict of {arm_name: {exe?, env?, threads?, spec?}}")
-    ap.add_argument("--quant", default="iq3xxs", choices=["iq3xxs", "iq3s"])
+    ap.add_argument("--quant", default="iq3xxs", choices=["iq3xxs", "iq3s", "iq2s"])
     ap.add_argument("--mode", default="greedy", choices=["greedy", "sampled", "both"])
     ap.add_argument("--passes", type=int, default=2)
     ap.add_argument("--prefill", action="store_true")

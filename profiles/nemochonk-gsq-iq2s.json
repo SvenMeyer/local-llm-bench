@@ -1,0 +1,12 @@
+{
+  "name": "nemochonk-gsq-iq2s",
+  "engine": "strata",
+  "launcher": "launchers/nemochonk-nano-95b-gsq-rco-serve.sh",
+  "launcher_env": {
+    "QUANT": "iq2s"
+  },
+  "port": 8099,
+  "served_model_name": "nemochonk-nano-95b-gsq-iq2s",
+  "measured": "2026-12-27: ISTA-DASLab GSQ-RCO IQ2_S (34.05 GB, 2.75 bpw, TB 2.1 87.64, DeepSWE 68.14) on optimized Strata ncx v0.2.44 (Strata-v0244-ncx-best: PRs #10604/#11442/#11446/#11608/#11636 + CPU IQ grouping + 2-row M=1) + DMTP5.strata + built-in Strata 28x512 prior + 128K q8_0 elastic KV (1,838 hot VRAM slots, 27.86 GiB pinned RAM, 2.68 GiB trunk, 294 MiB free VRAM): 44.95 t/s POWERCAP=1 (g975/PL1=19/t14, +8.0% vs IQ3_XXS 41.62 t/s, +13.1% vs IQ3_S 39.75 t/s, 37.16 ms/cyc, 0s brake), 48.67 t/s stock @ 34 W (52.40 peak, 46.70 sustained_512), 408.2 / 571.8 t/s 1K/5K PP @ POWERCAP=1 (385.7 / 650.2 stock). Use POWERCAP=1 for zero-brake sustained coding.",
+  "studio": "Strata runs outside Studio's llama.cpp path: add http://127.0.0.1:8099/v1 under Settings > Connections"
+}
