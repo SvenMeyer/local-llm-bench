@@ -21,22 +21,22 @@ mkdir -p "$ROOT/runs"
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 OPEN=${OPEN:-0}
-EXE=${EXE:-/home/sum/.local/share/strata/components/engine/0.1.94-linux-x86_64-cuda-cuda13/strata}
-LIB_DIR=/home/sum/.local/share/strata/components/engine/0.1.94-linux-x86_64-cuda-cuda13
+EXE=${EXE:-$HOME/.local/share/strata/components/engine/0.1.94-linux-x86_64-cuda-cuda13/strata}
+LIB_DIR=$HOME/.local/share/strata/components/engine/0.1.94-linux-x86_64-cuda-cuda13
 if [[ ! -x "$EXE" ]]; then
   EXE=$ENGINES/Strata/build-fn-native/strata
   LIB_DIR=""
 fi
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.96}
+SRV=${SRV:-$HOME/.local/share/strata/components/control/0.1.99}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 
-HF=/home/sum/.cache/huggingface
+HF=$HOME/.cache/huggingface
 PACK=${PACK:-$HF/packs/iq3_xxs}
 MODEL_DIR=${MODEL_DIR:-$HF/models/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-GGUF}
 S1=${S1:-$MODEL_DIR/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf}
 S2=${S2:-$MODEL_DIR/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf}
 PROF_DEFAULT="$PACK/expert-profile-learned-snap.bin"
-[[ -f "$PROF_DEFAULT" ]] || PROF_DEFAULT=/home/sum/.local/share/strata/components/control/0.1.67/data/expert-profile.bin
+[[ -f "$PROF_DEFAULT" ]] || PROF_DEFAULT=$HOME/.local/share/strata/components/control/0.1.67/data/expert-profile.bin
 PROF=${PROF:-$PROF_DEFAULT}
 PROF_SAVE=${PROF_SAVE:-$PACK/expert-profile-learned.bin}
 DF2=${DF2:-$HF/dflash2}

@@ -18,7 +18,7 @@
 #   ./launchers/nemochonk-nano-95b-gsq-rco-serve.sh stop
 #
 # Optional env overrides:
-#   QUANT=iq3s|iq3xxs|iq2s  PORT=8099  HOST=127.0.0.1  CTX=131072  KV=q8_0  SPEC=1  THREADS=10 (auto 14 when POWERCAP=1)
+#   QUANT=iq3s|iq3xxs|iq2s  PORT=8099  HOST=127.0.0.1  CTX=131072  KV=q8_0  KV_RES=16384 (-1=auto, 0=elastic)  SPEC=1  THREADS=10 (auto 14 when POWERCAP=1)
 #   POWERCAP=0|1  GPU_CLK=975  CPU_PL1=19  CPU_PL2=28
 #   NCX_SCRATCH_MAX=16  NCX_SPEC_SAMPLED=1  NCX_TMAX=64  NCX_PP_CHUNK=8192  NCX_IQ_FAST_CPU=1  NCX_IQ_W1_R4=1  NCX_IQ_W2_COL=0  NCX_IQ_BUILDERS=1
 #   PRIOR=<path.f32>  DMTP5=<path.strata>  EXE=<ncx binary>  MODEL=<gguf>  MODEL_NAME=<name>  OPEN=0|1  LOG=<log>
@@ -32,10 +32,13 @@ QUANT=${QUANT:-iq3s}
 PORT=${PORT:-8099}
 HOST=${HOST:-127.0.0.1}
 OPEN=${OPEN:-0}
-SRV=${SRV:-/home/sum/.local/share/strata/components/control/0.1.96}
+SRV=${SRV:-$HOME/.local/share/strata/components/control/0.1.99}
 TPY=${TPY:-$SRV/python/bin/python3.12}
 TOK_DIR=${TOK_DIR:-$HOME/DEV/AI/models/nemochonk-strata/strata-tokenizer}
-EXE=${EXE:-$ENGINES/Strata-v0244-ncx-best/build-ncx/ncx}
+# Default: Strata-v0247-ncx-best (v0.2.47 with merged #10604/#11446 + #12312 VRAM indexer keys +
+# remaining open PRs #11608/#11442/#11636 + IQ grouping; NCX_TMAX=128, --kv-resident 16384 zero-eviction,
+# 693.2 t/s PP5k via #11636, 0s brake). Set KV_RES=-1 for v0.2.47 auto elastic KV (+47 slots <16K ctx).
+EXE=${EXE:-$ENGINES/Strata-v0247-ncx-best/build-ncx/ncx}
 DMTP5=${DMTP5:-$HOME/DEV/AI/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata}
 PRIOR=${PRIOR:-}
 
@@ -62,6 +65,7 @@ MODEL=${MODEL:-$DEFAULT_MODEL}
 MODEL_NAME=${MODEL_NAME:-$DEFAULT_NAME}
 CTX=${CTX:-131072}
 KV=${KV:-q8_0}
+KV_RES=${KV_RES:-16384}
 SPEC=${SPEC:-1}
 
 POWERCAP=${POWERCAP:-0}
@@ -93,7 +97,7 @@ stop() {
 [[ "${1:-}" == stop ]] && { stop; echo stopped; exit 0; }
 [[ -x "$EXE" ]] || { echo "ERROR: ncx binary not found at $EXE" >&2; exit 1; }
 [[ -f "$MODEL" ]] || { echo "ERROR: GGUF model not found at $MODEL" >&2; exit 1; }
-[[ -x "$TPY" && -f "$SRV/serve/server.py" ]] || { echo "ERROR: Strata Control 0.1.96 not found at $SRV" >&2; exit 1; }
+[[ -x "$TPY" && -f "$SRV/serve/server.py" ]] || { echo "ERROR: Strata Control 0.1.99 not found at $SRV" >&2; exit 1; }
 
 stop
 
@@ -117,6 +121,9 @@ engine_args=(
   --spec "$SPEC"
   --cpu-experts "$THREADS"
 )
+if [[ "$KV_RES" != "-1" ]]; then
+  engine_args+=(--kv-resident "$KV_RES")
+fi
 
 CFG="/tmp/strata-ncx-gsq-${PORT}.json"
 MODEL_NAME="$MODEL_NAME" PORT="$PORT" SPEC="$SPEC" DMTP5="$DMTP5" PRIOR="$PRIOR" \
@@ -124,7 +131,7 @@ NCX_CPU_INT8="${NCX_CPU_INT8:-1}" \
 NCX_GPU_SAMPLE="${NCX_GPU_SAMPLE:-1}" \
 NCX_SPEC_SAMPLED="${NCX_SPEC_SAMPLED:-1}" \
 NCX_SCRATCH_MAX="${NCX_SCRATCH_MAX:-16}" \
-NCX_TMAX="${NCX_TMAX:-64}" \
+NCX_TMAX="${NCX_TMAX:-128}" \
 NCX_PP_CHUNK="${NCX_PP_CHUNK:-8192}" \
 NCX_IQ_FAST_CPU="${NCX_IQ_FAST_CPU:-1}" \
 NCX_IQ_W1_R4="${NCX_IQ_W1_R4:-1}" \
