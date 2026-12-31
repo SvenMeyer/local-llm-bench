@@ -31,13 +31,13 @@ Dedicated configuration, launchers, telemetry scripts, and benchmark reports for
 ## Engine & CUDA Notes (Pascal `sm_61`)
 
 - **Do not install Arch/Manjaro's `cuda 13.5` package** on `xps15-9560`: CUDA 13 dropped `sm_61` compilation, and driver `580.196.11` caps at CUDA 13.0 runtime.
-- **Strata (Qwen4-35B-A3B):** Official prebuilt **CUDA 12.9 `q4_lite` Linux release** (`strata-q4-lite-0.1.99-linux-x86_64-cuda-cuda12.tar.gz` from `v0.2.47`, built for `sm_60;sm_61;sm_70;sm_75;sm_80;sm_86;sm_90;sm_120;sm_89` with bundled `libcudart.so.12` / `libcublas.so.12`), installed at `~/DEV/AI/engines/strata-q4-lite-0.1.99-cuda12/` alongside Strata Control `0.1.99` at `~/.local/share/strata/control/0.1.99/` (previous `0.1.94` & `0.1.84` kept alongside for rollback). Matches `SvenMeyer/Strata:rtx40xx-8gb` on `q4_lite` (fork commits above `v0.2.47` are `ncx`-only).
+- **Strata (Qwen4-35B-A3B):** Official prebuilt **CUDA 12.9 `q4_lite` Linux release** (`strata-q4-lite-0.1.100-linux-x86_64-cuda-cuda12.tar.gz` from `v0.2.48`, built for `sm_60;sm_61;sm_70;sm_75;sm_80;sm_86;sm_120;sm_89` with bundled `libcudart.so.12` / `libcublas.so.12`, `~200 MB` smaller than `0.1.99` after dropping `sm_90`), installed at `~/DEV/AI/engines/strata-q4-lite-0.1.100-cuda12/` alongside Strata Control `0.1.100` at `~/.local/share/strata/control/0.1.100/` (previous `0.1.99`, `0.1.94` & `0.1.84` kept alongside for rollback).
 - **`llama.cpp` (LFM3-1.7B):** Official prebuilt **`b13565` CUDA 12.8 Linux release** at `~/DEV/AI/engines/llama-b13565-cuda12.8/` (reusing Strata's bundled CUDA 12.9 runtime `.so` libs via `LD_LIBRARY_PATH`; Vulkan fallback also installed at `~/DEV/AI/engines/llama-b13565-vulkan/`).
 
 ## Quick Usage (on `xps15-9560`)
 
 ```bash
-# Qwen4-35B-A3B (Strata 0.1.99, port 8099): Unsloth v3.5 UD-IQ3_S (default) + DFlash2 + 64k int8 KV + LAZY + PLE_IO=direct + 1Hz telemetry
+# Qwen4-35B-A3B (Strata 0.1.100, port 8099): Unsloth v3.5 UD-IQ3_S (default) + DFlash2 + 64k int8 KV + LAZY + PLE_IO=direct + 1Hz telemetry
 ~/DEV/AI/serve-qwen4.sh start
 ~/DEV/AI/serve-qwen4.sh status
 ~/DEV/AI/serve-qwen4.sh stop
@@ -69,7 +69,7 @@ EFFORT=off CTX=32768 ~/DEV/AI/serve-qwen4.sh start
 | *`GSQ-RCO-IQ3_XXS` (stock `0.1.99`)* | *DFlash2* | *`EAGER` / `1.00`* | *`19.8` / `16.9` / `12.8` tok/s* | *`156.6` tok/s* | *`408` slots (`292 MiB`)* | *`14.7 GiB`* |
 | *`UD-Q4_K_XL` (Dec 21, `0.1.84`)* | *None* | *`EAGER` / auto* | *`15.4` tok/s* | *—* | *`266` slots (`234 MiB`)* | *`7.5 GiB`* |
 
-See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline, [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`, EC-clamped) benchmark, and [`reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md`](reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md) for the full unthrottled AC `P0` `v0.2.47` (`0.1.99`) tuning & `LAZY` + `v3.5 UD-IQ3_S` head-to-head benchmark (`0` EC errors).
+See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline, [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`, EC-clamped) benchmark, [`reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md`](reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md) for the unthrottled AC `P0` `v0.2.47` (`0.1.99`) tuning & `LAZY` + `v3.5 UD-IQ3_S` head-to-head benchmark, and [`reports/2027-01-01_strata-v0248-qwen4-35b-bench.md`](reports/2027-01-01_strata-v0248-qwen4-35b-bench.md) for the AC-only `v0.2.48` (`0.1.100` vs `0.1.99`, `16K` & `64K`) check (`IQ4_XS` `#12408` parity fix, flat Pascal speed, `0` EC errors).
 
 ## Summary of Measured Results (`LFM3-1.7B` `QAD-Q4_0`, `llama.cpp` `b13565`, `Q8_0` KV, FA on)
 

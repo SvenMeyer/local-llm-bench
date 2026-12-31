@@ -10,9 +10,9 @@
 #   HOST=127.0.0.1  VRAM_RESERVE=48  PCIE_FRAC=""|0.62  POOL_WORKERS=3  SPEC=6  EXTRA="..."
 set -euo pipefail
 
-ENGDIR="${ENGDIR:-$HOME/DEV/AI/engines/strata-q4-lite-0.1.99-cuda12}"
+ENGDIR="${ENGDIR:-$HOME/DEV/AI/engines/strata-q4-lite-0.1.100-cuda12}"
 EXE="${EXE:-$ENGDIR/strata}"
-SRV="${SRV:-$HOME/.local/share/strata/control/0.1.99}"
+SRV="${SRV:-$HOME/.local/share/strata/control/0.1.100}"
 TPY="${TPY:-$SRV/python/bin/python3.12}"
 S2="${S2:-$HOME/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf}"
 DF2="${DF2:-$HOME/.cache/huggingface/dflash2}"

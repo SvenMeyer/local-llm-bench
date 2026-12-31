@@ -325,12 +325,12 @@ def parse_telemetry(path: Path):
     }
 
 
-def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extra_env=None, extra_args=None, vram_reserve=160, pack_dir=None, model_name="qwen4-35b-a3b-gsq-iq3xxs-strata"):
+def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extra_env=None, extra_args=None, vram_reserve=160, pack_dir=None, model_name="qwen4-35b-a3b-gsq-iq3xxs-strata", max_ctx=16384):
     kill_existing()
     cpu_c, gpu_c, sen2_c, cool_s = wait_cooldown()
     ac, cap, bstat = read_ac_bat()
     op = Path(pack_dir) if pack_dir else OP
-    print(f"\n=== ARM {name} (engine={eng_ver}, pack={op.name}, vram_reserve={vram_reserve}, extra_args={extra_args}, extra_env={extra_env}) ===", flush=True)
+    print(f"\n=== ARM {name} (engine={eng_ver}, pack={op.name}, ctx={max_ctx}, vram_reserve={vram_reserve}, extra_args={extra_args}, extra_env={extra_env}) ===", flush=True)
     print(f"Start: cpu={cpu_c:.1f}C gpu={gpu_c:.0f}C sen2={sen2_c:.1f}C (cooled {cool_s}s) ac={ac} bat={cap}% ({bstat})", flush=True)
 
     engdir = HOME / f"DEV/AI/engines/strata-q4-lite-{eng_ver}-cuda12"
@@ -350,7 +350,7 @@ def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extr
         "--ple-io", "direct",
         "--expert-cache", "auto",
         "--prefill", "512",
-        "--max-context", "16384",
+        "--max-context", str(max_ctx),
         "--kv", "int8",
         "--expert-profile", str(op / "pack/expert-profile-learned-snap.bin"),
         "--vram-reserve-mib", str(vram_reserve),
@@ -475,12 +475,29 @@ def main():
     ap.add_argument("--arms", nargs="+", default=["0.1.94", "0.1.99"])
     ap.add_argument("--tune-0199", action="store_true", help="Run 4-arm lossless tuning sweep on 0.1.99")
     ap.add_argument("--v35-lazy", action="store_true", help="Benchmark LAZY CUDA loading on IQ3_XXS and v3.5 UD-IQ3_S")
+    ap.add_argument("--v0248", action="store_true", help="Benchmark 0.1.99 vs 0.1.100 on v3.5 UD-IQ3_S (16K + 64K)")
     args = ap.parse_args()
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     summary = []
-    if args.v35_lazy:
+    if args.v0248:
+        op_v35 = HOME / ".cache/huggingface/packs/qwen4-35b-ud-iq3s-v35-official"
+        lazy_env = {"CUDA_MODULE_LOADING": "LAZY"}
+        plan = [
+            ("v35-0.1.99-16k", "0.1.99", 16384),
+            ("v35-0.1.100-16k", "0.1.100", 16384),
+            ("v35-0.1.99-64k", "0.1.99", 65536),
+            ("v35-0.1.100-64k", "0.1.100", 65536),
+        ]
+        for name, ver, ctx in plan:
+            summary.append(run_arm(
+                outdir, name, ver, ver, args.port,
+                extra_env=lazy_env, extra_args=[], vram_reserve=48,
+                pack_dir=op_v35, model_name="qwen4-35b-a3b-ud-iq3s-v35-strata",
+                max_ctx=ctx,
+            ))
+    elif args.v35_lazy:
         op_v35 = HOME / ".cache/huggingface/packs/qwen4-35b-ud-iq3s-v35-official"
         lazy_env = {"CUDA_MODULE_LOADING": "LAZY"}
         plan = [
