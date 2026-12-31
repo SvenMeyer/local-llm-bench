@@ -631,6 +631,10 @@ document.querySelectorAll("#spd-btns .btn").forEach(b => b.addEventListener("cli
 
 renderTable();
 render();
+if (location.hash) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView();
+}
 </script>
 </body>
 </html>
