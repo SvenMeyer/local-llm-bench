@@ -59,4 +59,23 @@ Raw artifacts: `xps15-9560/runs/v0247-tune-sweep/summary.json`. All 4 arms verif
 2. **Explicit `--pcie-frac 0.62` is the biggest single win (`+16.2%` to `+23.4%` decode, `-15.1%` total wall time, `-3.0 s` faster boot):**
    - Auto-calibration saw `8.1 GB/s` CPU AVX2 vs `13.1 GB/s` PCIe (`ratio 1.62 ≥ 1.50`) and shut off the CPU miss pool (`pcie_frac = 1.00`).
    - Forcing `--pcie-frac 0.62` runs PCIe DMA (`13.1 GB/s`) and the 4-core AVX2 CPU pool (`8.1 GB/s`) **in parallel** (`~21.2 GB/s` combined miss bandwidth), pushing short-code decode to **`23.0 tok/s`**, medium-code review to **`20.0 tok/s`** (`158.2 tok/s` prefill), and sampled `T=0.7` decode from **`12.8 → 15.8 tok/s` (+23.4%)**!
-3. **Deployed default (`serve-qwen4.sh`):** `VRAM_RESERVE=48` + `PCIE_FRAC=0.62` (`509` hot slots, `180 MiB` free VRAM, `16k int8` KV with auto `8192` KV-spill, `10.0 s` cold boot).
+3. **Deployed default (`serve-qwen4.sh`):** Updated to `CUDA_MODULE_LOADING=LAZY` + `VRAM_RESERVE=48`, promoting **`Unsloth Dynamic v3.5 UD-IQ3_S`** (`QUANT=ud-iq3s-v35`, auto `pcie_frac=0.55`) as default for background Hermes agent workloads, with `QUANT=gsq-iq3xxs` (`665` slots, `pcie_frac=0.62`) one env override away.
+
+---
+
+## 4. `CUDA_MODULE_LOADING=LAZY` + `Unsloth Dynamic v3.5 UD-IQ3_S` Head-to-Head (`0.1.99`)
+
+Raw artifacts: `xps15-9560/runs/v0247-v35-lazy/summary.json`. All 3 arms ran with `CUDA_MODULE_LOADING=LAZY`, `--vram-reserve-mib 48`, `16k int8` KV (auto `8,192` resident), DFlash-2 `--spec 6`, `PLE_IO=direct`, exact `17*23 → 391` parity, `0` EC errors:
+
+| Arm (`0.1.99`, `LAZY`, `r=48`) | Slots (Free VRAM) | RAM Free (Arena) | `pcie_frac` (CPU GB/s) | Boot | `p1_short_code` (79→160t) | `p2_med_code` (595→256t) | `p3_sampled` (101→256t, `T=0.7`) | Total Wall (`p1+p2+p3`) | Peak GPU / CPU / `SEN2` |
+|---|---|---|---:|---:|---|---|---|---:|---|
+| *Ref: `GSQ-IQ3_XXS` `EAGER r=160` (stock)* | *`408` (`292 MiB`)* | *`14.7 GiB` (`11.3`)* | *`1.00` (`8.1`)* | *`13.0 s`* | *`73.2` PP · `19.8` TG (`9.18 s`)* | *`156.6` PP · `16.9` TG (`18.97 s`)* | *`93.0` PP · `12.8` TG (`21.13 s`)* | *`49.28 s`* | *`78 / 99 / 69 °C`* |
+| **`iq3xxs-lazy-r48-pf62`** | **`665` (+257)** (`176 MiB`) | `15.5 GiB` (`11.28`) | `0.62` (forced) | `13.0 s` | `72.8` PP · `23.4` TG (`7.92 s`) | `151.8` PP · **`21.0` TG (`16.11 s`)** | `96.0` PP · **`17.2` TG (`15.98 s`)** | **`40.02 s` (-18.8%)** | `79 / 99 / 66 °C` |
+| **`v35-iq3s-lazy-r48-auto` (Hermes default)** | **`473`** (`174 MiB`) | **`13.0 GiB`** (`14.45`) | **`0.55` (auto, `12.0 GB/s`!)** | **`12.0 s`** | **`78.7` PP · `23.9` TG (`7.72 s`)** | **`159.1` PP** · `19.5` TG (`16.87 s`) | **`95.5` PP · `16.1` TG (`16.95 s`)** | **`41.53 s` (-15.7%)** | `80 / 99 / 70 °C` |
+| `v35-iq3s-lazy-r48-pf62` | `473` (`174 MiB`) | `12.9 GiB` (`14.45`) | `0.62` (forced) | `12.0 s` | `78.4` PP · `23.0` TG (`7.99 s`) | `159.4` PP · `19.8` TG (`16.71 s`) | `94.9` PP · `15.0` TG (`18.12 s`) | `42.81 s` (`-13.1%`) | `81 / 99 / 71 °C` |
+
+### Key Findings
+1. **`CUDA_MODULE_LOADING=LAZY` is a huge free win on 4 GB Pascal:** Reclaimed **`~174 MiB` VRAM** from the 1.5 GB multi-arch CUDA binary — pushing `GSQ-RCO IQ3_XXS` from **`509 → 665` hot slots (`+156` more slots, `+63%` over stock `408`)** and cutting total wall time to **`40.02 s` (`-18.8%` / `+23.1%` throughput vs stock `0.1.99`, `p3` `+34.4%`: `12.8 → 17.2 tok/s`)**.
+2. **`Unsloth Dynamic v3.5 UD-IQ3_S` (`auto`) is the ideal Hermes background-agent default on `xps15-9560`:**
+   - **Faster CPU AVX2 dequant (`12.0 GB/s` vs `8.1 GB/s` on `IQ3_XXS`):** Because `12.0 GB/s` CPU matches the `13.1 GB/s` PCIe bus almost 1:1, Strata's auto-calibration **automatically selects hybrid `pcie_frac = 0.55`** (`~25.1 GB/s` combined miss bandwidth!) and beats forced `0.62` (`41.53 s` vs `42.81 s`).
+   - **Matches tuned `IQ3_XXS` speed (`41.53 s` vs `40.02 s`, within `3.8%` — and actually beats it on `p1_short_code` `23.9` vs `23.4 t/s` and `p2` prefill `159.1 t/s`!)** while jumping **`+2.9 pp` in Unsloth 5-bench recovery (`96.1%` vs `93.2%`, `2×` lower KLD)** and keeping **`13.0 GiB` RAM free** + **`174 MiB` VRAM free** with DFlash-2 active.

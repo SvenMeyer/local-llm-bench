@@ -37,7 +37,7 @@ Dedicated configuration, launchers, telemetry scripts, and benchmark reports for
 ## Quick Usage (on `xps15-9560`)
 
 ```bash
-# Qwen4-35B-A3B (Strata, port 8099): GSQ-RCO-IQ3_XXS + DFlash2 + 16k int8 KV + PLE_IO=direct + 1Hz telemetry
+# Qwen4-35B-A3B (Strata 0.1.99, port 8099): Unsloth v3.5 UD-IQ3_S (default) + DFlash2 + 16k int8 KV + LAZY + PLE_IO=direct + 1Hz telemetry
 ~/DEV/AI/serve-qwen4.sh start
 ~/DEV/AI/serve-qwen4.sh status
 ~/DEV/AI/serve-qwen4.sh stop
@@ -50,23 +50,22 @@ CTX=131072 ~/DEV/AI/serve-lfm3.sh start        # text-only fits up to CTX=262144
 ~/DEV/AI/serve-lfm3.sh stop
 
 # Qwen4 alternatives / overrides
-QUANT=ud-q4kxl ~/DEV/AI/serve-qwen4.sh start
+QUANT=gsq-iq3xxs ~/DEV/AI/serve-qwen4.sh start # Fastest (665 slots, pcie_frac=0.62, 17.2–23.4 tok/s)
+QUANT=ud-q4kxl ~/DEV/AI/serve-qwen4.sh start   # Legacy Dec 8 UD-Q4_K_XL
 PLE_IO=ram ~/DEV/AI/serve-qwen4.sh start
 EFFORT=off CTX=32768 ~/DEV/AI/serve-qwen4.sh start
 ```
 
-## Summary of Measured Results (`Qwen4-35B-A3B`, 16k `int8` KV, 160-tok coding prompt)
+## Summary of Measured Results (`Qwen4-35B-A3B`, 16k `int8` KV, AC `P0`, Strata `v0.2.47` / `0.1.99`)
 
-| Quant / Config | Drafter | PLE I/O | Decode | Prompt | VRAM Used / Free | RAM Avail | GPU Expert Slots (Hit + PCIe) |
-|---|---|---|---:|---:|---|---|---|
-| `UD-Q4_K_XL` | None | `direct` (NVMe) | 15.4 tok/s | 29.6 tok/s | 3,800 / 234 MiB | 7.5 GiB | 266 slots (32.2% + 17.8%) |
-| `GSQ-RCO-IQ3_XXS` | DFlash2 | `ram` (unlocked) | 19.1 tok/s | 26.9 tok/s | 3,728 / 306 MiB | ~15 GiB* | 377 slots (41.7% + 42.2%) |
-| `GSQ-RCO-IQ3_XXS` | DFlash2 | `ram` (mlocked) | 19.8 tok/s | 27.1 tok/s | 3,728 / 306 MiB | 4.9 GiB | 377 slots (41.1% + 41.7%) |
-| **`GSQ-RCO-IQ3_XXS` (default)** | **DFlash2** | **`direct` (NVMe)** | **21.9 tok/s** | **26.5 tok/s** | **3,728 / 306 MiB** | **15.0 GiB** | **377 slots (39.5% + 40.4%)** |
+| Quant / Config | Drafter | `LAZY` / `pcie_frac` | Short Code / Med Code / Sampled TG | 595-tok PP | GPU Slots (Free VRAM) | RAM Free |
+|---|---|---|---:|---:|---|---:|
+| **`v3.5 UD-IQ3_S` (default, 96.1% rec)** | **DFlash2** | **`LAZY` / `auto (0.55)`** | **`23.9` / `19.5` / `16.1` tok/s** | **`159.1` tok/s** | **`473` slots (`174 MiB`)** | **`13.0 GiB`** |
+| `GSQ-RCO-IQ3_XXS` (`93.2%` rec) | DFlash2 | `LAZY` / `0.62` | `23.4` / `21.0` / `17.2` tok/s | `151.8` tok/s | `665` slots (`176 MiB`) | `15.5 GiB` |
+| *`GSQ-RCO-IQ3_XXS` (stock `0.1.99`)* | *DFlash2* | *`EAGER` / `1.00`* | *`19.8` / `16.9` / `12.8` tok/s* | *`156.6` tok/s* | *`408` slots (`292 MiB`)* | *`14.7 GiB`* |
+| *`UD-Q4_K_XL` (Dec 21, `0.1.84`)* | *None* | *`EAGER` / auto* | *`15.4` tok/s* | *—* | *`266` slots (`234 MiB`)* | *`7.5 GiB`* |
 
-*\*Unlocked PLE pages were counted as reclaimable page cache by Linux `free -h`.*
-
-See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline, [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`, EC-clamped) benchmark, and [`reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md`](reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md) for the unthrottled AC `P0` `v0.2.47` (`0.1.99`) benchmark & tuning sweep (**`509` GPU slots** via `--vram-reserve-mib 48` + **`--pcie-frac 0.62`** hybrid CPU+PCIe misses → **`10.0 s` boot, `23.0 tok/s` short code, `20.0 tok/s` / `158.2 tok/s` PP medium code, `15.8 tok/s` sampled, `-15.1%` wall time, `0` EC errors**).
+See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline, [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`, EC-clamped) benchmark, and [`reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md`](reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md) for the full unthrottled AC `P0` `v0.2.47` (`0.1.99`) tuning & `LAZY` + `v3.5 UD-IQ3_S` head-to-head benchmark (`0` EC errors).
 
 ## Summary of Measured Results (`LFM3-1.7B` `QAD-Q4_0`, `llama.cpp` `b13565`, `Q8_0` KV, FA on)
 

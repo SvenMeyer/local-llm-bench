@@ -193,10 +193,10 @@ def kill_existing():
     time.sleep(1)
 
 
-def chat_request(port: int, prompt: str, max_tokens: int, temp: float, seed: int):
+def chat_request(port: int, prompt: str, max_tokens: int, temp: float, seed: int, model_name: str = "qwen4-35b-a3b-gsq-iq3xxs-strata"):
     url = f"http://127.0.0.1:{port}/v1/chat/completions"
     payload = {
-        "model": "qwen4-35b-a3b-gsq-iq3xxs-strata",
+        "model": model_name,
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": max_tokens,
         "temperature": temp,
@@ -325,11 +325,12 @@ def parse_telemetry(path: Path):
     }
 
 
-def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extra_env=None, extra_args=None, vram_reserve=160):
+def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extra_env=None, extra_args=None, vram_reserve=160, pack_dir=None, model_name="qwen4-35b-a3b-gsq-iq3xxs-strata"):
     kill_existing()
     cpu_c, gpu_c, sen2_c, cool_s = wait_cooldown()
     ac, cap, bstat = read_ac_bat()
-    print(f"\n=== ARM {name} (engine={eng_ver}, control={ctl_ver}, vram_reserve={vram_reserve}, extra_args={extra_args}, extra_env={extra_env}) ===", flush=True)
+    op = Path(pack_dir) if pack_dir else OP
+    print(f"\n=== ARM {name} (engine={eng_ver}, pack={op.name}, vram_reserve={vram_reserve}, extra_args={extra_args}, extra_env={extra_env}) ===", flush=True)
     print(f"Start: cpu={cpu_c:.1f}C gpu={gpu_c:.0f}C sen2={sen2_c:.1f}C (cooled {cool_s}s) ac={ac} bat={cap}% ({bstat})", flush=True)
 
     engdir = HOME / f"DEV/AI/engines/strata-q4-lite-{eng_ver}-cuda12"
@@ -342,16 +343,16 @@ def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extr
     cfg_path = outdir / f"{name}-cfg.json"
 
     args = [
-        "--pack", str(OP / "pack"),
-        "--native", str(OP / "trunk40.gguf"),
-        "--native-dense-gguf", str(OP / "trunk40.gguf"),
+        "--pack", str(op / "pack"),
+        "--native", str(op / "trunk40.gguf"),
+        "--native-dense-gguf", str(op / "trunk40.gguf"),
         "--ple-gguf", str(S2),
         "--ple-io", "direct",
         "--expert-cache", "auto",
         "--prefill", "512",
         "--max-context", "16384",
         "--kv", "int8",
-        "--expert-profile", str(OP / "pack/expert-profile-learned-snap.bin"),
+        "--expert-profile", str(op / "pack/expert-profile-learned-snap.bin"),
         "--vram-reserve-mib", str(vram_reserve),
         "--pool-workers", "3",
         "--conversation-cache-mib", "512",
@@ -380,8 +381,8 @@ def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extr
         "args": args,
         "args_written": args,
         "cwd": str(srv),
-        "tokenizer": str(OP / "pack/tokenizer"),
-        "model_name": "qwen4-35b-a3b-gsq-iq3xxs-strata",
+        "tokenizer": str(op / "pack/tokenizer"),
+        "model_name": model_name,
         "log": str(elog),
         "lib_dirs": [str(engdir)],
         "port": port,
@@ -425,7 +426,7 @@ def run_arm(outdir: Path, name: str, eng_ver: str, ctl_ver: str, port: int, extr
     results = {}
     if ready:
         for pname, prompt, max_tok, temp, seed in PROMPTS:
-            res = chat_request(port, prompt, max_tok, temp, seed)
+            res = chat_request(port, prompt, max_tok, temp, seed, model_name=model_name)
             results[pname] = res
             print(f"  {pname}: wall={res['wall_s']}s pt={res['prompt_tokens']} ct={res['completion_tokens']} wall_tps={res['wall_tok_s']} | {res['preview'][:60]}", flush=True)
 
@@ -473,12 +474,23 @@ def main():
     ap.add_argument("--port", type=int, default=8099)
     ap.add_argument("--arms", nargs="+", default=["0.1.94", "0.1.99"])
     ap.add_argument("--tune-0199", action="store_true", help="Run 4-arm lossless tuning sweep on 0.1.99")
+    ap.add_argument("--v35-lazy", action="store_true", help="Benchmark LAZY CUDA loading on IQ3_XXS and v3.5 UD-IQ3_S")
     args = ap.parse_args()
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     summary = []
-    if args.tune_0199:
+    if args.v35_lazy:
+        op_v35 = HOME / ".cache/huggingface/packs/qwen4-35b-ud-iq3s-v35-official"
+        lazy_env = {"CUDA_MODULE_LOADING": "LAZY"}
+        plan = [
+            ("iq3xxs-lazy-r48-pf62", OP, "qwen4-35b-a3b-gsq-iq3xxs-strata", 48, ["--pcie-frac", "0.62"], lazy_env),
+            ("v35-iq3s-lazy-r48-auto", op_v35, "qwen4-35b-a3b-ud-iq3s-v35-strata", 48, [], lazy_env),
+            ("v35-iq3s-lazy-r48-pf62", op_v35, "qwen4-35b-a3b-ud-iq3s-v35-strata", 48, ["--pcie-frac", "0.62"], lazy_env),
+        ]
+        for name, pdir, mname, vr, ea, ee in plan:
+            summary.append(run_arm(outdir, name, "0.1.99", "0.1.99", args.port, extra_env=ee, extra_args=ea, vram_reserve=vr, pack_dir=pdir, model_name=mname))
+    elif args.tune_0199:
         plan = [
             ("0.1.99-r48", 48, [], {}),
             ("0.1.99-r48-kvgrow", 48, ["--kv-grow"], {"STRATA_KV_AUTO_RESIDENT": "0"}),

@@ -2,11 +2,12 @@
 # Qwen4-35B-A3B Strata server launcher for xps15-9560 (GTX 1050 4 GB sm_61, i7-7700HQ, 32 GB RAM).
 # Usage:
 #   ~/DEV/AI/serve-qwen4.sh [start|stop|status]
-#   QUANT=gsq-iq3xxs ~/DEV/AI/serve-qwen4.sh        # default (3.25 bpw, DFlash2 on, PLE in RAM)
-#   QUANT=ud-q4kxl   ~/DEV/AI/serve-qwen4.sh        # Unsloth UD-Q4_K_XL (no drafter, PLE direct NVMe)
+#   QUANT=ud-iq3s-v35 ~/DEV/AI/serve-qwen4.sh       # default (Unsloth v3.5 UD-IQ3_S, 96.1% rec, DFlash2 on, auto pcie_frac~0.55)
+#   QUANT=gsq-iq3xxs  ~/DEV/AI/serve-qwen4.sh       # ISTA-DASLab GSQ-RCO-IQ3_XXS (fastest, 665 slots, pcie_frac=0.62)
+#   QUANT=ud-q4kxl    ~/DEV/AI/serve-qwen4.sh       # Unsloth UD-Q4_K_XL (legacy Dec 8, no drafter)
 # Optional overrides:
 #   PORT=8099  CTX=16384  PREFILL=512  DFLASH2=1|0  PLE_IO=ram|direct  EFFORT=off|low|medium|high
-#   HOST=127.0.0.1  VRAM_RESERVE=48  PCIE_FRAC=0.62  POOL_WORKERS=3  SPEC=6  EXTRA="..."
+#   HOST=127.0.0.1  VRAM_RESERVE=48  PCIE_FRAC=""|0.62  POOL_WORKERS=3  SPEC=6  EXTRA="..."
 set -euo pipefail
 
 ENGDIR="${ENGDIR:-$HOME/DEV/AI/engines/strata-q4-lite-0.1.99-cuda12}"
@@ -18,13 +19,12 @@ DF2="${DF2:-$HOME/.cache/huggingface/dflash2}"
 LOGDIR="${LOGDIR:-$HOME/DEV/AI/runs}"
 mkdir -p "$LOGDIR"
 
-QUANT="${QUANT:-gsq-iq3xxs}"
+QUANT="${QUANT:-ud-iq3s-v35}"
 PORT="${PORT:-8099}"
 HOST="${HOST:-127.0.0.1}"
 CTX="${CTX:-16384}"
 PREFILL="${PREFILL:-512}"
 VRAM_RESERVE="${VRAM_RESERVE:-48}"
-PCIE_FRAC="${PCIE_FRAC:-0.62}"
 POOL_WORKERS="${POOL_WORKERS:-3}"
 EFFORT="${EFFORT:-}"
 EXTRA="${EXTRA:-}"
@@ -35,12 +35,21 @@ if [[ "$QUANT" == "ud-q4kxl" || "$QUANT" == "unsloth" ]]; then
   PLE_IO="${PLE_IO:-direct}"
   DFLASH2="${DFLASH2:-0}"
   SPEC="${SPEC:-2}"
-else
+  PCIE_FRAC="${PCIE_FRAC:-}"
+elif [[ "$QUANT" == "gsq-iq3xxs" || "$QUANT" == "iq3xxs" ]]; then
   OP="${OP:-$HOME/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official}"
   MODEL_NAME="${MODEL_NAME:-qwen4-35b-a3b-gsq-iq3xxs-strata}"
   PLE_IO="${PLE_IO:-direct}"
   DFLASH2="${DFLASH2:-1}"
   SPEC="${SPEC:-6}"
+  PCIE_FRAC="${PCIE_FRAC:-0.62}"
+else
+  OP="${OP:-$HOME/.cache/huggingface/packs/qwen4-35b-ud-iq3s-v35-official}"
+  MODEL_NAME="${MODEL_NAME:-qwen4-35b-a3b-ud-iq3s-v35-strata}"
+  PLE_IO="${PLE_IO:-direct}"
+  DFLASH2="${DFLASH2:-1}"
+  SPEC="${SPEC:-6}"
+  PCIE_FRAC="${PCIE_FRAC:-}"
 fi
 
 TELEMETRY="${TELEMETRY:-1}"
@@ -145,6 +154,7 @@ json.dump({
     "lib_dirs": [libdir],
     "port": int(os.environ["PORT"]),
     "env": {
+        "CUDA_MODULE_LOADING": "LAZY",
         "STRATA_ROUTE_TAIL_SKIP": "0",
         "STRATA_NATIVE_DENSE_ARENA": "1",
         "STRATA_CUDA_STACK_BYTES": "256",
