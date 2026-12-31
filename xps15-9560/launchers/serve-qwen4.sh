@@ -6,12 +6,12 @@
 #   QUANT=ud-q4kxl   ~/DEV/AI/serve-qwen4.sh        # Unsloth UD-Q4_K_XL (no drafter, PLE direct NVMe)
 # Optional overrides:
 #   PORT=8099  CTX=16384  PREFILL=512  DFLASH2=1|0  PLE_IO=ram|direct  EFFORT=off|low|medium|high
-#   HOST=127.0.0.1  VRAM_RESERVE=160  POOL_WORKERS=3  SPEC=6  EXTRA="..."
+#   HOST=127.0.0.1  VRAM_RESERVE=48  PCIE_FRAC=0.62  POOL_WORKERS=3  SPEC=6  EXTRA="..."
 set -euo pipefail
 
-ENGDIR="${ENGDIR:-$HOME/DEV/AI/engines/strata-q4-lite-0.1.94-cuda12}"
+ENGDIR="${ENGDIR:-$HOME/DEV/AI/engines/strata-q4-lite-0.1.99-cuda12}"
 EXE="${EXE:-$ENGDIR/strata}"
-SRV="${SRV:-$HOME/.local/share/strata/control/0.1.94}"
+SRV="${SRV:-$HOME/.local/share/strata/control/0.1.99}"
 TPY="${TPY:-$SRV/python/bin/python3.12}"
 S2="${S2:-$HOME/.cache/huggingface/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf}"
 DF2="${DF2:-$HOME/.cache/huggingface/dflash2}"
@@ -23,7 +23,8 @@ PORT="${PORT:-8099}"
 HOST="${HOST:-127.0.0.1}"
 CTX="${CTX:-16384}"
 PREFILL="${PREFILL:-512}"
-VRAM_RESERVE="${VRAM_RESERVE:-160}"
+VRAM_RESERVE="${VRAM_RESERVE:-48}"
+PCIE_FRAC="${PCIE_FRAC:-0.62}"
 POOL_WORKERS="${POOL_WORKERS:-3}"
 EFFORT="${EFFORT:-}"
 EXTRA="${EXTRA:-}"
@@ -110,6 +111,8 @@ args=(
   --conversation-cache-mib 512
   --spec "$SPEC"
 )
+
+[[ -n "$PCIE_FRAC" ]] && args+=(--pcie-frac "$PCIE_FRAC")
 
 if [[ "$DFLASH2" == "1" ]]; then
   args+=(

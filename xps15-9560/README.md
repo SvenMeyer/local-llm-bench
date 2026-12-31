@@ -31,7 +31,7 @@ Dedicated configuration, launchers, telemetry scripts, and benchmark reports for
 ## Engine & CUDA Notes (Pascal `sm_61`)
 
 - **Do not install Arch/Manjaro's `cuda 13.5` package** on `xps15-9560`: CUDA 13 dropped `sm_61` compilation, and driver `580.196.11` caps at CUDA 13.0 runtime.
-- **Strata (Qwen4-35B-A3B):** Official prebuilt **CUDA 12.9 `q4_lite` Linux release** (`strata-q4-lite-0.1.94-linux-x86_64-cuda-cuda12.tar.gz` from `v0.2.42`, built for `sm_60;sm_61;sm_70;sm_75;sm_80;sm_86;sm_90;sm_120;sm_89` with bundled `libcudart.so.12` / `libcublas.so.12`), installed at `~/DEV/AI/engines/strata-q4-lite-0.1.94-cuda12/` alongside Strata Control `0.1.94` at `~/.local/share/strata/control/0.1.94/` (previous `0.1.84` kept alongside for rollback).
+- **Strata (Qwen4-35B-A3B):** Official prebuilt **CUDA 12.9 `q4_lite` Linux release** (`strata-q4-lite-0.1.99-linux-x86_64-cuda-cuda12.tar.gz` from `v0.2.47`, built for `sm_60;sm_61;sm_70;sm_75;sm_80;sm_86;sm_90;sm_120;sm_89` with bundled `libcudart.so.12` / `libcublas.so.12`), installed at `~/DEV/AI/engines/strata-q4-lite-0.1.99-cuda12/` alongside Strata Control `0.1.99` at `~/.local/share/strata/control/0.1.99/` (previous `0.1.94` & `0.1.84` kept alongside for rollback). Matches `SvenMeyer/Strata:rtx40xx-8gb` on `q4_lite` (fork commits above `v0.2.47` are `ncx`-only).
 - **`llama.cpp` (LFM3-1.7B):** Official prebuilt **`b13565` CUDA 12.8 Linux release** at `~/DEV/AI/engines/llama-b13565-cuda12.8/` (reusing Strata's bundled CUDA 12.9 runtime `.so` libs via `LD_LIBRARY_PATH`; Vulkan fallback also installed at `~/DEV/AI/engines/llama-b13565-vulkan/`).
 
 ## Quick Usage (on `xps15-9560`)
@@ -66,7 +66,7 @@ EFFORT=off CTX=32768 ~/DEV/AI/serve-qwen4.sh start
 
 *\*Unlocked PLE pages were counted as reclaimable page cache by Linux `free -h`.*
 
-See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline and [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`) upgrade benchmark (`+66` VRAM slots `375→441`, `+11–16 pp` cache hits, `2.2–2.3×` faster prefill, `-15.7%` total wall time).
+See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline, [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`, EC-clamped) benchmark, and [`reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md`](reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md) for the unthrottled AC `P0` `v0.2.47` (`0.1.99`) benchmark & tuning sweep (**`509` GPU slots** via `--vram-reserve-mib 48` + **`--pcie-frac 0.62`** hybrid CPU+PCIe misses → **`10.0 s` boot, `23.0 tok/s` short code, `20.0 tok/s` / `158.2 tok/s` PP medium code, `15.8 tok/s` sampled, `-15.1%` wall time, `0` EC errors**).
 
 ## Summary of Measured Results (`LFM3-1.7B` `QAD-Q4_0`, `llama.cpp` `b13565`, `Q8_0` KV, FA on)
 
@@ -84,5 +84,5 @@ See [`reports/2026-12-21_lfm3-1.7b-bench.md`](reports/2026-12-21_lfm3-1.7b-bench
 
 *(Full handover & diagnostic timeline: [`reports/2026-12-25_handover_v0242-and-ec-diagnostics.md`](reports/2026-12-25_handover_v0242-and-ec-diagnostics.md).)*
 
-- **Hardware EC / charging / touchpad isolation (priority #1):** Reproduced `ACPI Error: AE_TIME` (`_Q66`), `0 W` charging (`72% → 71%` at `11.81 V` on both 130W barrel and 180W WD22TB4 dock), permanent `800 MHz` `BD_PROCHOT` clamp, 2,500 RPM fans at `38 °C`, dead touchpad in BIOS, and phantom `Power key` events across both `7.3.9` and `6.18.68-1` LTS. Open bottom cover (Torx T5), inspect replacement battery/cables, and boot AC-only with battery unplugged to isolate battery BMS vs motherboard EC/charger IC.
-- **Software follow-ups (once EC is healthy):** Add `systemd.tpm2_wait=0` and `GRUB_SAVEDEFAULT=true` to `/etc/default/grub` (`linux618` LTS default, eliminates 90 s `/dev/tpm0` boot timeout); mirror `/etc/udev/rules.d/99-xps9560-touchpad-pm.rules` & `/usr/lib/systemd/system-sleep/99-xps9560-touchpad.sh` into `xps15-9560/config/`; run AC `P0` `0.1.94-base` spot benchmark and safe RAPL power sweep.
+- **Hardware follow-up (EC recovered via 2026-12-31 cold reset):** Full battery drain + dead `ML1220` CMOS cell cleared the Dec 25 EC lockup (`0` `AE_TIME` errors, `28 W` charging, `3.5–3.8 GHz` CPU turbo, `P0` GPU `1,733 MHz`, working touchpad). Still recommended: swap the dead `ML1220` 2-pin CMOS coin cell and run a 24 h powered-off unplugged drain check to verify whether the 6-day drain was the wedged EC or battery self-discharge.
+- **Software follow-ups:** GRUB fix (`systemd.tpm2_wait=0` + `GRUB_SAVEDEFAULT=true`) applied on 2026-12-31. Remaining optional cleanups: mirror `/etc/udev/rules.d/99-xps9560-touchpad-pm.rules` & `/usr/lib/systemd/system-sleep/99-xps9560-touchpad.sh` into `xps15-9560/config/`; optional RAPL `PL1` cap (`25 W`) sweep to keep sustained CPU temps below `90 °C`.
