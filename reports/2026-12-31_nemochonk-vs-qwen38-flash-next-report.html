@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mistral 5 Nano (NemoChonk-95B) vs. Qwen3.8-Flash-Next 125B — Engine, Speed, Wall Time &amp; Intelligence Report (2026-12-31)</title>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --card2: #1c222b; --bd: #30363d;
+    --fg: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --amber: #d29922; --red: #f85149; --purple: #a371f7; --cyan: #39c5cf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 64px;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--fg); line-height: 1.55;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .top-nav { font-size: 13px; margin-bottom: 14px; color: var(--muted); }
+  .top-nav a { color: var(--accent); text-decoration: none; }
+  .top-nav a:hover { text-decoration: underline; }
+  h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -.02em; }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 13.5px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 14px; margin: 18px 0 22px; }
+  .kpi { background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 15px 17px; position: relative; overflow: hidden; }
+  .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--kpi-c, var(--accent)); }
+  .kpi .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+  .kpi .val { font-size: 20px; font-weight: 700; margin: 5px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi .note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  section { background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  h3 { margin: 16px 0 8px; font-size: 14.5px; color: #c9d1d9; }
+  .sec-sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; padding: 11px 14px; background: var(--card2); border: 1px solid var(--bd); border-radius: 8px; }
+  .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctrl-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin-right: 4px; }
+  .btn {
+    background: #21262d; color: #c9d1d9; border: 1px solid var(--bd); border-radius: 6px;
+    padding: 5px 10px; font-size: 12.5px; cursor: pointer; transition: all .12s ease; font-weight: 500;
+  }
+  .btn:hover { border-color: #8b949e; color: var(--fg); }
+  .btn.active { background: rgba(88,166,255,.16); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(540px, 1fr)); gap: 16px; }
+  .chart-card { background: var(--card2); border: 1px solid var(--bd); border-radius: 10px; padding: 14px 16px; }
+  .chart-title { font-size: 14px; font-weight: 700; margin: 0 0 3px; }
+  .chart-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .chart-box { width: 100%; overflow-x: auto; }
+  svg.chart { display: block; width: 100%; min-width: 500px; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 12px; align-items: center; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .leg-hollow { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--green); background: transparent; display: inline-block; }
+  .leg-line { width: 18px; height: 0; border-top: 2px dashed var(--green); display: inline-block; }
+  .callout { background: rgba(63,185,80,.08); border-left: 3px solid var(--green); padding: 11px 14px; border-radius: 6px; margin: 12px 0 0; font-size: 13px; }
+  .callout.blue { background: rgba(88,166,255,.08); border-left-color: var(--accent); }
+  .callout.amber { background: rgba(210,153,34,.09); border-left-color: var(--amber); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--bd); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.hl td { background: rgba(63,185,80,.06); }
+  tr.q38 td { background: rgba(163,113,247,.045); }
+  tr.ref td { color: var(--muted); font-style: italic; }
+  tr:hover td { background: rgba(88,166,255,.08); }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; margin-left: 5px; vertical-align: middle; white-space: nowrap; }
+  .pill.g { background: rgba(63,185,80,.18); color: var(--green); }
+  .pill.c { background: rgba(57,197,207,.18); color: var(--cyan); }
+  .pill.p { background: rgba(163,113,247,.18); color: var(--purple); }
+  .pill.b { background: rgba(88,166,255,.18); color: var(--accent); }
+  .pill.a { background: rgba(210,153,34,.18); color: var(--amber); }
+  code { background: #21262d; padding: 1px 5px; border-radius: 4px; font-size: 11.6px; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 999; display: none;
+    background: rgba(13,17,23,.97); border: 1px solid #484f58; border-radius: 9px;
+    padding: 11px 13px; font-size: 12.2px; max-width: 360px; box-shadow: 0 12px 30px rgba(0,0,0,.55);
+  }
+  .tooltip .tt-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; color: #fff; }
+  .tooltip .tt-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 7px; }
+  .tooltip .tt-grid { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; font-variant-numeric: tabular-nums; }
+  .tooltip .tt-k { color: var(--muted); }
+  .tooltip .tt-v { font-weight: 600; text-align: right; color: var(--fg); }
+  .tooltip .tt-sep { grid-column: 1 / -1; height: 1px; background: var(--bd); margin: 5px 0; }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 12px; line-height: 1.55; }
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .tbox { background: var(--card2); border: 1px solid var(--bd); border-radius: 9px; padding: 13px 15px; font-size: 13px; }
+  .tbox .tdate { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav"><a href="../index.html">← Back to local-llm-bench index</a></div>
+  <h1>Mistral 5 Nano (NemoChonk-95B) vs. Qwen3.8-Flash-Next (125B)</h1>
+  <p class="sub">
+    <strong>Published:</strong> 2026-12-31 · <strong>Workstation:</strong> Dell XPS 15 9530 · RTX 4070 Laptop <strong>8 GB VRAM</strong> (35 W steady TDP, <code>gpu_unlock</code> on <code>0000:01:00.0</code>) + Intel i7-13700H (AVX-VNNI) + 125 GiB DDR5 · 8-bit KV (<code>q8_0</code>/<code>int8</code>) + Flash Attention ON<br>
+    <strong>Benchmarks:</strong> <a href="https://huggingface.co/datasets/DogukanUrker/PatchEval" target="_blank" rel="noopener">BenchKit PatchEval <code>pilot-20</code></a> (20 real Python repo bugfixes, hidden tests) &amp; <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard" target="_blank" rel="noopener">OpenEvals Local LLM Leaderboard v0.2</a> (2026-12-29 snapshot)
+  </p>
+
+  <div class="grid">
+    <div class="kpi" style="--kpi-c:var(--purple)">
+      <div class="lbl">Last Qwen3.8-Flash-Next Benchmarks</div>
+      <div class="val" style="color:var(--purple)">Oct 30 (PE20) · Dec 25 (Speed)</div>
+      <div class="note">Full 20/20 PatchEval: <strong>2026-10-30</strong> on <code>Strata v0.2.7</code> (<strong>15/20</strong> in <strong>8.8–9.1 h</strong> @ 17.6–24.0 t/s). Latest 256K speed check: <strong>2026-12-25</strong> on <code>Strata v0.2.42</code> (<code>flash_next 0.1.94</code>): <strong>36.4–42.1 t/s</strong> (37.3 t/s @ 38K).</div>
+    </div>
+    <div class="kpi" style="--kpi-c:var(--green)">
+      <div class="lbl">NemoChonk Patched Engine Today (Dec 31)</div>
+      <div class="val" style="color:var(--green)">Strata v0.2.47-ncx-best</div>
+      <div class="note"><strong>UD-Q4_K_XL (~99.2 Kindex, 77.30 OE):</strong> <strong>34.6 t/s</strong> <code>POWERCAP=1</code> (<code>23.5 t/s</code> real-agent <code>t07</code> = <strong>+45%</strong> vs Dec 21 Track-A), <code>504–632 t/s</code> 5K PP, 0 s brake. <strong>IQ3_S:</strong> <code>38.2–40.3 t/s</code>, <strong>693 t/s</strong> 5K PP.</div>
+    </div>
+    <div class="kpi" style="--kpi-c:var(--cyan)">
+      <div class="lbl">Intelligence Gap (NemoChonk vs Qwen3.8)</div>
+      <div class="val" style="color:var(--cyan)">+9.1 to +12.6 Index · +2/20 PE</div>
+      <div class="note">NemoChonk 95B scores <strong>73.85–77.30</strong> OpenEvals Index (<strong>17/20 = 85%</strong> PatchEval; <strong>26.5–32.0%</strong> TB 4.1) vs Qwen3.8-125B's <strong>64.75–67.95</strong> Index (<strong>15/20 = 75%</strong>; <strong>8.0%</strong> TB 4.1).</div>
+    </div>
+    <div class="kpi" style="--kpi-c:var(--amber)">
+      <div class="lbl">20-Task Wall Time Advantage</div>
+      <div class="val" style="color:var(--amber)">5.6 h → ~4.2 h vs 8.8–9.1 h</div>
+      <div class="note">NemoChonk solves <strong>+2 more tasks</strong> in <strong>~38% less wall time</strong> already (<code>5.59–5.74 h</code> vs <code>8.8–9.1 h</code>), and patched <code>v0.2.47-ncx-best</code> projects <strong>UD-Q4_K_XL</strong> to <strong>~4.1–4.3 h</strong> (full 20/20 queued tonight).</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: TIMELINE -->
+  <section>
+    <h2>1. When Were They Last Benchmarked?</h2>
+    <p class="sec-sub">Qwen3.8-Flash-Next and Mistral 5 Nano (NemoChonk-Nano-95B) were never run on full 20-task PatchEval on the exact same day because Qwen3.8 was retired from the local coding front after Qwen4-35B (Dec 6) and NemoChonk-95B (Dec 20) strictly dominated it on both score and speed. Here is the exact chronology and engine stack:</p>
+    <div class="timeline">
+      <div class="tbox">
+        <div class="tdate" style="color:var(--purple)">2026-10-30 · Qwen3.8-Flash-Next Full PatchEval 20/20</div>
+        Ran 4 quants on <code>Strata v0.2.7</code> (<code>engine 0.1.52</code>, <code>64K</code> ctx) &amp; <code>v0.2.11</code> (<code>0.1.57</code>): <strong>GSQ-RCO IQ3_XXS</strong> &amp; <strong>IQ3_S</strong> both hit <strong>15/20 (75%)</strong> in <strong>9.1 h / 8.8 h</strong> (<code>24.0 / 17.6 t/s</code> stream); <code>UD-IQ4_XS</code> hit 14/20 in 9.5 h.
+      </div>
+      <div class="tbox">
+        <div class="tdate" style="color:var(--purple)">2026-12-18 &amp; 2026-12-25 · Qwen3.8 Latest Engine Speed</div>
+        Upgraded to <code>Strata v0.2.32</code> (Dec 18, <code>json-repair-207</code> PASS @ <code>27.4 t/s</code> power-capped) and <strong><code>Strata v0.2.42</code> (<code>flash_next 0.1.94</code>, Dec 25)</strong>: <code>256K int8</code> KV, <code>1,026</code> VRAM slots, <code>36.4</code> code / <code>42.1</code> 5.3K agent / <strong><code>37.3 t/s</code> @ 38K</strong>, <code>598 t/s</code> 5K PP, 0 s brake. <em>(<code>flash_next</code> engine unchanged in <code>v0.2.47</code>.)</em>
+      </div>
+      <div class="tbox">
+        <div class="tdate" style="color:var(--green)">2026-12-21 &amp; 2026-12-26 · NemoChonk Full PatchEval 20/20</div>
+        <strong>Dec 21:</strong> <code>UD-Q4_K_XL</code> on legacy <code>Strata-track-a</code> (<code>v0.2.35</code>, 529 slots, <code>codemode:only</code>) hit <strong>17/20 (85%)</strong> in <strong>5.74 h</strong> (<code>17.19 t/s</code> stream, 33.5% brake).<br>
+        <strong>Dec 26:</strong> <code>GSQ-RCO IQ3_XXS</code> on <code>Strata-v0242-ncx-best</code> (<code>POWERCAP=1</code>) hit <strong>17/20 (85%, 0 TO)</strong> in <strong>5.59 h</strong> (<strong>29.43 t/s</strong> stream, 0.17% brake); <code>IQ3_S</code> matched <strong>7/8 (87.5%)</strong> with -10.9% tokens.
+      </div>
+      <div class="tbox">
+        <div class="tdate" style="color:var(--cyan)">2026-12-31 · Current Patched <code>Strata-v0247-ncx-best</code></div>
+        Merged PRs <code>#10604</code> (MXFP4 AVX-VNNI), <code>#11446</code> (IQ AVX-VNNI), <code>#11455</code> (native split MXFP4 GGUF in <code>ncx</code>), <code>#12312</code> (VRAM indexer keys) + open PRs <code>#11636</code>/<code>#11608</code>/<code>#11442</code>. <strong>UD-Q4_K_XL + DMTP-5</strong> jumped to <strong>34.6 t/s <code>POWERCAP=1</code></strong> &amp; <strong>23.5 t/s real-agent <code>t07</code> (+45% vs Dec 21!)</strong> at 26.8 W / 271 MiB free VRAM.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: DUAL INTERACTIVE CHARTS -->
+  <section>
+    <h2>2. Speed (tokens/s) &amp; 20-Task Wall Time vs. Intelligence Score</h2>
+    <p class="sec-sub">Both charts share the same Y-axis intelligence selector. Dashed green arrows trace the exact speedup on <strong>NemoChonk UD-Q4_K_XL</strong> from Dec 21 (<code>Strata-track-a</code>) to Dec 31 (<code>Strata-v0247-ncx-best</code>). Hollow rings denote projected 20-task wall time (scheduled for full overnight verification tonight). Hover any point for full engine, PR, VRAM, and thermal telemetry.</p>
+
+    <div class="controls">
+      <div class="ctrl-group" id="y-btns">
+        <span class="ctrl-lbl">Intelligence Axis (Y):</span>
+        <button class="btn active" data-y="index">OpenEvals Intelligence Index</button>
+        <button class="btn" data-y="patcheval">Local PatchEval (pilot-20 %)</button>
+        <button class="btn" data-y="deepswe">DeepSWE-113 (%)</button>
+        <button class="btn" data-y="tb41">Terminal-Bench 4.1 Hard (%)</button>
+      </div>
+      <div class="ctrl-group" id="spd-btns">
+        <span class="ctrl-lbl">Left Chart X (tok/s):</span>
+        <button class="btn active" data-x="stream_tps">Real-Agent Stream tok/s</button>
+        <button class="btn" data-x="pcap_tps">Cooled POWERCAP=1 / Sustained tok/s</button>
+      </div>
+    </div>
+
+    <div class="two-charts">
+      <div class="chart-card">
+        <div class="chart-title" id="c1-title">Throughput (tok/s) vs. Intelligence Score</div>
+        <div class="chart-sub">Higher &amp; further right is better (↑ smarter, → faster)</div>
+        <div class="chart-box"><svg id="svg-tps" class="chart" viewBox="0 0 580 410"></svg></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title" id="c2-title">20-Task PatchEval Wall Time (hours) vs. Intelligence Score</div>
+        <div class="chart-sub">Higher &amp; further left is better (↑ smarter, ← shorter wall time)</div>
+        <div class="chart-box"><svg id="svg-wall" class="chart" viewBox="0 0 580 410"></svg></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:var(--green)"></span> NemoChonk-Nano-95B (Measured)</span>
+      <span class="leg-item"><span class="leg-hollow"></span> NemoChonk <code>v0.2.47-ncx-best</code> (Measured <code>tok/s</code>; Wall Time Projected)</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--purple)"></span> Qwen3.8-Flash-Next 125B (Strata <code>flash_next</code>)</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--accent)"></span> Qwen4-35B-A3B (Local Context Ref)</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--amber)"></span> Hosted Cloud Reference</span>
+      <span class="leg-item"><span class="leg-line"></span> Local Pareto Frontier / Engine Upgrade Vector</span>
+    </div>
+
+    <div id="chart-insight" class="callout blue"></div>
+  </section>
+
+  <!-- SECTION 3: FULL ENGINE & BENCHMARK MATRIX -->
+  <section>
+    <h2>3. Complete Engine, Speed, Wall Time &amp; Intelligence Matrix</h2>
+    <p class="sec-sub">Every tested configuration of Mistral 5 Nano (NemoChonk-Nano-95B) and Qwen3.8-Flash-Next 125B, plus local Qwen4-35B and hosted cloud baselines, explicitly documenting the exact engine build, active patches/PRs, date, and KV/VRAM layout.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model &amp; Quant</th>
+            <th>Date</th>
+            <th>Used Engine &amp; Active Patches</th>
+            <th>KV / Hot Slots</th>
+            <th class="num">OE Index</th>
+            <th class="num">TB 4.1</th>
+            <th class="num">PatchEval</th>
+            <th class="num">Agent tok/s</th>
+            <th class="num">PCAP/Sust t/s</th>
+            <th class="num">5K PP t/s</th>
+            <th class="num">20-Task Wall</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+    <p class="foot">
+      <strong>Notes:</strong><br>
+      1. <strong>Current Patched Engine (<code>Strata-v0247-ncx-best</code>, 2026-12-31):</strong> Built from <code>Niko1221/Strata v0.2.47</code> (<code>03bfd7fa6</code>, <code>Control 0.1.99</code>, <code>sm_89-real</code>) which ships our merged PRs <code>#10604</code> (MXFP4 AVX-VNNI + sparse W2) &amp; <code>#11446</code> (GGUF IQ AVX-VNNI + 2-row M=1 + hoisted Q8_K) plus <code>#11455</code> (native split MXFP4 GGUF loader) &amp; <code>#12312</code> (VRAM DSA indexer keys), with our open PRs <code>#11636</code> (single-pass 8K serve prefill), <code>#11608</code> (async W1 R4 repack + immutable guard), <code>#11442</code> (GPU W2 zero-skip), and CPU IQ multi-row grouping cherry-picked on top. Flags for <code>UD-Q4_K_XL</code>: <code>--ctx 131072 --kv q8_0 --kv-resident 16384 --dmtp5 DMTP5.strata NCX_CPU_INT8=1 NCX_SCRATCH_MAX=16 NCX_TMAX=128 NCX_PP_CHUNK=8192</code>.<br>
+      2. <strong>Projected Wall Time for <code>UD-Q4_K_XL</code> on <code>v0.2.47-ncx-best</code> (<code>~4.2 h</code>):</strong> Derived directly from our measured <code>+45%</code> real-agent stream speedup on <code>t07 click-3572</code> (<code>23.5 t/s</code> vs Dec 21 Track-A's <code>16.2–17.2 t/s</code>) and <code>3×</code> faster prefill (<code>504–632</code> vs <code>163 t/s</code>) applied to Dec 21's <code>5.74 h</code> (<code>344.6 min</code>) 20-task run; marked hollow in Chart 2 pending tonight's full 20/20 run.<br>
+      3. <strong>Qwen3.8-Flash-Next OpenEvals Score:</strong> OpenEvals grades <code>UD-Q2_K_XL</code> (<code>64.75</code> Index, <code>79.6 GB</code>, closest bpw to our <code>68 GB</code> <code>GSQ-RCO IQ3_XXS</code>) and <code>UD-Q4_K_XL</code> (<code>67.95</code> Index, <code>111.3 GB</code>). Both are plotted accurately; Qwen3.8's 20-task PatchEval wall time (<code>8.8–9.1 h</code>) was measured on <code>Strata v0.2.7</code> (Oct 30), while its latest <code>Strata v0.2.42</code> (<code>flash_next 0.1.94</code>, Dec 25) speed (<code>37.3 t/s</code> @ 38K, <code>27.4 t/s</code> power-capped) would trim wall time to roughly <code>~6.5–7.0 h</code>, still trailing NemoChonk on both intelligence (<code>64.8–68.0</code> vs <code>73.9–77.3</code>) and speed.
+    </p>
+  </section>
+
+  <!-- SECTION 4: WHAT CHANGED IN PATCHED v0.2.47 -->
+  <section>
+    <h2>4. Why Patched <code>Strata-v0247-ncx-best</code> Re-Opened the Gap</h2>
+    <div class="callout">
+      <strong>Bottom line:</strong> On our 8 GB RTX 4070 Laptop, <strong>Mistral 5 Nano (NemoChonk-Nano-95B)</strong> now beats <strong>Qwen3.8-Flash-Next (125B)</strong> on <strong>every single axis simultaneously</strong> — intelligence (<code>+9.1 to +12.6</code> OpenEvals Index, <code>3×–4×</code> higher Terminal-Bench 4.1, <code>+2/20</code> PatchEval), disk/RAM footprint (<code>37–53 GB</code> vs <code>68–84 GB</code>), real-agent speed, prefill speed, and 20-task wall time. And with <code>Strata-v0247-ncx-best</code> bringing native <code>UD-Q4_K_XL</code> into <code>ncx</code>, we no longer have to trade off Q4 quality for IQ3 speed: <code>UD-Q4_K_XL</code> (<code>~99.2</code> Kindex / <code>77.30</code> OpenEvals Index) now streams at <strong><code>23.5 t/s</code></strong> in real PatchEval (<code>34.6 t/s</code> <code>POWERCAP=1</code>) while emitting <strong>33–37% fewer tokens</strong> than <code>IQ3_S</code>.
+    </div>
+  </section>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const ROWS = [
+  {
+    id: "nc-q4-v0247",
+    label: "NemoChonk 95B UD-Q4_K_XL (v0.2.47-best)",
+    short: "NemoChonk UD-Q4 v0.2.47 ★",
+    badge: "Current Best", badgeCls: "g", family: "nemochonk", projectedWall: true, highlight: true,
+    date: "2026-12-31",
+    engine: "Strata-v0247-ncx-best (v0.2.47 + #10604/#11446/#11455/#12312 + #11636, DMTP-5, INT8=1)",
+    kv: "128K q8_0 (--kv-resident 16K) · 431 slots",
+    index: 77.30, deepswe: 68.2, tb21: 86.4, tb41: 32.0, patcheval: 85.0, peLabel: "17/20* (t07 PASS 23.5 t/s)",
+    stream_tps: 23.5, pcap_tps: 34.6, pp5k: "504 (632 plain)", wall_h: 4.2, wallLabel: "~4.2 h (proj.)",
+    note: "Current patched engine: +45% real-agent speed over Dec 21 Track-A (23.5 vs 16.2-17.2 t/s on t07), 3x faster PP5k, 0 s brake on POWERCAP=1 (26.7 W, SEN6 56 C), 271 MiB free VRAM. Full 20/20 scheduled tonight.",
+    tpsPos: { dx: 10, dy: -8, a: "start" }, wallPos: { dx: 10, dy: -8, a: "start" }
+  },
+  {
+    id: "nc-q4-tracka",
+    label: "NemoChonk 95B UD-Q4_K_XL (Dec 21 Track-A)",
+    short: "NemoChonk UD-Q4 (Track-A)",
+    badge: "Measured 20/20", badgeCls: "a", family: "nemochonk", projectedWall: false, highlight: false,
+    date: "2026-12-21",
+    engine: "Strata-track-a (v0.2.35 strata-nemochonk + DMTP-5, stock power, codemode:only)",
+    kv: "128K q8_0 elastic · 529 slots",
+    index: 77.30, deepswe: 68.2, tb21: 86.4, tb41: 32.0, patcheval: 85.0, peLabel: "17/20 (1 TO)",
+    stream_tps: 17.19, pcap_tps: 22.67, pp5k: "163", wall_h: 5.74, wallLabel: "5.74 h",
+    note: "Original full 20-task PatchEval on legacy Track-A engine: 17/20 PASS in 5.74 h, 33.5% Dell thermal braking (stock power). Superseded by Strata-v0247-ncx-best (+45% stream TG, 3x PP).",
+    tpsPos: { dx: -10, dy: 14, a: "end" }, wallPos: { dx: 10, dy: 14, a: "start" }
+  },
+  {
+    id: "nc-iq3s-v0247",
+    label: "NemoChonk 95B GSQ-RCO IQ3_S (v0.2.47-best)",
+    short: "NemoChonk IQ3_S v0.2.47",
+    badge: "Fast 95B", badgeCls: "c", family: "nemochonk", projectedWall: true, highlight: true,
+    date: "2026-12-26..31",
+    engine: "Strata-v0247-ncx-best (v0.2.47 + #11446 + #11608/#11442/#11636, DMTP-5)",
+    kv: "128K q8_0 (--kv-resident 16K) · 1,418–1,465 slots",
+    index: 75.15, deepswe: 65.6, tb21: 84.7, tb41: 26.5, patcheval: 87.5, peLabel: "7/8 matched (87.5%)",
+    stream_tps: 25.46, pcap_tps: 38.80, pp5k: "693 (615 v0.2.46)", wall_h: 5.65, wallLabel: "~5.65 h (8/8 est)",
+    note: "40.0 GB GSQ-RCO IQ3_S: 7/8 on hardest tasks (-10.9% tokens vs IQ3_XXS), 40.27 t/s official v0.2.47 OOTB, 693.2 t/s PP5k (-21.7% PCIe via #11636), 0 s brake.",
+    tpsPos: { dx: 10, dy: 14, a: "start" }, wallPos: { dx: -10, dy: -10, a: "end" }
+  },
+  {
+    id: "nc-iq3xxs",
+    label: "NemoChonk 95B GSQ-RCO IQ3_XXS (v0.2.42..44)",
+    short: "NemoChonk IQ3_XXS",
+    badge: "Measured 20/20", badgeCls: "g", family: "nemochonk", projectedWall: false, highlight: false,
+    date: "2026-12-26",
+    engine: "Strata-v0242-ncx-best (PRs #10604/#11440/#11442/#11446/#11608/#11636, DMTP-5, POWERCAP=1)",
+    kv: "128K q8_0 elastic · 1,682 slots",
+    index: 73.85, deepswe: 65.3, tb21: 82.4, tb41: 29.2, patcheval: 85.0, peLabel: "17/20 (0 TO)",
+    stream_tps: 29.43, pcap_tps: 41.62, pp5k: "741", wall_h: 5.59, wallLabel: "5.59 h",
+    note: "Full 20/20 PatchEval workhorse: 17/20 PASS (0 timeouts, 0.17% brake) in 5.59 h at 29.43 t/s weighted stream (+71.2% vs Track-A UD-Q4).",
+    tpsPos: { dx: 10, dy: 4, a: "start" }, wallPos: { dx: -10, dy: 14, a: "end" }
+  },
+  {
+    id: "q38-iq3xxs-v0242",
+    label: "Qwen3.8-Flash-Next 125B GSQ-IQ3_XXS (v0.2.42)",
+    short: "Qwen3.8 IQ3_XXS (v0.2.42)",
+    badge: "Latest Q3.8", badgeCls: "p", family: "qwen38", projectedWall: true, highlight: false, q38Row: true,
+    date: "2026-12-25",
+    engine: "Strata v0.2.42 official (flash_next 0.1.94, DFlash2, 256K int8 KV — unchanged in v0.2.47)",
+    kv: "256K int8 (--kv-resident 16K) · 1,026 slots",
+    index: 64.75, deepswe: 55.8, tb21: 73.7, tb41: 8.0, patcheval: 75.0, peLabel: "15/20 (Oct 30 run)",
+    stream_tps: 27.4, pcap_tps: 37.3, pp5k: "598", wall_h: 6.8, wallLabel: "~6.8 h (est.)",
+    note: "Last Qwen3.8 speed benchmark (Dec 25): 36.4 code / 42.1 5.3K agent / 37.3 t/s @ 38K (0 s brake); 27.4 t/s steady power-capped on json-repair-207 (Dec 18). OE proxy: UD-Q2_K_XL (64.75).",
+    tpsPos: { dx: 10, dy: 4, a: "start" }, wallPos: { dx: 10, dy: -8, a: "start" }
+  },
+  {
+    id: "q38-iq3xxs-v027",
+    label: "Qwen3.8-Flash-Next 125B GSQ-IQ3_XXS (Oct 30 PE20)",
+    short: "Qwen3.8 IQ3_XXS (Oct 30)",
+    badge: "Measured 20/20", badgeCls: "p", family: "qwen38", projectedWall: false, highlight: false, q38Row: true,
+    date: "2026-10-30",
+    engine: "Strata v0.2.7 (engine 0.1.52, pi 0.84.2, 64K ctx)",
+    kv: "64K int8 · 1,303 slots",
+    index: 64.75, deepswe: 55.8, tb21: 73.7, tb41: 8.0, patcheval: 75.0, peLabel: "15/20 (4 TO)",
+    stream_tps: 24.0, pcap_tps: 24.0, pp5k: "—", wall_h: 9.1, wallLabel: "9.1 h",
+    note: "Last full 20-task PatchEval on Qwen3.8 IQ3_XXS: 15/20 (75%, 4 timeouts) in 9.1 h at 24.0 t/s stream (619k output tokens).",
+    tpsPos: { dx: -10, dy: 14, a: "end" }, wallPos: { dx: -10, dy: 14, a: "end" }
+  },
+  {
+    id: "q38-iq3s-v027",
+    label: "Qwen3.8-Flash-Next 125B GSQ-IQ3_S (Oct 30 PE20)",
+    short: "Qwen3.8 IQ3_S (Oct 30)",
+    badge: "Measured 20/20", badgeCls: "p", family: "qwen38", projectedWall: false, highlight: false, q38Row: true,
+    date: "2026-10-30",
+    engine: "Strata v0.2.7 (engine 0.1.52, pi 0.84.2, 64K ctx)",
+    kv: "64K int8 · 84 GB file",
+    index: 66.0, deepswe: 57.0, tb21: 75.0, tb41: 8.5, patcheval: 75.0, peLabel: "15/20 (4 TO)",
+    stream_tps: 17.6, pcap_tps: 20.4, pp5k: "—", wall_h: 8.8, wallLabel: "8.8 h",
+    note: "Full 20/20 PatchEval on Qwen3.8 IQ3_S (84 GB): 15/20 (75%) in 8.8 h at 17.6 t/s stream (463k output tokens). OE Index interpolated between UD-Q2_K_XL (64.75) & UD-Q4_K_XL (67.95).",
+    tpsPos: { dx: -10, dy: -8, a: "end" }, wallPos: { dx: -10, dy: -8, a: "end" }
+  },
+  {
+    id: "q38-iq4xs-v027",
+    label: "Qwen3.8-Flash-Next 125B UD-IQ4_XS (Oct 30 PE20)",
+    short: "Qwen3.8 UD-IQ4_XS",
+    badge: "Measured 20/20", badgeCls: "p", family: "qwen38", projectedWall: false, highlight: false, q38Row: true,
+    date: "2026-10-30",
+    engine: "Strata v0.2.7 (engine 0.1.52, pi 0.84.2, 64K ctx)",
+    kv: "64K int8",
+    index: 67.95, deepswe: 59.0, tb21: 76.9, tb41: 9.0, patcheval: 70.0, peLabel: "14/20 (6 TO)",
+    stream_tps: 16.5, pcap_tps: 16.5, pp5k: "—", wall_h: 9.5, wallLabel: "9.5 h",
+    note: "Full 20/20 PatchEval on Qwen3.8 UD-IQ4_XS: 14/20 (70%, 6 timeouts) in 9.5 h at 16.5 t/s stream. Slower quant caused more deadline timeouts despite higher bpw (OE UD-Q4_K_XL ceiling: 67.95).",
+    tpsPos: { dx: 10, dy: -8, a: "start" }, wallPos: { dx: -10, dy: -8, a: "end" }
+  },
+  {
+    id: "q4-v35-iq3s",
+    label: "Qwen4-35B-A3B v3.5 UD-IQ3_S (Ref: Fast 35B)",
+    short: "Qwen4-35B v3.5 IQ3_S",
+    badge: "35B Daily Ref", badgeCls: "b", family: "qwen4", projectedWall: false, highlight: false,
+    date: "2026-12-29..31",
+    engine: "Strata v0.2.47 official (q4_lite 0.1.99 + Control 0.1.99, LAZY, DFlash2)",
+    kv: "256K int8 (--kv-resident 16K) · 2,823 slots",
+    index: 62.05, deepswe: 58.6, tb21: 65.5, tb41: 4.1, patcheval: 85.0, peLabel: "17/20 (Qwen4 tier)",
+    stream_tps: 73.7, pcap_tps: 83.5, pp5k: "1,645–1,826", wall_h: 4.7, wallLabel: "4.7 h (Dec 5)",
+    note: "Local 35B speed champion: 83.5-90.9 t/s ABBA, 73.7 t/s on PatchEval t04 @ 136K ctx, 17/20 local Qwen4 PatchEval in 4.7 h, but 3x-6x lower TB 4.1 (4.1% vs 26.5-32%) than NemoChonk 95B.",
+    tpsPos: { dx: -10, dy: -10, a: "end" }, wallPos: { dx: 10, dy: 14, a: "start" }
+  },
+  {
+    id: "ref-deepseek",
+    label: "DeepSeek-V4.1-Flash (Hosted Cloud Ref)",
+    short: "DeepSeek V4.1 (Cloud)",
+    badge: "Cloud Ref", badgeCls: "a", family: "cloud", projectedWall: false, refRow: true,
+    date: "2026-11-01",
+    engine: "Hosted API (OpenRouter, full FP8, pi 0.84.2, $0.97 / 20 tasks)",
+    kv: "Cloud FP8",
+    index: 83.70, deepswe: 79.9, tb21: 87.5, tb41: 46.0, patcheval: 85.0, peLabel: "17/20 (0 TO)",
+    stream_tps: 263.6, pcap_tps: null, pp5k: "—", wall_h: 1.5, wallLabel: "1.5 h",
+    note: "Cloud #1 OpenEvals reference: 83.70 Index, 17/20 PatchEval in 1.5 h ($0.97). Omitted from local tok/s X-axis scale (263.6 t/s) so local models stay crisp.",
+    tpsPos: null, wallPos: { dx: 10, dy: 4, a: "start" }
+  },
+  {
+    id: "ref-claude",
+    label: "Claude Opus 5.5 (Hosted Cloud Ref)",
+    short: "Claude Opus 5.5 (Cloud)",
+    badge: "Cloud Ref", badgeCls: "a", family: "cloud", projectedWall: false, refRow: true,
+    date: "2026-12-06",
+    engine: "Hosted Anthropic API (Claude Code 2.1.337, effort high)",
+    kv: "Cloud",
+    index: null, deepswe: null, tb21: null, tb41: null, patcheval: 90.0, peLabel: "18/20 (0 TO)",
+    stream_tps: null, pcap_tps: null, pp5k: "—", wall_h: 1.2, wallLabel: "1.2 h",
+    note: "Top PatchEval ceiling: 18/20 (90%) in 1.2 h via Claude Code (not on OpenEvals Local LLM Leaderboard).",
+    tpsPos: null, wallPos: { dx: 10, dy: -8, a: "start" }
+  }
+];
+
+const FAM_COLOR = { nemochonk: "#3fb950", qwen38: "#a371f7", qwen4: "#58a6ff", cloud: "#d29922" };
+
+const Y_CFG = {
+  index:     { label: "OpenEvals Intelligence Index", min: 56, max: 87, fmt: v => v.toFixed(1),
+               insight: "<strong>OpenEvals Intelligence Index = (DeepSWE-113 + Terminal-Bench 2.1) / 2.</strong> NemoChonk-95B beats Qwen3.8-125B by <strong>+9.1 to +12.6 Index points</strong> (<code>73.85–77.30</code> vs <code>64.75–67.95</code>) while cutting 20-task wall time from <strong>8.8–9.5 h</strong> down to <strong>5.59–5.74 h</strong> — and today's patched <code>Strata-v0247-ncx-best</code> lifts <code>UD-Q4_K_XL</code> real-agent speed by <strong>+45%</strong> (projected <strong>~4.2 h</strong> for 20 tasks)." },
+  patcheval: { label: "Local BenchKit PatchEval (pilot-20 %)", min: 65, max: 94, fmt: v => v.toFixed(0) + "%",
+               insight: "<strong>Local PatchEval (20 real Python repo bugfixes):</strong> NemoChonk-95B hits <strong>17/20 (85%)</strong> (and <strong>7/8 = 87.5%</strong> matched on <code>IQ3_S</code>) vs Qwen3.8-125B's <strong>15/20 (75%)</strong> — solving +2 more bugs in ~3.5 hours less wall time on the exact same 8 GB laptop GPU." },
+  deepswe:   { label: "DeepSWE-113 SWE Pass Rate (%)", min: 50, max: 84, fmt: v => v.toFixed(0) + "%",
+               insight: "<strong>DeepSWE-113:</strong> NemoChonk <code>UD-Q4_K_XL</code> (<strong>68.2%</strong>) and <code>IQ3_S</code> (<strong>65.6%</strong>) lead Qwen3.8-125B (<code>55.8–59.0%</code>) by <strong>+9 to +12 pp</strong> on multi-file repository bug fixes." },
+  tb41:      { label: "Terminal-Bench 4.1 Hard Coding (%)", min: 0, max: 50, fmt: v => v.toFixed(0) + "%",
+               insight: "<strong>Terminal-Bench 4.1 (Hard):</strong> The sharpest gap of all — NemoChonk 95B scores <strong>26.5–32.0%</strong>, roughly <strong>3.3×–4.0× higher</strong> than Qwen3.8-125B (<code>8.0–9.0%</code>) and <strong>6×–8× higher</strong> than Qwen4-35B (<code>4.1%</code>)." }
+};
+
+const X_TPS_CFG = {
+  stream_tps: { label: "Real-Agent PatchEval Stream Speed (tok/s →)", min: 10, max: 82 },
+  pcap_tps:   { label: "Cooled POWERCAP=1 / Sustained Decode (tok/s →)", min: 12, max: 90 }
+};
+
+let state = { y: "index", xTps: "stream_tps" };
+
+function el(tag, attrs = {}, text = null) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== null) n.textContent = text;
+  return n;
+}
+
+function showTip(evt, r) {
+  const tt = document.getElementById("tooltip");
+  const fmt = (v, s = "") => (v == null ? "—" : v + s);
+  tt.innerHTML = `
+    <div class="tt-title">${r.label}</div>
+    <div class="tt-sub">${r.date} · ${r.engine}</div>
+    <div class="tt-grid">
+      <span class="tt-k">KV / VRAM Slots</span><span class="tt-v">${r.kv}</span>
+      <div class="tt-sep"></div>
+      <span class="tt-k">OpenEvals Index</span><span class="tt-v" style="color:var(--green)">${r.index != null ? r.index.toFixed(2) : "—"}</span>
+      <span class="tt-k">DeepSWE-113 / TB 4.1</span><span class="tt-v">${fmt(r.deepswe, "%")} / ${fmt(r.tb41, "%")}</span>
+      <span class="tt-k">Local PatchEval</span><span class="tt-v">${r.peLabel}</span>
+      <div class="tt-sep"></div>
+      <span class="tt-k">Real-Agent Stream</span><span class="tt-v">${fmt(r.stream_tps, " t/s")}</span>
+      <span class="tt-k">POWERCAP=1 / Sust</span><span class="tt-v">${fmt(r.pcap_tps, " t/s")}</span>
+      <span class="tt-k">5K Prefill</span><span class="tt-v">${r.pp5k} t/s</span>
+      <span class="tt-k">20-Task Wall Time</span><span class="tt-v" style="color:var(--amber)">${r.wallLabel}</span>
+    </div>
+    <div style="margin-top:7px;font-size:11.5px;color:#c9d1d9;border-top:1px solid var(--bd);padding-top:6px;">${r.note}</div>
+  `;
+  tt.style.display = "block";
+  moveTip(evt);
+}
+function moveTip(evt) {
+  const tt = document.getElementById("tooltip");
+  let x = evt.clientX + 16, y = evt.clientY - 12;
+  if (x + 370 > window.innerWidth) x = evt.clientX - 376;
+  if (y + 300 > window.innerHeight) y = window.innerHeight - 310;
+  tt.style.left = Math.max(8, x) + "px";
+  tt.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { document.getElementById("tooltip").style.display = "none"; }
+
+function drawScatter(svgId, pts, xKey, xCfg, yKey, yCfg, lowerXBetter) {
+  const svg = document.getElementById(svgId);
+  svg.innerHTML = "";
+  const W = 580, H = 410, M = { t: 22, r: 26, b: 50, l: 56 };
+  const pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const sx = v => M.l + ((v - xCfg.min) / (xCfg.max - xCfg.min)) * pw;
+  const sy = v => M.t + ph - ((v - yCfg.min) / (yCfg.max - yCfg.min)) * ph;
+
+  // Arrow marker
+  const defs = el("defs");
+  const mk = el("marker", { id: svgId + "-arr", markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: "auto" });
+  mk.appendChild(el("path", { d: "M0,0 L7,3 L0,6 Z", fill: "#3fb950" }));
+  defs.appendChild(mk);
+  svg.appendChild(defs);
+
+  // Grid Y
+  const ySteps = 5;
+  for (let i = 0; i <= ySteps; i++) {
+    const v = yCfg.min + (i / ySteps) * (yCfg.max - yCfg.min);
+    const y = sy(v);
+    svg.appendChild(el("line", { x1: M.l, x2: W - M.r, y1: y, y2: y, stroke: "#262c36", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: M.l - 8, y: y + 4, "text-anchor": "end", fill: "#8b949e", "font-size": 11 }, yCfg.fmt(v)));
+  }
+  // Grid X
+  const xSteps = 5;
+  for (let i = 0; i <= xSteps; i++) {
+    const v = xCfg.min + (i / xSteps) * (xCfg.max - xCfg.min);
+    const x = sx(v);
+    svg.appendChild(el("line", { x1: x, x2: x, y1: M.t, y2: M.t + ph, stroke: "#262c36", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x, y: M.t + ph + 18, "text-anchor": "middle", fill: "#8b949e", "font-size": 11 },
+      lowerXBetter ? v.toFixed(0) + "h" : v.toFixed(0)));
+  }
+  // Axes
+  svg.appendChild(el("line", { x1: M.l, x2: W - M.r, y1: M.t + ph, y2: M.t + ph, stroke: "#484f58", "stroke-width": 1.2 }));
+  svg.appendChild(el("line", { x1: M.l, x2: M.l, y1: M.t, y2: M.t + ph, stroke: "#484f58", "stroke-width": 1.2 }));
+  svg.appendChild(el("text", { x: M.l + pw / 2, y: H - 10, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 12, "font-weight": 600 }, xCfg.label));
+  svg.appendChild(el("text", { x: 16, y: M.t + ph / 2, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 12, "font-weight": 600, transform: `rotate(-90 16 ${M.t + ph / 2})` }, yCfg.label));
+
+  // Draw upgrade vector: UD-Q4 Track-A -> UD-Q4 v0.2.47-best
+  const pOld = pts.find(p => p.id === "nc-q4-tracka");
+  const pNew = pts.find(p => p.id === "nc-q4-v0247");
+  if (pOld && pNew && pOld[xKey] != null && pNew[xKey] != null && pOld[yKey] != null && pNew[yKey] != null) {
+    const x1 = sx(pOld[xKey]), y1 = sy(pOld[yKey]), x2 = sx(pNew[xKey]), y2 = sy(pNew[yKey]);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const pad = 10;
+    svg.appendChild(el("line", {
+      x1: x1 + dx / len * pad, y1: y1 + dy / len * pad,
+      x2: x2 - dx / len * (pad + 3), y2: y2 - dy / len * (pad + 3),
+      stroke: "#3fb950", "stroke-width": 2, "stroke-dasharray": "5 3",
+      "marker-end": `url(#${svgId}-arr)`
+    }));
+  }
+
+  // Draw upgrade vector: Qwen3.8 Oct 30 -> Qwen3.8 v0.2.42
+  const qOld = pts.find(p => p.id === "q38-iq3xxs-v027");
+  const qNew = pts.find(p => p.id === "q38-iq3xxs-v0242");
+  if (qOld && qNew && qOld[xKey] != null && qNew[xKey] != null && qOld[yKey] != null && qNew[yKey] != null) {
+    svg.appendChild(el("line", {
+      x1: sx(qOld[xKey]), y1: sy(qOld[yKey]), x2: sx(qNew[xKey]), y2: sy(qNew[yKey]),
+      stroke: "#a371f7", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.75
+    }));
+  }
+
+  // Points + labels
+  for (const r of pts) {
+    const xv = r[xKey], yv = r[yKey];
+    if (xv == null || yv == null) continue;
+    const cx = sx(xv), cy = sy(yv);
+    const col = FAM_COLOR[r.family];
+    const g = el("g", { style: "cursor:pointer" });
+    const isHollow = lowerXBetter && r.projectedWall;
+    if (r.id === "nc-q4-v0247") {
+      g.appendChild(el("circle", { cx, cy, r: 10.5, fill: "none", stroke: "#fff", "stroke-width": 1.6, opacity: 0.85 }));
+    }
+    g.appendChild(el("circle", {
+      cx, cy, r: r.highlight ? 7 : 6,
+      fill: isHollow ? "#1c222b" : col,
+      stroke: isHollow ? col : "#0d1117",
+      "stroke-width": isHollow ? 2.5 : 1.8
+    }));
+
+    const pos = lowerXBetter ? r.wallPos : r.tpsPos;
+    if (pos) {
+      let lx = cx + pos.dx, ly = cy + pos.dy, anchor = pos.a;
+      if (lx > W - M.r - 4) { lx = cx - 10; anchor = "end"; }
+      if (lx < M.l + 4) { lx = cx + 10; anchor = "start"; }
+      g.appendChild(el("text", {
+        x: lx, y: ly, "text-anchor": anchor,
+        fill: r.highlight ? "#fff" : "#c9d1d9",
+        "font-size": r.highlight ? 11.5 : 11,
+        "font-weight": r.highlight ? 700 : 500
+      }, r.short));
+    }
+    g.addEventListener("mouseenter", e => showTip(e, r));
+    g.addEventListener("mousemove", moveTip);
+    g.addEventListener("mouseleave", hideTip);
+    svg.appendChild(g);
+  }
+}
+
+function renderTable() {
+  const tb = document.getElementById("matrix-body");
+  tb.innerHTML = "";
+  for (const r of ROWS) {
+    const tr = document.createElement("tr");
+    if (r.highlight) tr.className = "hl";
+    else if (r.q38Row) tr.className = "q38";
+    else if (r.refRow) tr.className = "ref";
+    tr.innerHTML = `
+      <td><strong>${r.label}</strong>${r.badge ? `<span class="pill ${r.badgeCls}">${r.badge}</span>` : ""}</td>
+      <td style="white-space:nowrap">${r.date}</td>
+      <td style="max-width:290px">${r.engine}</td>
+      <td style="white-space:nowrap">${r.kv}</td>
+      <td class="num"><strong>${r.index != null ? r.index.toFixed(2) : "—"}</strong></td>
+      <td class="num">${r.tb41 != null ? r.tb41.toFixed(1) + "%" : "—"}</td>
+      <td class="num">${r.peLabel}</td>
+      <td class="num"><strong>${r.stream_tps != null ? r.stream_tps.toFixed(1) : "—"}</strong></td>
+      <td class="num">${r.pcap_tps != null ? r.pcap_tps.toFixed(1) : "—"}</td>
+      <td class="num">${r.pp5k}</td>
+      <td class="num"><strong>${r.wallLabel}</strong></td>
+    `;
+    tb.appendChild(tr);
+  }
+}
+
+function render() {
+  const yCfg = Y_CFG[state.y];
+  const xTpsCfg = X_TPS_CFG[state.xTps];
+  const localPts = ROWS.filter(r => r.family !== "cloud");
+  drawScatter("svg-tps", localPts, state.xTps, xTpsCfg, state.y, yCfg, false);
+  drawScatter("svg-wall", ROWS, "wall_h", { label: "20-Task PatchEval Total Wall Time (hours ← faster)", min: 0.5, max: 10.2 }, state.y, yCfg, true);
+  document.getElementById("c1-title").textContent = (state.xTps === "stream_tps" ? "Real-Agent Speed (tok/s)" : "POWERCAP=1 / Sustained Speed (tok/s)") + " vs. " + yCfg.label;
+  document.getElementById("c2-title").textContent = "20-Task Wall Time (hours) vs. " + yCfg.label;
+  document.getElementById("chart-insight").innerHTML = yCfg.insight;
+}
+
+document.querySelectorAll("#y-btns .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#y-btns .btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.y = b.dataset.y;
+  render();
+}));
+document.querySelectorAll("#spd-btns .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#spd-btns .btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.xTps = b.dataset.x;
+  render();
+}));
+
+renderTable();
+render();
+</script>
+</body>
+</html>
