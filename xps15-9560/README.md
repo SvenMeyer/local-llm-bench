@@ -37,10 +37,14 @@ Dedicated configuration, launchers, telemetry scripts, and benchmark reports for
 ## Quick Usage (on `xps15-9560`)
 
 ```bash
-# Qwen4-35B-A3B (Strata 0.1.99, port 8099): Unsloth v3.5 UD-IQ3_S (default) + DFlash2 + 16k int8 KV + LAZY + PLE_IO=direct + 1Hz telemetry
+# Qwen4-35B-A3B (Strata 0.1.99, port 8099): Unsloth v3.5 UD-IQ3_S (default) + DFlash2 + 64k int8 KV + LAZY + PLE_IO=direct + 1Hz telemetry
 ~/DEV/AI/serve-qwen4.sh start
 ~/DEV/AI/serve-qwen4.sh status
 ~/DEV/AI/serve-qwen4.sh stop
+
+# Hermes Agent v1.1.2 (wired to Strata http://127.0.0.1:8099/v1, 64K ctx)
+hermes                                         # interactive REPL/TUI
+hermes chat -q "Your background task"          # single-shot agent run
 
 # LFM3-1.7B / LFM3-VL-2B (llama.cpp CUDA 12.8, port 8098): QAD-Q4_0 + 32K Q8_0 KV + FA on + Jinja tool calling
 ~/DEV/AI/serve-lfm3.sh start
@@ -79,9 +83,20 @@ See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-
 
 See [`reports/2026-12-21_lfm3-1.7b-bench.md`](reports/2026-12-21_lfm3-1.7b-bench.md) for full details and tool-calling smoke tests.
 
+## Hermes Agent Setup (on `xps15-9560`)
+
+- **Version:** Hermes Agent `v1.1.2` (`stable`, `~/.hermes/hermes-agent`, `~/.local/bin/hermes`), installed `--skip-browser --skip-computer-use --no-gateway-service`.
+- **Config (`~/.hermes/config.yaml` + `~/.hermes/.env`):**
+  - `model.provider: custom`
+  - `model.base_url: http://127.0.0.1:8099/v1`
+  - `model.default: qwen4-35b-a3b-ud-iq3s-v35-strata`
+  - `model.context_length: 65536` *(Hermes enforces a `>= 64,000`-token minimum context window; `serve-qwen4.sh` defaults to `CTX=65536` with Strata auto KV-spill to pinned RAM).*
+  - `OPENAI_API_KEY=strata-local` in `~/.hermes/.env` (Strata serves `--no-api-key`).
+- **Verified live (2027-01-01, AC-only):** Cold 10,787-token Hermes prompt prefilled at **`155.8 tok/s`**, executed terminal tool calls cleanly, and reused `10,856 / 10,903` prompt tokens (`99.6%` prefix hit) on turn 2 at **`21.6 tok/s`** decode (`60/68` DFlash-2 draft acceptance), `0` EC errors.
+
 ## Open Tasks (`xps15-9560`)
 
 *(Full handover & diagnostic timeline: [`reports/2026-12-25_handover_v0242-and-ec-diagnostics.md`](reports/2026-12-25_handover_v0242-and-ec-diagnostics.md).)*
 
-- **Hardware follow-up (EC recovered via 2026-12-31 cold reset):** Full battery drain + dead `ML1220` CMOS cell cleared the Dec 25 EC lockup (`0` `AE_TIME` errors, `28 W` charging, `3.5–3.8 GHz` CPU turbo, `P0` GPU `1,733 MHz`, working touchpad). Still recommended: swap the dead `ML1220` 2-pin CMOS coin cell and run a 24 h powered-off unplugged drain check to verify whether the 6-day drain was the wedged EC or battery self-discharge.
-- **Software follow-ups:** GRUB fix (`systemd.tpm2_wait=0` + `GRUB_SAVEDEFAULT=true`) applied on 2026-12-31. Remaining optional cleanups: mirror `/etc/udev/rules.d/99-xps9560-touchpad-pm.rules` & `/usr/lib/systemd/system-sleep/99-xps9560-touchpad.sh` into `xps15-9560/config/`; optional RAPL `PL1` cap (`25 W`) sweep to keep sustained CPU temps below `90 °C`.
+- **Hardware resolved (2027-01-01):** Faulty replacement `DELL 5XJ28` main battery (which tripped BMS to `0 W` / `10.75 V`, fired phantom `Power key` events, and caused hard power-offs under load) has been **physically removed**. Running **AC-only** restored full `3.80 GHz` CPU turbo, `0` EC errors, and stable sustained 10.8K-token Hermes + Strata execution. Remaining hardware maintenance: swap the dead `ML1220` 2-pin CMOS coin cell when convenient.
+- **Software follow-ups:** GRUB fix (`systemd.tpm2_wait=0` + `GRUB_SAVEDEFAULT=true`) applied on 2026-12-31. Remaining optional cleanups: disable KDE AC idle auto-suspend if running unattended Hermes jobs; mirror `/etc/udev/rules.d/99-xps9560-touchpad-pm.rules` & `/usr/lib/systemd/system-sleep/99-xps9560-touchpad.sh` into `xps15-9560/config/`; optional RAPL `PL1` cap (`25 W`) sweep to keep sustained CPU temps below `90 °C`.

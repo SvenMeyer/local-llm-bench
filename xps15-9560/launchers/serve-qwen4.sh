@@ -6,7 +6,7 @@
 #   QUANT=gsq-iq3xxs  ~/DEV/AI/serve-qwen4.sh       # ISTA-DASLab GSQ-RCO-IQ3_XXS (fastest, 665 slots, pcie_frac=0.62)
 #   QUANT=ud-q4kxl    ~/DEV/AI/serve-qwen4.sh       # Unsloth UD-Q4_K_XL (legacy Dec 8, no drafter)
 # Optional overrides:
-#   PORT=8099  CTX=16384  PREFILL=512  DFLASH2=1|0  PLE_IO=ram|direct  EFFORT=off|low|medium|high
+#   PORT=8099  CTX=65536  PREFILL=512  DFLASH2=1|0  PLE_IO=ram|direct  EFFORT=off|low|medium|high
 #   HOST=127.0.0.1  VRAM_RESERVE=48  PCIE_FRAC=""|0.62  POOL_WORKERS=3  SPEC=6  EXTRA="..."
 set -euo pipefail
 
@@ -22,7 +22,7 @@ mkdir -p "$LOGDIR"
 QUANT="${QUANT:-ud-iq3s-v35}"
 PORT="${PORT:-8099}"
 HOST="${HOST:-127.0.0.1}"
-CTX="${CTX:-16384}"
+CTX="${CTX:-65536}"
 PREFILL="${PREFILL:-512}"
 VRAM_RESERVE="${VRAM_RESERVE:-48}"
 POOL_WORKERS="${POOL_WORKERS:-3}"
@@ -69,13 +69,14 @@ stop_srv() {
     fi
     rm -f "$PIDFILE"
   fi
-  pkill -TERM -f "$SRV/serve/server.py" 2>/dev/null || true
+  pkill -TERM -f "serve/server.py" 2>/dev/null || true
   pkill -TERM -x strata 2>/dev/null || true
   for _ in $(seq 1 20); do
-    pgrep -x strata >/dev/null 2>&1 || break
+    pgrep -x strata >/dev/null 2>&1 || pgrep -f "serve/server.py" >/dev/null 2>&1 || break
     sleep 1
   done
   pkill -KILL -x strata 2>/dev/null || true
+  pkill -KILL -f "serve/server.py" 2>/dev/null || true
   if [[ -f "$TPIDFILE" ]]; then
     local tpid
     tpid=$(cat "$TPIDFILE" 2>/dev/null || true)
