@@ -159,7 +159,7 @@
     </div>
 
     <div class="chart-box">
-      <svg id="svg-speed" class="chart" viewBox="0 0 1140 490"></svg>
+      <svg id="svg-speed" class="chart" viewBox="0 0 1180 860"></svg>
     </div>
 
     <div class="legend">
@@ -189,7 +189,7 @@
     </div>
 
     <div class="chart-box">
-      <svg id="svg-wall" class="chart" viewBox="0 0 1140 490"></svg>
+      <svg id="svg-wall" class="chart" viewBox="0 0 1180 860"></svg>
     </div>
 
     <div class="legend">
@@ -561,7 +561,7 @@ function hideTip() { document.getElementById("tooltip").style.display = "none"; 
 function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
   const svg = document.getElementById(svgId);
   svg.innerHTML = "";
-  const W = 1140, H = 490, pad = { l: 74, r: 44, t: 28, b: 60 };
+  const W = 1180, H = 860, pad = { l: 74, r: 295, t: 36, b: 64 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const ym = Y_META[state.y];
 
@@ -582,12 +582,12 @@ function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
   svg.appendChild(defs);
 
   // Grid & axes
-  const yTicks = 6, xTicks = 7;
+  const yTicks = 10, xTicks = 7;
   for (let i = 0; i <= yTicks; i++) {
     const val = yMin + (i / yTicks) * (yMax - yMin);
     const y = sy(val);
-    svg.appendChild(el("line", { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: "#21262d", "stroke-width": 1 }));
-    svg.appendChild(el("text", { x: pad.l - 10, y: y + 4, "text-anchor": "end", fill: "#8b949e", "font-size": 11.5 }, val.toFixed(0) + ym.unit));
+    svg.appendChild(el("line", { x1: pad.l, y1: y, x2: pad.l + pw, y2: y, stroke: "#21262d", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: pad.l - 10, y: y + 4, "text-anchor": "end", fill: "#8b949e", "font-size": 12 }, val.toFixed(0) + ym.unit));
   }
   for (let i = 0; i <= xTicks; i++) {
     const val = xMeta.min + (i / xTicks) * (xMeta.max - xMeta.min);
@@ -596,18 +596,18 @@ function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
     const lbl = (xKey === "wall20_h" || xKey === "wall15_h") ? val.toFixed(1) + "h"
               : (xKey === "oe_min_task") ? Math.round(val) + "m"
               : Math.round(val).toLocaleString();
-    svg.appendChild(el("text", { x, y: H - pad.b + 20, "text-anchor": "middle", fill: "#8b949e", "font-size": 11.5 }, lbl));
+    svg.appendChild(el("text", { x, y: H - pad.b + 22, "text-anchor": "middle", fill: "#8b949e", "font-size": 12 }, lbl));
   }
 
   svg.appendChild(el("rect", { x: pad.l, y: pad.t, width: pw, height: ph, fill: "none", stroke: "#30363d", "stroke-width": 1.2 }));
-  svg.appendChild(el("text", { x: pad.l + pw / 2, y: H - 14, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 13, "font-weight": 600 }, xMeta.title));
-  svg.appendChild(el("text", { x: 20, y: pad.t + ph / 2, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 13, "font-weight": 600, transform: `rotate(-90 20 ${pad.t + ph / 2})` }, ym.title));
+  svg.appendChild(el("text", { x: pad.l + pw / 2, y: H - 14, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 13.5, "font-weight": 600 }, xMeta.title));
+  svg.appendChild(el("text", { x: 20, y: pad.t + ph / 2, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 13.5, "font-weight": 600, transform: `rotate(-90 20 ${pad.t + ph / 2})` }, ym.title));
 
   // Ideal corner hint
   if (lowerXBetter) {
-    svg.appendChild(el("text", { x: pad.l + 10, y: pad.t + 18, "text-anchor": "start", fill: "rgba(63,185,80,.55)", "font-size": 11.5, "font-weight": 700 }, "↖ Higher Score + Shorter Wall Time (Ideal)"));
+    svg.appendChild(el("text", { x: pad.l + 10, y: pad.t + 20, "text-anchor": "start", fill: "rgba(63,185,80,.62)", "font-size": 12, "font-weight": 700 }, "↖ Higher Score + Shorter Wall Time (Ideal)"));
   } else {
-    svg.appendChild(el("text", { x: W - pad.r - 10, y: pad.t + 18, "text-anchor": "end", fill: "rgba(63,185,80,.55)", "font-size": 11.5, "font-weight": 700 }, "↗ Higher Score + Faster Token Speed (Ideal)"));
+    svg.appendChild(el("text", { x: pad.l + pw - 10, y: pad.t + 20, "text-anchor": "end", fill: "rgba(63,185,80,.62)", "font-size": 12, "font-weight": 700 }, "↗ Higher Score + Faster Token Speed (Ideal)"));
   }
 
   // Horizontal full-precision / cloud ceiling reference lines
@@ -616,8 +616,8 @@ function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
       const rv = r[state.y];
       if (rv == null || rv < yMin || rv > yMax) continue;
       const ry = sy(rv);
-      svg.appendChild(el("line", { x1: pad.l, y1: ry, x2: W - pad.r, y2: ry, stroke: r.color, "stroke-width": 1.2, "stroke-dasharray": "5 5", opacity: 0.5 }));
-      svg.appendChild(el("text", { x: lowerXBetter ? (W - pad.r - 8) : (pad.l + 8), y: ry - 5, "text-anchor": lowerXBetter ? "end" : "start", fill: r.color, "font-size": 11, opacity: 0.88 }, `${r.label}: ${rv.toFixed(1)}${ym.unit}`));
+      svg.appendChild(el("line", { x1: pad.l, y1: ry, x2: pad.l + pw, y2: ry, stroke: r.color, "stroke-width": 1.2, "stroke-dasharray": "5 5", opacity: 0.48 }));
+      svg.appendChild(el("text", { x: pad.l + 8, y: ry - 6, "text-anchor": "start", fill: r.color, "font-size": 11.2, opacity: 0.88 }, `${r.label}: ${rv.toFixed(1)}${ym.unit}`));
     }
   }
 
@@ -631,7 +631,7 @@ function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
   const frontSet = new Set(front.map(p => p.id));
   if (front.length >= 2) {
     const d = front.map((p, i) => `${i === 0 ? "M" : "L"} ${sx(p[xKey]).toFixed(1)} ${sy(p[state.y]).toFixed(1)}`).join(" ");
-    svg.appendChild(el("path", { d, fill: "none", stroke: "#3fb950", "stroke-width": 2.1, "stroke-dasharray": "6 4", opacity: 0.72 }));
+    svg.appendChild(el("path", { d, fill: "none", stroke: "#3fb950", "stroke-width": 2.2, "stroke-dasharray": "6 4", opacity: 0.72 }));
   }
 
   // Upgrade vector: UD-Q4 Track-A -> UD-Q4 v0.2.48
@@ -644,14 +644,14 @@ function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
       svg.appendChild(el("line", {
         x1: x1 + (dx / len) * 12, y1: y1 + (dy / len) * 12,
         x2: x2 - (dx / len) * 15, y2: y2 - (dy / len) * 15,
-        stroke: "#3fb950", "stroke-width": 2.4, "stroke-dasharray": "5 3",
+        stroke: "#3fb950", "stroke-width": 2.5, "stroke-dasharray": "5 3",
         "marker-end": `url(#${svgId}-arr)`
       }));
-      const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2 - 9;
+      const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2 - 12;
       const deltaTxt = lowerXBetter
         ? `${(((pNew[xKey] - pOld[xKey]) / pOld[xKey]) * 100).toFixed(0)}% wall`
         : `+${(((pNew[xKey] - pOld[xKey]) / pOld[xKey]) * 100).toFixed(0)}%`;
-      svg.appendChild(el("text", { x: midX, y: midY, "text-anchor": "middle", fill: "#3fb950", "font-size": 11.2, "font-weight": 700 }, `v0.2.48: ${deltaTxt}`));
+      svg.appendChild(el("text", { x: midX, y: midY, "text-anchor": "middle", fill: "#3fb950", "font-size": 11.8, "font-weight": 700 }, `v0.2.48: ${deltaTxt}`));
     }
   }
 
@@ -664,19 +664,77 @@ function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
       const y1 = Math.max(pad.t, sy(m[state.y] + ci));
       const y2 = Math.min(H - pad.b, sy(m[state.y] - ci));
       const col = FAM_COLOR[m.family];
-      svg.appendChild(el("line", { x1: cx, y1, x2: cx, y2, stroke: col, "stroke-width": 1.3, opacity: 0.33 }));
-      svg.appendChild(el("line", { x1: cx - 4, y1, x2: cx + 4, y2: y1, stroke: col, "stroke-width": 1.3, opacity: 0.33 }));
-      svg.appendChild(el("line", { x1: cx - 4, y1: y2, x2: cx + 4, y2: y2, stroke: col, "stroke-width": 1.3, opacity: 0.33 }));
+      svg.appendChild(el("line", { x1: cx, y1, x2: cx, y2, stroke: col, "stroke-width": 1.4, opacity: 0.32 }));
+      svg.appendChild(el("line", { x1: cx - 4, y1, x2: cx + 4, y2: y1, stroke: col, "stroke-width": 1.4, opacity: 0.32 }));
+      svg.appendChild(el("line", { x1: cx - 4, y1: y2, x2: cx + 4, y2: y2, stroke: col, "stroke-width": 1.4, opacity: 0.32 }));
     }
   }
 
-  // Points + smart non-overlapping labels
-  for (const m of pts) {
+  // Prepare ALL labels strictly to the right of their points, then run 2D collision relaxation
+  const labelObjs = pts.map(m => {
     const cx = sx(m[xKey]), cy = sy(m[state.y]);
-    const col = m.color || FAM_COLOR[m.family];
     const r = m.family === "cloud" ? 7 : Math.max(6.5, Math.min(12.5, 4.5 + Math.sqrt(m.size_gb || 30) * 1.0));
+    const xStr = (xKey === "wall20_h" || xKey === "wall15_h") ? m[xKey].toFixed(2) + "h"
+               : (xKey === "oe_min_task") ? m[xKey].toFixed(1) + "m"
+               : (xKey === "pp5k_tps") ? Math.round(m[xKey]) + " t/s"
+               : m[xKey].toFixed(1) + " t/s";
+    const txt = `${m.short} (${m[state.y].toFixed(1)}${ym.unit}, ${xStr})`;
+    const estW = txt.length * 6.8 + 10;
+    // Slight tie-breaker bias when two points share identical Y (e.g., UD-Q4 v0.2.48 vs Track-A):
+    // place the champion slightly above and legacy slightly below so the horizontal upgrade arrow stays completely unobstructed.
+    let initY = cy + 4;
+    if (m.id === "nc-udq4-v48" && pOld) initY = cy - 14;
+    if (m.id === "nc-udq4-trka" && pNew) initY = cy + 20;
+    return { m, cx, cy, r, txt, lx: cx + r + 10, ly: initY, estW };
+  });
+
+  // Iterative vertical separation for any two labels whose horizontal spans overlap (or collide with another point's dot)
+  const minSep = 24;
+  for (let iter = 0; iter < 40; iter++) {
+    let moved = false;
+    labelObjs.sort((a, b) => a.ly - b.ly || a.lx - b.lx);
+    for (let i = 0; i < labelObjs.length; i++) {
+      for (let j = i + 1; j < labelObjs.length; j++) {
+        const a = labelObjs[i], b = labelObjs[j];
+        const xOverlap = (a.lx < b.lx + b.estW + 10) && (b.lx < a.lx + a.estW + 10);
+        if (!xOverlap) continue;
+        const dy = b.ly - a.ly;
+        if (dy < minSep) {
+          const push = (minSep - dy) / 2 + 0.5;
+          a.ly -= push;
+          b.ly += push;
+          moved = true;
+        }
+      }
+    }
+    // Keep labels clear of any other point's dot when label starts to the left of that dot
+    for (const a of labelObjs) {
+      for (const b of labelObjs) {
+        if (a === b) continue;
+        if (b.cx >= a.lx - 6 && b.cx <= a.lx + a.estW + 6 && Math.abs((a.ly - 4) - b.cy) < b.r + 12) {
+          a.ly += (a.ly - 4 >= b.cy) ? 6 : -6;
+          moved = true;
+        }
+      }
+      a.ly = Math.max(pad.t + 16, Math.min(H - pad.b - 6, a.ly));
+    }
+    if (!moved) break;
+  }
+
+  // Draw dots, subtle leader lines when nudged, and right-aligned labels
+  for (const obj of labelObjs) {
+    const { m, cx, cy, r, txt, lx, ly } = obj;
+    const col = m.color || FAM_COLOR[m.family];
     const isHollow = (xKey === "wall20_h" && m.projectedWall20);
     const g = el("g", { style: "cursor:pointer" });
+
+    // Subtle leader line if label was vertically shifted from dot center
+    if (Math.abs((ly - 4) - cy) > 6) {
+      g.appendChild(el("polyline", {
+        points: `${(cx + r + 2).toFixed(1)},${cy.toFixed(1)} ${(lx - 4).toFixed(1)},${(ly - 4).toFixed(1)}`,
+        fill: "none", stroke: col, "stroke-width": 1.1, opacity: 0.55
+      }));
+    }
 
     if (m.defaultPick) {
       g.appendChild(el("circle", { cx, cy, r: r + 5.5, fill: col, opacity: 0.18 }));
@@ -693,50 +751,17 @@ function drawChart(svgId, xKey, xMeta, lowerXBetter, includeCloudPoints) {
       opacity: m.family === "retired" ? 0.72 : 0.95
     }));
 
-    const basePos = lowerXBetter ? (m.wLbl || { dx: 12, dy: -8, a: "start" }) : (m.sLbl || { dx: 12, dy: -8, a: "start" });
-    let lx = basePos.dx, ly = basePos.dy, anchor = basePos.a;
-
-    // Fine-tuned offsets to prevent any text collisions across modes
-    if (xKey === "agent_tps" && m.id === "nc-udq4-v48") { lx = -14; ly = -13; anchor = "end"; }
-    if (xKey === "agent_tps" && m.id === "nc-udq4-trka") { lx = -14; ly = 16; anchor = "end"; }
-    if (xKey === "agent_tps" && m.id === "nc-iq3s") { lx = 14; ly = -8; anchor = "start"; }
-    if (xKey === "agent_tps" && m.id === "nc-iq3xxs") { lx = 14; ly = 16; anchor = "start"; }
-    if (xKey === "pcap_tps" && m.id === "nc-udq4-v48") { lx = 12; ly = -13; anchor = "start"; }
-    if (xKey === "pcap_tps" && m.id === "nc-udq4-trka") { lx = -12; ly = 16; anchor = "end"; }
-    if (xKey === "pcap_tps" && m.id === "nc-iq3s") { lx = 14; ly = -8; anchor = "start"; }
-    if (xKey === "pcap_tps" && m.id === "nc-iq3xxs") { lx = 14; ly = 15; anchor = "start"; }
-    if (xKey === "wall20_h" && m.id === "nc-udq4-v48") { lx = -12; ly = -13; anchor = "end"; }
-    if (xKey === "wall20_h" && m.id === "nc-udq4-trka") { lx = 14; ly = -10; anchor = "start"; }
-    if (xKey === "wall20_h" && m.id === "nc-iq3xxs") { lx = -14; ly = 16; anchor = "end"; }
-    if (xKey === "wall20_h" && m.id === "nc-iq3s") { lx = 14; ly = 6; anchor = "start"; }
-    if (xKey === "wall20_h" && m.id === "q4-gsq-iq3xxs") { lx = -12; ly = 16; anchor = "end"; }
-    if (xKey === "wall20_h" && m.id === "q4-v35-iq3s") { lx = 14; ly = -8; anchor = "start"; }
-    if (xKey === "wall20_h" && m.id === "ref-ds41") { lx = 12; ly = 4; anchor = "start"; }
-    if (xKey === "wall20_h" && m.id === "ref-claude") { lx = 12; ly = -8; anchor = "start"; }
-    if (xKey === "wall15_h" && m.id === "nc-udq4-v48") { lx = 12; ly = -14; anchor = "start"; }
-    if (xKey === "wall15_h" && m.id === "nc-udq4-trka") { lx = 12; ly = 16; anchor = "start"; }
-    if (xKey === "wall15_h" && m.id === "nc-iq3s") { lx = -12; ly = 14; anchor = "end"; }
-    if (xKey === "oe_min_task" && m.id === "nc-udq4-v48") { lx = 12; ly = -12; anchor = "start"; }
-    if (xKey === "oe_min_task" && m.id === "nc-udq4-trka") { lx = -12; ly = 16; anchor = "end"; }
-    if (xKey === "oe_min_task" && m.id === "nc-iq3s") { lx = 12; ly = -8; anchor = "start"; }
-    if (xKey === "oe_min_task" && m.id === "nc-iq3xxs") { lx = 12; ly = 15; anchor = "start"; }
-    if (xKey === "oe_min_task" && m.id === "q4-v35-iq3s") { lx = 12; ly = -10; anchor = "start"; }
-    if (xKey === "oe_min_task" && m.id === "q4-gsq-iq3xxs") { lx = -12; ly = 16; anchor = "end"; }
-
-    if (cx + lx > W - pad.r - 130 && anchor === "start") { anchor = "end"; lx = -14; }
-    if (cx + lx < pad.l + 130 && anchor === "end") { anchor = "start"; lx = 14; }
-
-    const xStr = (xKey === "wall20_h" || xKey === "wall15_h") ? m[xKey].toFixed(2) + "h"
-               : (xKey === "oe_min_task") ? m[xKey].toFixed(1) + "m"
-               : (xKey === "pp5k_tps") ? Math.round(m[xKey]) + " t/s"
-               : m[xKey].toFixed(1) + " t/s";
-    const lblTxt = `${m.short} (${m[state.y].toFixed(1)}${ym.unit}, ${xStr})`;
+    // Dark pill backdrop behind label text so gridlines/CI bars never cut through letters
+    g.appendChild(el("rect", {
+      x: lx - 3, y: ly - 13, width: obj.estW - 2, height: 17, rx: 3,
+      fill: "#161b22", opacity: 0.78
+    }));
     g.appendChild(el("text", {
-      x: cx + lx, y: cy + ly, "text-anchor": anchor,
-      fill: m.defaultPick ? "#ffffff" : "#c9d1d9",
-      "font-size": m.defaultPick ? 12 : 11.2,
+      x: lx, y: ly, "text-anchor": "start",
+      fill: m.defaultPick ? "#ffffff" : "#d0d7de",
+      "font-size": m.defaultPick ? 12.2 : 11.6,
       "font-weight": m.defaultPick ? 700 : 500
-    }, lblTxt));
+    }, txt));
 
     g.addEventListener("mouseenter", e => showTip(e, m));
     g.addEventListener("mousemove", moveTip);
