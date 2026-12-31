@@ -71,6 +71,9 @@
   .pill.b { background: rgba(88,166,255,.18); color: var(--accent); }
   .pill.a { background: rgba(210,153,34,.18); color: var(--amber); }
   code { background: #21262d; padding: 1px 5px; border-radius: 4px; font-size: 11.6px; }
+  pre { background: #0d1117; border: 1px solid var(--bd); border-radius: 8px; padding: 11px 13px; overflow-x: auto; font-size: 12px; line-height: 1.5; color: #c9d1d9; margin: 8px 0 12px; white-space: pre-wrap; word-break: break-word; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
   a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
   .tooltip {
     position: fixed; pointer-events: none; z-index: 999; display: none;
@@ -95,7 +98,7 @@
   <h1>Mistral 5 Nano (NemoChonk-95B) vs. Qwen3.8-Flash-Next (125B)</h1>
   <p class="sub">
     <strong>Published:</strong> 2026-12-31 · <strong>Workstation:</strong> Dell XPS 15 9530 · RTX 4070 Laptop <strong>8 GB VRAM</strong> (35 W steady TDP, <code>gpu_unlock</code> on <code>0000:01:00.0</code>) + Intel i7-13700H (AVX-VNNI) + 125 GiB DDR5 · 8-bit KV (<code>q8_0</code>/<code>int8</code>) + Flash Attention ON<br>
-    <strong>Benchmarks:</strong> <a href="https://huggingface.co/datasets/DogukanUrker/PatchEval" target="_blank" rel="noopener">BenchKit PatchEval <code>pilot-20</code></a> (20 real Python repo bugfixes, hidden tests) &amp; <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard" target="_blank" rel="noopener">OpenEvals Local LLM Leaderboard v0.2</a> (2026-12-29 snapshot)
+    <strong>Benchmarks:</strong> <a href="https://huggingface.co/datasets/DogukanUrker/PatchEval" target="_blank" rel="noopener">BenchKit PatchEval <code>pilot-20</code></a> (20 real Python repo bugfixes, hidden tests) &amp; <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard" target="_blank" rel="noopener">OpenEvals Local LLM Leaderboard v0.2</a> (2026-12-29 snapshot) · <strong>Harness:</strong> <a href="#pi-codemode">Pi <code>codemode:only</code> + guidance prompt ↓</a> · <strong>Fork:</strong> <a href="https://github.com/SvenMeyer/Strata/tree/rtx40xx-8gb" target="_blank" rel="noopener"><code>SvenMeyer/Strata@rtx40xx-8gb</code></a>
   </p>
 
   <div class="grid">
@@ -136,7 +139,7 @@
       </div>
       <div class="tbox">
         <div class="tdate" style="color:var(--green)">2026-12-21 &amp; 2026-12-26 · NemoChonk Full PatchEval 20/20</div>
-        <strong>Dec 21:</strong> <code>UD-Q4_K_XL</code> on legacy <code>Strata-track-a</code> (<code>v0.2.35</code>, 529 slots, <code>codemode:only</code>) hit <strong>17/20 (85%)</strong> in <strong>5.74 h</strong> (<code>17.19 t/s</code> stream, 33.5% brake).<br>
+        <strong>Dec 21:</strong> <code>UD-Q4_K_XL</code> on legacy <code>Strata-track-a</code> (<code>v0.2.35</code>, 529 slots, <a href="#pi-codemode"><code>codemode:only</code></a>) hit <strong>17/20 (85%)</strong> in <strong>5.74 h</strong> (<code>17.19 t/s</code> stream, 33.5% brake).<br>
         <strong>Dec 26:</strong> <code>GSQ-RCO IQ3_XXS</code> on <code>Strata-v0242-ncx-best</code> (<code>POWERCAP=1</code>) hit <strong>17/20 (85%, 0 TO)</strong> in <strong>5.59 h</strong> (<strong>29.43 t/s</strong> stream, 0.17% brake); <code>IQ3_S</code> matched <strong>7/8 (87.5%)</strong> with -10.9% tokens.
       </div>
       <div class="tbox">
@@ -229,6 +232,42 @@
     <div class="callout">
       <strong>Bottom line:</strong> On our 8 GB RTX 4070 Laptop, <strong>Mistral 5 Nano (NemoChonk-Nano-95B)</strong> now beats <strong>Qwen3.8-Flash-Next (125B)</strong> on <strong>every single axis simultaneously</strong> — intelligence (<code>+9.1 to +12.6</code> OpenEvals Index, <code>3×–4×</code> higher Terminal-Bench 4.1, <code>+2/20</code> PatchEval), disk/RAM footprint (<code>37–53 GB</code> vs <code>68–84 GB</code>), real-agent speed, prefill speed, and 20-task wall time. And with <code>Strata-v0247-ncx-best</code> bringing native <code>UD-Q4_K_XL</code> into <code>ncx</code>, we no longer have to trade off Q4 quality for IQ3 speed: <code>UD-Q4_K_XL</code> (<code>~99.2</code> Kindex / <code>77.30</code> OpenEvals Index) now streams at <strong><code>23.5 t/s</code></strong> in real PatchEval (<code>34.6 t/s</code> <code>POWERCAP=1</code>) while emitting <strong>33–37% fewer tokens</strong> than <code>IQ3_S</code>.
     </div>
+  </section>
+
+  <!-- SECTION 5: PI CODEMODE SETUP & GUIDANCE PROMPT -->
+  <section id="pi-codemode">
+    <h2>5. How to Enable Pi Code Mode (<code>codemode:only</code>) + NemoChonk Guidance Prompt</h2>
+    <p class="sec-sub">
+      NemoChonk-Nano-95B is not post-trained specifically for <a href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">Pi</a>'s QuickJS <code>codemode</code> tool: under Pi's default <code>codemode:on</code> it issues <strong>0</strong> codemode calls, and under bare <code>codemode:only</code> it writes valid JS but returns raw unfiltered dumps. Combining <strong><code>codemode:only</code></strong> with the ~150-token system prompt guidance below fixes both — delivering <strong>95.1% clean JS scripts</strong>, <strong>-26.7% to -49.2%</strong> smaller prefill context, <strong>17/20</strong> PatchEval, and <strong>-15.7%</strong> shorter wall time than <code>oppi</code> on <code>t07</code> (verified on Pi <code>v1.10.0–v1.12.0</code>).
+    </p>
+    <div class="two-col">
+      <div>
+        <h3>1. Enable <code>codemode:only</code> in <code>~/.pi/agent/settings.json</code></h3>
+        <pre><code>{
+  "defaultTools": ["+codemode"],
+  "codemode": { "mode": "only" }
+}</code></pre>
+        <p class="foot" style="margin-top:0">
+          Or per run: <code>pi --tools +codemode --append-system-prompt codemode-guidance.txt</code> (in BenchKit: <code>BENCHKIT_PI_TOOLS=+codemode</code>, <code>BENCHKIT_PI_SETTINGS='{"codemode":{"mode":"only"}}'</code>, <code>BENCHKIT_PI_APPEND_PROMPT=...</code>).
+        </p>
+      </div>
+      <div>
+        <h3>2. Drop-in Extension or Setup Guide</h3>
+        <div class="callout blue" style="margin-top:8px">
+          <strong>Full setup &amp; BenchKit recipe:</strong><br>
+          · <a href="https://github.com/SvenMeyer/local-llm-bench/blob/main/docs/pi-codemode-setup.md" target="_blank" rel="noopener"><code>docs/pi-codemode-setup.md</code></a> (settings, CLI flags, BenchKit env vars)<br>
+          · <a href="https://github.com/SvenMeyer/local-llm-bench/blob/main/bench/extensions/codemode-guidance.ts" target="_blank" rel="noopener"><code>bench/extensions/codemode-guidance.ts</code></a> (copy into <code>~/.pi/agent/extensions/</code> to auto-inject only when <code>codemode</code> is active)<br>
+          · <a href="2026-12-21_patcheval-pi-codemode-report.html">2026-12-21 Pi <code>codemode:only</code> PatchEval deep-dive report</a>
+        </div>
+      </div>
+    </div>
+    <h3>3. Exact System Prompt Guidance Appended for NemoChonk</h3>
+    <pre><code>When calling `codemode`, write tight JavaScript that keeps returned context small:
+- Never return raw logs, large files, or unfiltered directory/command dumps. Parse, filter, slice, and aggregate inside JavaScript first, returning only compact extracted facts or relevant lines.
+- Start read-heavy or exploratory scripts with `// @options: {"max_output_tokens": 2000}` unless you specifically need more.
+- Return compact plain text (e.g. `lines.join("\n")`) or small summary objects—never verbose per-line `{line, text}` JSON arrays.
+- Batch independent reads, checks, or edits into a single script with `Promise.allSettled([...])` instead of issuing serial turns; for read-only questions, aim to gather what you need in 1–2 scripts and answer.
+- Remember tool shapes: `tools.read({ path, offset?, limit? })` takes an object and returns a string; `tools.bash({ command, timeout? })` returns `{ output, exit_code, truncated }` (use `.output`, never `.stdout`); use `store(k, v)` / `load(k)` to keep small state across scripts.</code></pre>
   </section>
 </div>
 
