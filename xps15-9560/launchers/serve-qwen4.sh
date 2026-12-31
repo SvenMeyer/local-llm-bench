@@ -6,8 +6,8 @@
 #   QUANT=gsq-iq3xxs  ~/DEV/AI/serve-qwen4.sh       # ISTA-DASLab GSQ-RCO-IQ3_XXS (fastest, 665 slots, pcie_frac=0.62)
 #   QUANT=ud-q4kxl    ~/DEV/AI/serve-qwen4.sh       # Unsloth UD-Q4_K_XL (legacy Dec 8, no drafter)
 # Optional overrides:
-#   PORT=8099  CTX=65536  PREFILL=512  DFLASH2=1|0  PLE_IO=ram|direct  EFFORT=off|low|medium|high
-#   HOST=127.0.0.1  VRAM_RESERVE=48  PCIE_FRAC=""|0.62  POOL_WORKERS=3  SPEC=6  EXTRA="..."
+#   PORT=8099  CTX=65536  PREFILL=1024  KV_RESIDENT=8192  DFLASH2=1|0  PLE_IO=direct|mmap|ram  EFFORT=off|low|medium|high
+#   HOST=127.0.0.1  VRAM_RESERVE=48  PCIE_FRAC=0.35  POOL_WORKERS=3  SPEC=4  DRAFT_CONF=0.60  EXTRA="..."
 set -euo pipefail
 
 ENGDIR="${ENGDIR:-$HOME/DEV/AI/engines/strata-q4-lite-0.1.100-cuda12}"
@@ -23,7 +23,8 @@ QUANT="${QUANT:-ud-iq3s-v35}"
 PORT="${PORT:-8099}"
 HOST="${HOST:-127.0.0.1}"
 CTX="${CTX:-65536}"
-PREFILL="${PREFILL:-512}"
+PREFILL="${PREFILL:-1024}"
+KV_RESIDENT="${KV_RESIDENT:-8192}"
 VRAM_RESERVE="${VRAM_RESERVE:-48}"
 POOL_WORKERS="${POOL_WORKERS:-3}"
 EFFORT="${EFFORT:-}"
@@ -35,21 +36,24 @@ if [[ "$QUANT" == "ud-q4kxl" || "$QUANT" == "unsloth" ]]; then
   PLE_IO="${PLE_IO:-direct}"
   DFLASH2="${DFLASH2:-0}"
   SPEC="${SPEC:-2}"
+  DRAFT_CONF="${DRAFT_CONF:-0.35}"
   PCIE_FRAC="${PCIE_FRAC:-}"
 elif [[ "$QUANT" == "gsq-iq3xxs" || "$QUANT" == "iq3xxs" ]]; then
   OP="${OP:-$HOME/.cache/huggingface/packs/qwen4-35b-gsq-iq3xxs-official}"
   MODEL_NAME="${MODEL_NAME:-qwen4-35b-a3b-gsq-iq3xxs-strata}"
   PLE_IO="${PLE_IO:-direct}"
   DFLASH2="${DFLASH2:-1}"
-  SPEC="${SPEC:-6}"
-  PCIE_FRAC="${PCIE_FRAC:-0.62}"
+  SPEC="${SPEC:-4}"
+  DRAFT_CONF="${DRAFT_CONF:-0.60}"
+  PCIE_FRAC="${PCIE_FRAC:-0.35}"
 else
   OP="${OP:-$HOME/.cache/huggingface/packs/qwen4-35b-ud-iq3s-v35-official}"
   MODEL_NAME="${MODEL_NAME:-qwen4-35b-a3b-ud-iq3s-v35-strata}"
   PLE_IO="${PLE_IO:-direct}"
   DFLASH2="${DFLASH2:-1}"
-  SPEC="${SPEC:-6}"
-  PCIE_FRAC="${PCIE_FRAC:-}"
+  SPEC="${SPEC:-4}"
+  DRAFT_CONF="${DRAFT_CONF:-0.60}"
+  PCIE_FRAC="${PCIE_FRAC:-0.35}"
 fi
 
 TELEMETRY="${TELEMETRY:-1}"
@@ -123,6 +127,7 @@ args=(
 )
 
 [[ -n "$PCIE_FRAC" ]] && args+=(--pcie-frac "$PCIE_FRAC")
+[[ -n "$KV_RESIDENT" && "$KV_RESIDENT" != "0" ]] && args+=(--kv-resident "$KV_RESIDENT")
 
 if [[ "$DFLASH2" == "1" ]]; then
   args+=(
@@ -131,7 +136,7 @@ if [[ "$DFLASH2" == "1" ]]; then
     --draft-model "$DF2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack"
     --draft-fallback none
     --mtp-draft-vocab "$DF2/draft_vocab.bin"
-    --draft-conf 0.35
+    --draft-conf "$DRAFT_CONF"
     --draft-tap block-input
   )
 fi
@@ -159,7 +164,24 @@ json.dump({
         "STRATA_ROUTE_TAIL_SKIP": "0",
         "STRATA_NATIVE_DENSE_ARENA": "1",
         "STRATA_CUDA_STACK_BYTES": "256",
-        "STRATA_HC_Q8": "0",
+        "STRATA_KV_AUTO_RESIDENT": "0",
+        "STRATA_HC_Q8": "1",
+        "STRATA_CPU_IQ_ALL_EXACT1": "1",
+        "STRATA_QFUSE": "1",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_ATTN_DAILY": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_TSUM": "1",
+        "STRATA_GR_NORM_FAST": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_PLE_BATCH_FUSED": "1",
+        "STRATA_IQ4NL_GATHER_VECTOR": "1",
+        "STRATA_GDN_AB_KBURST": "1",
+        "STRATA_ADAPT_FETCH": "2",
+        "STRATA_ADAPT_FETCH_DMA": "1",
+        "STRATA_ADAPT_FETCH_MIN": "0",
+        "STRATA_ADAPT_FETCH_MARGIN": "0.2",
     },
     "gpu": 0,
     "gpus_asked": True,

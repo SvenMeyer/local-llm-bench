@@ -60,16 +60,15 @@ PLE_IO=ram ~/DEV/AI/serve-qwen4.sh start
 EFFORT=off CTX=32768 ~/DEV/AI/serve-qwen4.sh start
 ```
 
-## Summary of Measured Results (`Qwen4-35B-A3B`, 16k `int8` KV, AC `P0`, Strata `v0.2.47` / `0.1.99`)
+## Summary of Measured Results (`Qwen4-35B-A3B`, `CTX=65536` `int8` KV, AC-only `P0`, Strata `v0.2.48` / `0.1.100`)
 
-| Quant / Config | Drafter | `LAZY` / `pcie_frac` | Short Code / Med Code / Sampled TG | 595-tok PP | GPU Slots (Free VRAM) | RAM Free |
-|---|---|---|---:|---:|---|---:|
-| **`v3.5 UD-IQ3_S` (default, 96.1% rec)** | **DFlash2** | **`LAZY` / `auto (0.55)`** | **`23.9` / `19.5` / `16.1` tok/s** | **`159.1` tok/s** | **`473` slots (`174 MiB`)** | **`13.0 GiB`** |
-| `GSQ-RCO-IQ3_XXS` (`93.2%` rec) | DFlash2 | `LAZY` / `0.62` | `23.4` / `21.0` / `17.2` tok/s | `151.8` tok/s | `665` slots (`176 MiB`) | `15.5 GiB` |
-| *`GSQ-RCO-IQ3_XXS` (stock `0.1.99`)* | *DFlash2* | *`EAGER` / `1.00`* | *`19.8` / `16.9` / `12.8` tok/s* | *`156.6` tok/s* | *`408` slots (`292 MiB`)* | *`14.7 GiB`* |
-| *`UD-Q4_K_XL` (Dec 21, `0.1.84`)* | *None* | *`EAGER` / auto* | *`15.4` tok/s* | *—* | *`266` slots (`234 MiB`)* | *`7.5 GiB`* |
+| Quant / Config | Drafter | `pcie_frac` / `kv_res` | `p1` / `p2` / `p3` TG | 10.8K T1 PP / TG | 11.1K T2 TG | GPU Slots (`vfree`) |
+|---|---|---|---:|---:|---:|---|
+| **`v3.5 UD-IQ3_S` (default, overnight champ)** | **DF2 `--spec 4` `conf=0.60`** | **`0.35` / `8192` (`pf=1024`, `HC_Q8=1`, `AF2+DMA`)** | **`25.6` / `23.9` / `19.9` t/s** | **`152.7` / `16.8` t/s (`86.0 s`)** | **`17.7` t/s (`16.3 s`)** | **`613` (`220 MiB`)** |
+| `GSQ-RCO-IQ3_XXS` (`93.2%` rec, same stack) | DF2 `--spec 4` `conf=0.60` | `0.35` / `8192` (`pf=1024`, `HC_Q8=1`, `AF2+DMA`) | `25.9` / `22.9` / `20.1` t/s | `155.8` / `15.9` t/s (`85.6 s`) | `18.3` t/s (`15.9 s`) | `854` (`220 MiB`) |
+| *`v3.5 UD-IQ3_S` (stock `0.1.100-64k`, 2-pass)* | *DF2 `--spec 6` `conf=0.35`* | *auto `0.60` / `16384` (`pf=512`, `HC_Q8=0`)* | *`21.4` / `18.8` / `14.8` t/s* | *`131.1` / `11.9` t/s (`104.0 s`)* | *`13.5` t/s (`21.2 s`)* | *`367` (`174 MiB`)* |
 
-See [`reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md) for the initial AC-powered baseline, [`reports/2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md) for the `v0.2.42` (`0.1.94` vs `0.1.84`, EC-clamped) benchmark, [`reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md`](reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md) for the unthrottled AC `P0` `v0.2.47` (`0.1.99`) tuning & `LAZY` + `v3.5 UD-IQ3_S` head-to-head benchmark, and [`reports/2027-01-01_strata-v0248-qwen4-35b-bench.md`](reports/2027-01-01_strata-v0248-qwen4-35b-bench.md) for the AC-only `v0.2.48` (`0.1.100` vs `0.1.99`, `16K` & `64K`) check (`IQ4_XS` `#12408` parity fix, flat Pascal speed, `0` EC errors).
+See [`reports/2027-01-01_overnight-pascal-4gb-tuning-report.md`](reports/2027-01-01_overnight-pascal-4gb-tuning-report.md) for the full 126-arm overnight campaign (**`-20.8%` `p123` wall, `+41.2%` 10.8K T1 decode, `+31.1%` 11.1K T2 decode, `+67.0%` GPU slots `367 → 613`, `+46 MiB` free VRAM, `0` EC errors**) and concrete Pascal `sm_61` engine PR notes. Earlier reports: [`2027-01-01_strata-v0248-qwen4-35b-bench.md`](reports/2027-01-01_strata-v0248-qwen4-35b-bench.md), [`2026-12-31_strata-v0247-ac-qwen4-35b-bench.md`](reports/2026-12-31_strata-v0247-ac-qwen4-35b-bench.md), [`2026-12-25_strata-v0242-qwen4-35b-bench.md`](reports/2026-12-25_strata-v0242-qwen4-35b-bench.md), [`2026-12-21_initial-setup-and-qwen4-35b-bench.md`](reports/2026-12-21_initial-setup-and-qwen4-35b-bench.md).
 
 ## Summary of Measured Results (`LFM3-1.7B` `QAD-Q4_0`, `llama.cpp` `b13565`, `Q8_0` KV, FA on)
 
