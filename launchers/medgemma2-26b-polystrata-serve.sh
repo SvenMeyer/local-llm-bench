@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # MedGemma-2 26B-A4B (Unsloth UD-Q4_K_XL) on PolyStrata (strata-poly + elastic GPU strata-vision).
 # Tuned for Dell XPS 15 9530 (RTX 4070 Laptop 8 GB sm_89 + i7-13700H AVX-VNNI + 125 GB RAM, gpu_unlock active).
-# Verified 2027-01-02 (2-pass reversed ABBA vs llama.cpp b13604, 64k int8 KV, steady 34.5 W, 0 s thermal brake):
-#   - Short medical Q&A (greedy):    57.0-58.3 t/s (1.70-1.74x vs llama.cpp 33.5 t/s)
-#   - Short medical Q&A (Studio 1.0): 53.5 t/s     (1.79x vs llama.cpp 29.9 t/s)
-#   - 11k clinical research PP / TG: 1,196 t/s PP (2.44x vs 491 t/s) | 50.7 t/s Studio TG (1.65x vs 30.8 t/s)
-#   - 28k / 55k clinical stress:     1,196 / 1,037 t/s PP | 43.0 / 29.4-33.0 t/s TG (8/8 needle recall @ 55k, 0 brakes)
-#   - Elastic GPU Vision (mmproj-F16): 72.7 t/s decode, 11/11 lab OCR recall, 0 MiB idle VRAM (releases immediately)
-#   - Server default logit_bias {"1": -10} via SvenMeyer/PolyStrata feat/medgemma2-default-logit-bias (0/12 empty follow-ups)
+# Auto-enables the verified 25-feature sm89-8g-linux-partial CUDA tier + Gemma4 GPU doorbell + Flash-Decode Q8 (dim=512/256)
+# + native Q5_1 GeGLU grouped MoE + AVX-VNNI Q5_1/Q8_0 CPU kernels (zero manual engine env vars needed).
+# Verified 2027-01-02 (per-turn-cooled 2-pass reversed ABBA, 64k int8 KV, MTP window 5 + --leviathan, 0 VRAM guard events):
+#   - Stock balanced (~34.0 W steady):  Short 63.5-63.6 t/s G / 60.6-61.1 t/s S | 11k 63.3 G / 64.9 S
+#                                       28k 55.5-60.3 G / 56.4-60.4 S | 56k 57.3 t/s G (1.73x) / 67.4 t/s S (1.79x), 8/8 needle
+#   - POWERCAP=1 (performance, ~39.4 W): Short 75.5-76.0 G / 60.5-66.0 S | 11k 71.1 G / 65.0 S
+#                                       28k 63.3-65.5 G / 66.0 S | 56k 59.9-60.6 t/s G / 69.6 t/s S (0 s brakes @ 56k, 8/8 needle)
+#   - Elastic GPU Vision (mmproj-F16):  11/11 lab OCR recall, 0 MiB idle VRAM (releases immediately after encode)
+#   - Default logit_bias {"1": -10}:    12/12 non-empty multi-turn follow-ups (53/53 PolyStrata Python server tests pass)
 #
 # Usage: ./launchers/medgemma2-26b-polystrata-serve.sh [stop]
 # Optional env overrides:
-#   PORT=8097  HOST=127.0.0.1  CTX=65536  VRAM_RESERVE=256  MTP_WINDOW=4  NOMTP=0
+#   PORT=8097  HOST=127.0.0.1  CTX=65536  VRAM_RESERVE=256  MTP_WINDOW=5  NOMTP=0
 #   VISION=1|0  VISION_TOKENS=560  THREADS=""  PIN_WORKERS=""  POWERCAP=0|1  OPEN=0|1  EXTRA="..."
 set -uo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -40,7 +42,7 @@ PORT=${PORT:-8097}
 HOST=${HOST:-127.0.0.1}
 CTX=${CTX:-65536}
 VRAM_RESERVE=${VRAM_RESERVE:-256}
-MTP_WINDOW=${MTP_WINDOW:-4}
+MTP_WINDOW=${MTP_WINDOW:-5}
 NOMTP=${NOMTP:-0}
 VISION=${VISION:-1}
 VISION_TOKENS=${VISION_TOKENS:-560}
@@ -89,7 +91,10 @@ stop
 if [[ "$POWERCAP" == "1" ]]; then
   if [[ -x "$POWERCAP_BIN" ]]; then
     sudo -n "$POWERCAP_BIN" reset >/dev/null 2>&1 || true
-    sudo -n "$POWERCAP_BIN" apply --profile performance --vram-clk 7001 --gpu-clk 1200 --cpu-pl1 18 --cpu-pl2 28 --cpu-tw 16 --epp performance >/dev/null \
+    # Verified 2027-01-02: stock clocks + --profile performance --epp performance lifts sustained GPU TDP
+    # 34.5 W -> 39.4 W with 0 s brakes at 56k (+10-13% TG: 59.9-60.6 G / 69.6 S). Avoid clamping CPU PL1=18 W
+    # or VRAM=7001 MHz on MedGemma-2 (regresses 56k TG by -7% to -10%).
+    sudo -n "$POWERCAP_BIN" apply --profile performance --epp performance >/dev/null \
       && touch /tmp/medgemma2-powercap-active \
       || echo "WARNING: POWERCAP=1 failed; continuing at stock power" >&2
   else

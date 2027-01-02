@@ -6,7 +6,7 @@
     "PORT": "8097",
     "CTX": "65536",
     "VRAM_RESERVE": "256",
-    "MTP_WINDOW": "4",
+    "MTP_WINDOW": "5",
     "VISION": "1",
     "VISION_TOKENS": "560"
   },
@@ -14,6 +14,6 @@
   "ctx": 65536,
   "kv": "int8",
   "vision": true,
-  "measured": "2027-01-02 cooled 2-pass reversed ABBA vs llama.cpp b13604 (UD-Q4_K_XL, 64k int8 KV, --vram-pool, MTP window 4 + --leviathan, steady 34.5 W, 0 s brake): short medical Q&A 57.0-58.3 t/s greedy (1.70-1.74x), 53.5 t/s Studio temp=1.0 think=ON (1.79x); 11k clinical research PP 1,196 t/s (2.44-2.46x) & TG 50.7 t/s Studio (1.65x); 28k/55k stress 1,196/1,037 t/s PP & 43.0/29.4-33.0 t/s TG (8/8 needle recall @ 55k); elastic GPU vision 72.7 t/s decode (11/11 lab OCR recall, 0 MiB idle VRAM). See docs/2027-01-02_benchmark_medgemma2-26b-polystrata.md.",
-  "notes": "Runs on SvenMeyer/PolyStrata (feat/medgemma2-default-logit-bias, built natively sm_89 + AVX-VNNI in ~/DEV/AI/engines/PolyStrata). Default server sampling.logit_bias {\"1\": -10} eliminates MedGemma-2 <eos> empty follow-ups (0/12). Connect Unsloth Studio via Settings > Connections -> http://127.0.0.1:8097/v1. Legacy llama.cpp fallback kept in profiles/medgemma2-26b-a4b-llamacpp.json."
+  "measured": "2027-01-02 per-turn-cooled 2-pass reversed ABBA (UD-Q4_K_XL, 64k int8 KV, --vram-pool, MTP window 5 + --leviathan, auto sm89-8g-linux-partial tier, 0 VRAM guard events, 1,007 cached experts): stock balanced (~34.0 W) short 63.5-63.6 G / 60.6-61.1 S, 11k 63.3 G / 64.9 S, 28k 55.5-60.3 G / 56.4-60.4 S, 56k 57.3 t/s G (1.73x vs rollback, 1.74-1.95x vs pre-opt 29.4-33.0 t/s) / 67.4 t/s S (1.79x), 8/8 needle @ 56k; optional POWERCAP=1 (--profile performance --epp performance, ~39.4 W) hits 75.5-76.0 short, 71.1 11k, 63.3-65.5 28k, 59.9-60.6 G / 69.6 S @ 56k (0 s brakes @ 56k). Quality: 8/8 56k needle (8/8 passes), 12/12 non-empty multi-turn follow-ups, 11/11 elastic GPU vision OCR (0 MiB idle VRAM), 5/5 C++/CUDA & 53/53 Python tests PASS. See docs/2027-01-02_benchmark_medgemma2-26b-polystrata-longctx-opt.md.",
+  "notes": "Runs on SvenMeyer/PolyStrata (feat/sm89-8g-medgemma2-longctx, built natively sm_89 + AVX-VNNI in ~/DEV/AI/engines/PolyStrata). Auto-enables sm89-8g-linux-partial (25 verified lossless flags), Gemma4 GPU doorbell + whole-pass CUDA Graphs, SM80+ Flash-Decode Q8 (dim=512 & dim=256), native Q5_1+GeGLU GPU grouped MoE, and AVX-VNNI Q5_1/Q8_0 CPU kernels. Default server sampling.logit_bias {\"1\": -10} eliminates MedGemma-2 <eos> empty follow-ups (12/12). Connect Unsloth Studio via Settings > Connections -> http://127.0.0.1:8097/v1. Legacy llama.cpp fallback kept in profiles/medgemma2-26b-a4b-llamacpp.json."
 }
