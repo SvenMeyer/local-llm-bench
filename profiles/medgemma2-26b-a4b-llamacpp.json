@@ -1,0 +1,28 @@
+{
+  "name": "medgemma2-26b-a4b-llamacpp",
+  "engine": "llama.cpp",
+  "binary": "/home/sum/DEV/AI/engines/llama-b13604-cuda13.5/llama-server",
+  "studio_model_id": "unsloth/medgemma-2-26B-A4B-it-GGUF:UD-Q4_K_XL",
+  "gguf": "/home/sum/.cache/huggingface/hub/models--unsloth--medgemma-2-26B-A4B-it-GGUF/snapshots/355d36e82e0e1758b3c956f283d9352ea75d6d15/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf",
+  "port": 8097,
+  "ctx": 65536,
+  "kv": "q8_0",
+  "parallel": 1,
+  "gpu_layers": 99,
+  "n_cpu_moe": 24,
+  "vision": false,
+  "spec": {
+    "type": "draft-mtp",
+    "model": "/home/sum/.cache/huggingface/hub/models--unsloth--gemma-4-26B-A4B-it-GGUF/snapshots/c099eb48e663fd284577b04978a94ffccb261841/MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf",
+    "n_max": 2,
+    "cache_type": "q8_0"
+  },
+  "extra_args": [
+    "-fa",
+    "on",
+    "--logit-bias",
+    "1-10"
+  ],
+  "measured": "Legacy llama.cpp b13604 fallback (superseded 2027-01-02 by PolyStrata strata-poly in profiles/medgemma2-26b-a4b.json): 2-pass cooled ABBA 2027-01-02: greedy 33.46 t/s, Studio temp 1.0 29.90 t/s, 11k PP 485-491 t/s / TG 30.8-31.9 t/s.",
+  "notes": "Preserved llama.cpp fallback profile (also usable with studio-sync.py). Superseded by PolyStrata strata-poly (1.70-1.79x faster decode, 2.45x faster 11k PP, elastic GPU vision)."
+}

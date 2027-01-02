@@ -1,28 +1,19 @@
 {
   "name": "medgemma2-26b-a4b",
-  "engine": "llama.cpp",
-  "binary": "/home/sum/DEV/AI/engines/llama-b13604-cuda13.5/llama-server",
-  "studio_model_id": "unsloth/medgemma-2-26B-A4B-it-GGUF:UD-Q4_K_XL",
-  "gguf": "/home/sum/.cache/huggingface/hub/models--unsloth--medgemma-2-26B-A4B-it-GGUF/snapshots/355d36e82e0e1758b3c956f283d9352ea75d6d15/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf",
+  "engine": "strata",
+  "launcher": "launchers/medgemma2-26b-polystrata-serve.sh",
+  "launcher_env": {
+    "PORT": "8097",
+    "CTX": "65536",
+    "VRAM_RESERVE": "256",
+    "MTP_WINDOW": "4",
+    "VISION": "1",
+    "VISION_TOKENS": "560"
+  },
   "port": 8097,
   "ctx": 65536,
-  "kv": "q8_0",
-  "parallel": 1,
-  "gpu_layers": 99,
-  "n_cpu_moe": 24,
-  "vision": false,
-  "spec": {
-    "type": "draft-mtp",
-    "model": "/home/sum/.cache/huggingface/hub/models--unsloth--gemma-4-26B-A4B-it-GGUF/snapshots/c099eb48e663fd284577b04978a94ffccb261841/MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf",
-    "n_max": 2,
-    "cache_type": "q8_0"
-  },
-  "extra_args": [
-    "-fa",
-    "on",
-    "--logit-bias",
-    "1-10"
-  ],
-  "measured": "Studio sampling (thinking on, temp 1.0), unbraked runs: n-max 2 31.0 t/s (acc 0.59) vs no drafter 27.0 vs n-max 4 ~26.5 (acc 0.45); greedy n-max 4 33.0. llama.cpp b13029-mix, 2026-12-08, medgemma2-mtp-temp1-ab-20261208-0020.txt; in Unsloth Studio (cold laptop, real chat): n-max 4 27.4 -> n-max 2 33.4 t/s, acc 0.54",
-  "notes": "--logit-bias 1-10: penalise <eos> (id 1). On follow-up turns with thinking on, Gemma-4/MedGemma-2 picks <eos> as the first token ~27% of the time (empty reply). -inf is refused when tools add a grammar. Measured 2026-12-07: 8/30 -> 0/30 empty, normal stop/tool_calls kept."
+  "kv": "int8",
+  "vision": true,
+  "measured": "2027-01-02 cooled 2-pass reversed ABBA vs llama.cpp b13604 (UD-Q4_K_XL, 64k int8 KV, --vram-pool, MTP window 4 + --leviathan, steady 34.5 W, 0 s brake): short medical Q&A 57.0-58.3 t/s greedy (1.70-1.74x), 53.5 t/s Studio temp=1.0 think=ON (1.79x); 11k clinical research PP 1,196 t/s (2.44-2.46x) & TG 50.7 t/s Studio (1.65x); 28k/55k stress 1,196/1,037 t/s PP & 43.0/29.4-33.0 t/s TG (8/8 needle recall @ 55k); elastic GPU vision 72.7 t/s decode (11/11 lab OCR recall, 0 MiB idle VRAM). See docs/2027-01-02_benchmark_medgemma2-26b-polystrata.md.",
+  "notes": "Runs on SvenMeyer/PolyStrata (feat/medgemma2-default-logit-bias, built natively sm_89 + AVX-VNNI in ~/DEV/AI/engines/PolyStrata). Default server sampling.logit_bias {\"1\": -10} eliminates MedGemma-2 <eos> empty follow-ups (0/12). Connect Unsloth Studio via Settings > Connections -> http://127.0.0.1:8097/v1. Legacy llama.cpp fallback kept in profiles/medgemma2-26b-a4b-llamacpp.json."
 }
